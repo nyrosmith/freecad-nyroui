@@ -82,7 +82,7 @@ class ShortcutField:
             command.setShortcut(self.text())
 
 
-class PreferencesPage:
+class NyroUIPreferencesPage:
     """FreeCAD calls loadSettings()/saveSettings() and shows self.form."""
 
     def __init__(self, parent=None):

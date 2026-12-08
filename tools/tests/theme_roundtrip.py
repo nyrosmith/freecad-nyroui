@@ -32,8 +32,8 @@ def s1():
 def s2():
     shot("on"); log("palette dark=%s" % __import__("freecad.NyroUI.core.palette",fromlist=["x"]).current().is_dark)
     Gui.Selection.addSelection("T","Body","Box.Face6")
-    from freecad.NyroUI.prefs.page import PreferencesPage
-    p=PreferencesPage(); p.loadSettings(); p.form.resize(620,820); p.form.show(); p.form.move(80,180); B["p"]=p
+    from freecad.NyroUI.prefs.page import NyroUIPreferencesPage
+    p=NyroUIPreferencesPage(); p.loadSettings(); p.form.resize(620,820); p.form.show(); p.form.move(80,180); B["p"]=p
 def s3():
     shot("prefs"); B["p"].form.hide()
     from freecad.NyroUI import mode; mode.instance().deactivate()
