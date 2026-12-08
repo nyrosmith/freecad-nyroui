@@ -71,8 +71,8 @@ def s8():
     from freecad.NyroUI.core import settings
     settings.set_ring_mouse_button("none")
     Gui.ActiveDocument.resetEdit()
-    from freecad.NyroUI.prefs.page import PreferencesPage
-    p=PreferencesPage(); p.loadSettings(); p.form.resize(620,720); p.form.grab().save(OUT+TAG+"_prefs.png")
+    from freecad.NyroUI.prefs.page import NyroUIPreferencesPage
+    p=NyroUIPreferencesPage(); p.loadSettings(); p.form.resize(620,720); p.form.grab().save(OUT+TAG+"_prefs.png")
     from freecad.NyroUI.prefs.ring_editor import RingEditor
     e=RingEditor(); e.show(); e.grab().save(OUT+TAG+"_editor.png"); e.reject()
 def s9():
