@@ -6,14 +6,22 @@ which overlay area in its parameters (BaseApp/MainWindow/DockWindows/Overlay*,
 key "Widgets") and applies changes to these parameters immediately. Nyro UI
 adds the currently docked, visible panels to the overlay of their dock area
 and restores the original parameter values on deactivation.
+
+FreeCAD hides the model tree's scroll bar in the overlay by default
+(TreeView/HideScrollBar), so a long tree looks cut off. Nyro UI shows it
+while active.
 """
 
 import FreeCAD as App
 from PySide import QtCore, QtWidgets
 
 from ..core import mainwindow, settings
+from ..core.params import ParamChanges
 
 PARAM_BASE = "User parameter:BaseApp/MainWindow/DockWindows/"
+TREE_VIEW = "User parameter:BaseApp/Preferences/TreeView"
+# FreeCAD's default; restored as a value so FreeCAD's observer notices it.
+ABSENT_DEFAULTS = {(TREE_VIEW, "Boolean", "HideScrollBar"): True}
 AREA_TO_OVERLAY = {
     QtCore.Qt.DockWidgetArea.LeftDockWidgetArea: "OverlayLeft",
     QtCore.Qt.DockWidgetArea.RightDockWidgetArea: "OverlayRight",
@@ -52,11 +60,13 @@ class Overlay:
     def __init__(self):
         self._saved = None
         self._properties = []
+        self._changes = ParamChanges(ABSENT_DEFAULTS)
 
     def activate(self) -> None:
         self._saved = None
         if not settings.overlay_enabled():
             return
+        self._changes.set(TREE_VIEW, "Boolean", "HideScrollBar", False)
         additions = {}
         moved = []
         mw = mainwindow.main_window()
@@ -81,6 +91,7 @@ class Overlay:
             _set_widgets(overlay, ",".join(current + names) + ",")
 
     def deactivate(self) -> None:
+        self._changes.restore()
         if self._saved is None:
             return
         for overlay, value in self._saved.items():
