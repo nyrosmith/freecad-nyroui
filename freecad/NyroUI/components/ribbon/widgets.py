@@ -52,7 +52,7 @@ class RibbonGroup(QtWidgets.QWidget):
         self._items = items
         self._show_labels = show_labels
         self._colors = colors
-        self._level = None  # not built yet
+        self._level = None  # (level, extras); None until built
         self._width_cache = {}
         self._buttons = []
         self.setObjectName("NyroUIRibbonGroup")
@@ -84,27 +84,33 @@ class RibbonGroup(QtWidgets.QWidget):
 
     @property
     def level(self) -> int:
-        return self._level
+        return self._level[0] if self._level else None
 
-    def width_at(self, level: int) -> int:
-        if level not in self._width_cache:
+    @property
+    def has_extras(self) -> bool:
+        """True if some commands are not pinned (shown only if there is room)."""
+        return self._menu_title is not None
+
+    def width_at(self, level: int, extras: bool = False) -> int:
+        key = (level, extras)
+        if key not in self._width_cache:
             current = self._level
-            self.set_level(level)
-            self._width_cache[level] = self.sizeHint().width()
+            self.set_level(level, extras)
+            self._width_cache[key] = self.sizeHint().width()
             if current is not None:
-                self.set_level(current)
-        return self._width_cache[level]
+                self.set_level(*current)
+        return self._width_cache[key]
 
-    def set_level(self, level: int) -> None:
-        if level == self._level:
+    def set_level(self, level: int, extras: bool = False) -> None:
+        if (level, extras) == self._level:
             return
-        self._level = level
+        self._level = (level, extras)
         self._clear()
         if level >= fit.MAX_LEVEL:
             self._build_collapsed()
         else:
-            self._build(level)
-        has_menu = self._menu_title is not None and 0 <= level < fit.MAX_LEVEL
+            self._build(level, extras)
+        has_menu = self._menu_title is not None and not extras and level < fit.MAX_LEVEL
         if self._menu_title is not None:
             self._menu_title.setVisible(has_menu)
         self._label.setVisible(not has_menu)
@@ -128,9 +134,9 @@ class RibbonGroup(QtWidgets.QWidget):
         self._buttons.append(button)
         return button
 
-    def _build(self, level: int) -> None:
+    def _build(self, level: int, extras: bool) -> None:
         column = None
-        for item in (i for i in self._items if i.pinned or level < 0):
+        for item in (i for i in self._items if i.pinned or extras):
             size = _reduced_size(item.size, level)
             if not self._show_labels and size == "medium":
                 size = "small"
@@ -244,9 +250,16 @@ class RibbonPage(QtWidgets.QWidget):
         separators = (len(self._groups) - 1) * (1 + 2 * GROUP_SPACING)
         available = self.width() - margins.left() - margins.right() - separators - GROUP_SPACING * len(self._groups)
         widths = [{level: g.width_at(level) for level in fit.LEVELS} for g in self._groups]
+        extra_widths = [
+            {level: g.width_at(level, True) for level in fit.LEVELS if level < fit.MAX_LEVEL}
+            if g.has_extras else None
+            for g in self._groups
+        ]
         priorities = [g.priority for g in self._groups]
-        for group, level in zip(self._groups, fit.fit_levels(widths, available, priorities)):
-            group.set_level(level)
+        levels = fit.fit_levels(widths, available, priorities)
+        extras = fit.fit_extras(levels, widths, extra_widths, available, priorities)
+        for group, level, shown in zip(self._groups, levels, extras):
+            group.set_level(level, shown)
 
 
 def build_groups(tab: Tab, default_size: str, show_labels: bool, colors: Colors) -> list:
