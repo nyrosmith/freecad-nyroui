@@ -15,8 +15,17 @@ QPushButton { padding: 4px 12px; border-radius: 4px; }
 
 QGroupBox { border-radius: 6px; margin-top: 14px; }
 
-QScrollBar:vertical { width: 10px; }
-QScrollBar:horizontal { height: 10px; }
-QScrollBar::handle:vertical, QScrollBar::handle:horizontal { border-radius: 4px; }
+/* Slim scrollbars without arrow buttons and a handle that stands out. */
+QScrollBar:vertical { width: 10px; margin: 0; border: none; background: transparent; }
+QScrollBar:horizontal { height: 10px; margin: 0; border: none; background: transparent; }
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal {
+    background: @ScrollHandleColor; border: none; border-radius: 3px; margin: 2px;
+}
+QScrollBar::handle:vertical { min-height: 24px; }
+QScrollBar::handle:horizontal { min-width: 24px; }
+QScrollBar::handle:vertical:hover, QScrollBar::handle:horizontal:hover { background: @ScrollHandleHoverColor; border: none; }
+QScrollBar::handle:vertical:pressed, QScrollBar::handle:horizontal:pressed { background: @AccentColor; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; border: none; background: none; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }
 
 QToolTip { padding: 4px 6px; border-radius: 4px; }

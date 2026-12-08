@@ -13,6 +13,8 @@
     "TextDisabledColor": "#878b92",
     "AccentColor": "#4a90d9",
     "TextSelectBackgroundColor": "blend(@PrimaryColor,@AccentColor,55)",
+    "ScrollHandleColor": "#5d626a",
+    "ScrollHandleHoverColor": "#7a7f88",
     "InputFieldBorderRadius": "4px",
     "ToolbarButtonsPadding": "3px",
     "TextUrlColor": "#7ab7f0"
