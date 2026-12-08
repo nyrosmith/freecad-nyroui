@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: MIT
+"""FreeCAD commands provided by Nyro UI (Tools menu)."""
+
+import FreeCADGui as Gui
+
+from . import mode
+from .core import paths
+from .core.i18n import QT_TRANSLATE_NOOP
+
+from .command_ids import DEFAULT_SHORTCUTS, RESTORE, RING_MENU, SEARCH, SETTINGS, TOGGLE  # noqa: F401
+
+
+class ToggleCommand:
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "Pixmap": paths.resource("icons", "toggle.svg"),
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Toggle Nyro UI"),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "NyroUI", "Switches between Nyro UI and the original FreeCAD interface"
+            ),
+            "Accel": DEFAULT_SHORTCUTS[TOGGLE],
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        return True
+
+    def Activated(self):  # noqa: N802 - FreeCAD API
+        mode.instance().toggle()
+
+
+class RestoreCommand:
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Restore original interface"),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "NyroUI", "Turns Nyro UI off and shows the menu bar and all standard toolbars again"
+            ),
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        return True
+
+    def Activated(self):  # noqa: N802 - FreeCAD API
+        mode.instance().restore_original()
+
+
+class RingMenuCommand:
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Ring menu"),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "NyroUI", "Opens the ring menu with commands for the current selection"
+            ),
+            "Accel": DEFAULT_SHORTCUTS[RING_MENU],
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        return mode.instance().active_component("ringmenu") is not None
+
+    def Activated(self):  # noqa: N802 - FreeCAD API
+        ring = mode.instance().active_component("ringmenu")
+        if ring is not None:
+            ring.open(from_shortcut=True)
+
+
+class SearchCommand:
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Search command"),
+            "ToolTip": QT_TRANSLATE_NOOP("NyroUI", "Finds and runs any FreeCAD command"),
+            "Accel": DEFAULT_SHORTCUTS[SEARCH],
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        return mode.instance().active_component("ribbon") is not None
+
+    def Activated(self):  # noqa: N802 - FreeCAD API
+        ribbon = mode.instance().active_component("ribbon")
+        if ribbon is not None:
+            ribbon.focus_search()
+
+
+class SettingsCommand:
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Nyro UI settings..."),
+            "ToolTip": QT_TRANSLATE_NOOP("NyroUI", "Opens the Nyro UI preferences"),
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        return True
+
+    def Activated(self):  # noqa: N802 - FreeCAD API
+        Gui.showPreferences("Nyro UI")
+
+
+class MenuManipulator:
+    """Places the Nyro UI commands in FreeCAD's Tools menu for every workbench."""
+
+    def modifyMenuBar(self):  # noqa: N802 - FreeCAD API
+        return [
+            {"insert": TOGGLE, "menuItem": "Std_DlgCustomize"},
+            {"insert": RESTORE, "menuItem": "Std_DlgCustomize"},
+            {"insert": SETTINGS, "menuItem": "Std_DlgCustomize"},
+            {"insert": RING_MENU, "menuItem": "Std_DlgCustomize"},
+            {"insert": SEARCH, "menuItem": "Std_DlgCustomize"},
+        ]
+
+
+def register() -> None:
+    Gui.addCommand(TOGGLE, ToggleCommand())
+    Gui.addCommand(RESTORE, RestoreCommand())
+    Gui.addCommand(SETTINGS, SettingsCommand())
+    Gui.addCommand(RING_MENU, RingMenuCommand())
+    Gui.addCommand(SEARCH, SearchCommand())
+    Gui.addWorkbenchManipulator(MenuManipulator())

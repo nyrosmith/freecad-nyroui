@@ -1,0 +1,552 @@
+# SPDX-License-Identifier: MIT
+"""Qt widgets of the ribbon: groups, pages (one per tab) and the bar itself.
+
+Widgets only draw what they are given. Which tabs exist, which one is
+selected and which commands are available is decided by the ribbon
+component (component.py).
+"""
+
+from dataclasses import dataclass
+
+from PySide import QtCore, QtWidgets
+
+from ...core import commands
+from ...core.i18n import translate
+from ...core.palette import Colors
+from . import fit
+from .buttons import BODY_HEIGHT, ICON_LARGE, ROWS, CommandButton, add_actions_to_menu
+from .model import Tab, effective_size
+
+GROUP_SPACING = 2
+
+
+@dataclass
+class ResolvedItem:
+    command_id: str
+    actions: list
+    size: str
+    pinned: bool
+
+
+def _reduced_size(size: str, level: int) -> str:
+    if level >= 2:
+        return "small"
+    if level == 1 and size == "large":
+        return "medium"
+    return size
+
+
+class RibbonGroup(QtWidgets.QWidget):
+    """One labeled group. Can redraw itself at the reduction levels of fit.py."""
+
+    def __init__(self, title: str, items: list, show_labels: bool, colors: Colors,
+                 priority: int = 0, parent=None):
+        super().__init__(parent)
+        self.title = title
+        self.priority = priority
+        self._items = items
+        self._show_labels = show_labels
+        self._colors = colors
+        self._level = -1
+        self._width_cache = {}
+        self._buttons = []
+        self.setObjectName("NyroUIRibbonGroup")
+        outer = QtWidgets.QVBoxLayout(self)
+        outer.setContentsMargins(4, 2, 4, 0)
+        outer.setSpacing(0)
+        self._body = QtWidgets.QWidget(self)
+        self._body.setFixedHeight(BODY_HEIGHT)
+        self._body_layout = QtWidgets.QHBoxLayout(self._body)
+        self._body_layout.setContentsMargins(0, 0, 0, 0)
+        self._body_layout.setSpacing(1)
+        outer.addWidget(self._body)
+        # Title row: the group name, followed by the "more" button if the group
+        # has commands that are not pinned.
+        title_row = QtWidgets.QHBoxLayout()
+        title_row.setContentsMargins(0, 0, 0, 0)
+        title_row.setSpacing(0)
+        title_row.addStretch(1)
+        self._label = QtWidgets.QLabel(title, self)
+        self._label.setObjectName("NyroUIGroupTitle")
+        self._label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+        title_row.addWidget(self._label)
+        unpinned = [i for i in items if not i.pinned]
+        self._more = self._more_button(unpinned) if unpinned else None
+        if self._more is not None:
+            title_row.addWidget(self._more)
+        title_row.addStretch(1)
+        outer.addLayout(title_row)
+
+    @property
+    def level(self) -> int:
+        return self._level
+
+    def width_at(self, level: int) -> int:
+        if level not in self._width_cache:
+            current = self._level
+            self.set_level(level)
+            self._width_cache[level] = self.sizeHint().width()
+            if current >= 0:
+                self.set_level(current)
+        return self._width_cache[level]
+
+    def set_level(self, level: int) -> None:
+        if level == self._level:
+            return
+        self._level = level
+        self._clear()
+        if level >= fit.MAX_LEVEL:
+            self._build_collapsed()
+        else:
+            self._build(level)
+        if self._more is not None:
+            self._more.setVisible(level < fit.MAX_LEVEL)
+        self._body_layout.activate()
+        self.layout().activate()
+
+    def _clear(self) -> None:
+        for button in self._buttons:
+            if isinstance(button, CommandButton):
+                button.disconnect_actions()
+        self._buttons.clear()
+        while self._body_layout.count():
+            item = self._body_layout.takeAt(0)
+            if item.widget() is not None:
+                _discard(item.widget())
+            elif item.layout() is not None:
+                _delete_layout(item.layout())
+
+    def _new_button(self, item: ResolvedItem, size: str) -> CommandButton:
+        button = CommandButton(item.command_id, item.actions, size, self._show_labels, self._colors, self._body)
+        self._buttons.append(button)
+        return button
+
+    def _build(self, level: int) -> None:
+        column = None
+        for item in (i for i in self._items if i.pinned):
+            size = _reduced_size(item.size, level)
+            if not self._show_labels and size == "medium":
+                size = "small"
+            if size == "large":
+                column = None
+                self._body_layout.addWidget(self._new_button(item, size))
+                continue
+            if column is None or column.count() >= ROWS:
+                column = QtWidgets.QVBoxLayout()
+                column.setSpacing(0)
+                column.setContentsMargins(0, 0, 0, 0)
+                column.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
+                self._body_layout.addLayout(column)
+            column.addWidget(self._new_button(item, size), 0, QtCore.Qt.AlignmentFlag.AlignLeft)
+
+    def _more_button(self, items: list) -> QtWidgets.QToolButton:
+        button = QtWidgets.QToolButton(self)
+        button.setObjectName("NyroUIMoreButton")
+        button.setAutoRaise(True)
+        button.setFocusPolicy(QtCore.Qt.FocusPolicy.NoFocus)
+        button.setText("\u25be")
+        button.setToolTip(translate("More commands: %s") % self.title)
+        button.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QtWidgets.QMenu(button)
+        for item in items:
+            add_actions_to_menu(menu, item.command_id, item.actions)
+        button.setMenu(menu)
+        return button
+
+    def _build_collapsed(self) -> None:
+        """The whole group as one large button with a menu of all its commands."""
+        button = QtWidgets.QToolButton(self._body)
+        button.setObjectName("NyroUICollapsedGroup")
+        button.setAutoRaise(True)
+        button.setFocusPolicy(QtCore.Qt.FocusPolicy.NoFocus)
+        button.setText(self.title)
+        button.setToolTip(self.title)
+        first = self._items[0].actions[0] if self._items else None
+        if first is not None:
+            button.setIcon(first.icon())
+        button.setIconSize(QtCore.QSize(ICON_LARGE, ICON_LARGE))
+        style = QtCore.Qt.ToolButtonStyle
+        button.setToolButtonStyle(style.ToolButtonTextUnderIcon if self._show_labels else style.ToolButtonIconOnly)
+        button.setFixedHeight(BODY_HEIGHT)
+        button.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QtWidgets.QMenu(button)
+        for item in self._items:
+            add_actions_to_menu(menu, item.command_id, item.actions)
+        button.setMenu(menu)
+        self._buttons.append(button)
+        self._body_layout.addWidget(button)
+
+
+def _discard(widget) -> None:
+    # Hide right away: deleteLater() only runs on the next event loop pass.
+    widget.hide()
+    widget.setParent(None)
+    widget.deleteLater()
+
+
+def _delete_layout(layout) -> None:
+    while layout.count():
+        item = layout.takeAt(0)
+        if item.widget() is not None:
+            _discard(item.widget())
+        elif item.layout() is not None:
+            _delete_layout(item.layout())
+    layout.deleteLater()
+
+
+class RibbonPage(QtWidgets.QWidget):
+    """Content of one tab: its groups, fitted to the available width."""
+
+    def __init__(self, groups: list, colors: Colors, parent=None):
+        super().__init__(parent)
+        self._groups = groups
+        self.setObjectName("NyroUIRibbonPage")
+        layout = QtWidgets.QHBoxLayout(self)
+        layout.setContentsMargins(4, 0, 4, 2)
+        layout.setSpacing(GROUP_SPACING)
+        for n, group in enumerate(groups):
+            if n:
+                line = QtWidgets.QFrame(self)
+                line.setObjectName("NyroUIGroupSeparator")
+                line.setFrameShape(QtWidgets.QFrame.Shape.VLine)
+                line.setFixedWidth(1)
+                layout.addWidget(line)
+            layout.addWidget(group)
+        layout.addStretch(1)
+        if not groups:
+            empty = QtWidgets.QLabel(translate("No commands available for this tab."), self)
+            empty.setObjectName("NyroUIGroupTitle")
+            layout.insertWidget(0, empty)
+
+    def sizeHint(self) -> QtCore.QSize:  # noqa: N802 - Qt API
+        # The page takes the width it is given and fits its groups into it.
+        return QtCore.QSize(200, super().sizeHint().height())
+
+    def minimumSizeHint(self) -> QtCore.QSize:  # noqa: N802 - Qt API
+        return QtCore.QSize(0, super().minimumSizeHint().height())
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 - Qt API
+        super().resizeEvent(event)
+        self.refit()
+
+    def refit(self) -> None:
+        if not self._groups:
+            return
+        margins = self.layout().contentsMargins()
+        separators = (len(self._groups) - 1) * (1 + 2 * GROUP_SPACING)
+        available = self.width() - margins.left() - margins.right() - separators - GROUP_SPACING * len(self._groups)
+        widths = [[g.width_at(level) for level in range(fit.MAX_LEVEL + 1)] for g in self._groups]
+        priorities = [g.priority for g in self._groups]
+        for group, level in zip(self._groups, fit.fit_levels(widths, available, priorities)):
+            group.set_level(level)
+
+
+def build_groups(tab: Tab, default_size: str, show_labels: bool, colors: Colors) -> list:
+    """Resolves a tab's items to actions. Unknown commands are skipped."""
+    groups = []
+    for group in tab.groups:
+        if group.hidden:
+            continue
+        items = []
+        for item in group.items:
+            actions = commands.actions(item.command)
+            if actions:
+                size = effective_size(item, group, tab, default_size)
+                items.append(ResolvedItem(item.command, actions, size, item.pinned))
+        if items:
+            if not any(i.pinned for i in items):
+                items[0].pinned = True
+            title = group.title if tab.automatic else translate(group.title)
+            groups.append(RibbonGroup(title, items, show_labels, colors, group.priority))
+    return groups
+
+
+def stylesheet(colors: Colors) -> str:
+    base = QtWidgets.QApplication.font().pointSizeF()
+    c = {
+        "small_font": "%.1fpt" % max(7.0, base * 0.85),
+        "window": colors.window.name(),
+        "text": colors.text.name(),
+        "muted": colors.muted_text.name(),
+        "border": colors.border.name(),
+        "hover": colors.hover.name(),
+        "pressed": colors.pressed.name(),
+        "accent": colors.accent.name(),
+        "accent_text": colors.accent_text.name(),
+    }
+    return """
+#NyroUIRibbon, #NyroUIRibbonBody, #NyroUIRibbonPage, #NyroUIRibbonGroup { background: %(window)s; color: %(text)s; }
+#NyroUIRibbon QToolButton, #NyroUIRibbonPopup QToolButton {
+    color: %(text)s; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 1px 3px; }
+#NyroUIRibbon QToolButton:hover, #NyroUIRibbonPopup QToolButton:hover { background: %(hover)s; border-color: %(border)s; }
+#NyroUIRibbon QToolButton:pressed, #NyroUIRibbon QToolButton:checked,
+#NyroUIRibbonPopup QToolButton:pressed, #NyroUIRibbonPopup QToolButton:checked { background: %(pressed)s; }
+#NyroUIRibbon QToolButton:disabled, #NyroUIRibbonPopup QToolButton:disabled { color: %(muted)s; }
+#NyroUIRibbon QToolButton::menu-button, #NyroUIRibbonPopup QToolButton::menu-button { border: none; width: 12px; }
+#NyroUIGroupTitle { color: %(muted)s; font-size: %(small_font)s; padding: 0 0 1px 0; background: transparent; }
+#NyroUIRibbon QToolButton#NyroUIMoreButton { color: %(muted)s; font-size: %(small_font)s; padding: 0 2px; border: none; }
+#NyroUIRibbon QToolButton#NyroUIMoreButton:hover { color: %(text)s; background: %(hover)s; }
+#NyroUITopRow QToolButton#NyroUITab:disabled { color: %(muted)s; }
+QLineEdit#NyroUISearch { border: 1px solid %(border)s; border-radius: 4px; padding: 2px 6px; margin: 2px 4px;
+    background: %(window)s; color: %(text)s; }
+QLineEdit#NyroUISearch:focus { border-color: %(accent)s; }
+#NyroUIGroupSeparator { color: %(border)s; background: %(border)s; border: none; margin: 6px 0 6px 0; }
+#NyroUITopRow { background: %(window)s; border-bottom: 1px solid %(border)s; }
+#NyroUITopRow QToolButton#NyroUITab { border: none; border-radius: 0; padding: 4px 10px;
+    border-bottom: 2px solid transparent; }
+#NyroUITopRow QToolButton#NyroUITab:hover { background: %(hover)s; }
+#NyroUITopRow QToolButton#NyroUITab:checked { background: transparent; border-bottom: 2px solid %(accent)s; font-weight: bold; }
+#NyroUITopRow QToolButton#NyroUIContextTab { border: none; border-radius: 0; padding: 4px 10px; font-weight: bold;
+    color: %(accent_text)s; background: %(accent)s; border-bottom: 2px solid %(accent)s; }
+#NyroUITopRow QToolButton#NyroUIContextTab:hover { background: %(accent)s; }
+#NyroUITopSeparator { background: %(border)s; border: none; margin: 5px 4px; }
+#NyroUIRibbonPopup { background: %(window)s; border: 1px solid %(border)s; }
+""" % c
+
+
+class RibbonBar(QtWidgets.QWidget):
+    """Top row (menu, quick access, tabs, tools) above the active tab's page.
+
+    In auto-hide mode the page area lives in a popup that opens when a tab
+    is clicked and closes after a command was used or on an outside click.
+    """
+
+    tab_clicked = QtCore.Signal(str)
+    collapse_toggled = QtCore.Signal(bool)
+
+    def __init__(self, colors: Colors, parent=None):
+        super().__init__(parent)
+        self.setObjectName("NyroUIRibbon")
+        self.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
+        self._colors = colors
+        self._tab_buttons = {}
+        self._expandable = []
+        self._tools_expanded = False
+        self._context_id = ""
+        self._pages = {}
+        self._collapsed = False
+        self.setStyleSheet(stylesheet(colors))
+
+        outer = QtWidgets.QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        self.top_row = QtWidgets.QWidget(self)
+        self.top_row.setObjectName("NyroUITopRow")
+        self._top = QtWidgets.QHBoxLayout(self.top_row)
+        self._top.setContentsMargins(2, 0, 2, 0)
+        self._top.setSpacing(1)
+        self.left_tools = QtWidgets.QHBoxLayout()
+        self.left_tools.setSpacing(1)
+        self._top.addLayout(self.left_tools)
+        self._top.addWidget(self._top_separator())
+        # Tabs that do not fit into the row move into an overflow menu.
+        self._tabs_area = QtWidgets.QWidget(self.top_row)
+        self._tabs_area.setSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Preferred)
+        self._tabs_layout = QtWidgets.QHBoxLayout(self._tabs_area)
+        self._tabs_layout.setContentsMargins(0, 0, 0, 0)
+        self._tabs_layout.setSpacing(0)
+        self._tabs_layout.addStretch(1)
+        self._top.addWidget(self._tabs_area, 1)
+        self._overflow = QtWidgets.QToolButton(self.top_row)
+        self._overflow.setObjectName("NyroUITab")
+        self._overflow.setText("\u00bb")
+        self._overflow.setToolTip(translate("More tabs"))
+        self._overflow.setAutoRaise(True)
+        self._overflow.setFocusPolicy(QtCore.Qt.FocusPolicy.NoFocus)
+        self._overflow.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
+        self._overflow.setMenu(QtWidgets.QMenu(self._overflow))
+        self._overflow.hide()
+        self._top.addWidget(self._overflow)
+        self.right_tools = QtWidgets.QHBoxLayout()
+        self.right_tools.setSpacing(1)
+        self._top.addLayout(self.right_tools)
+        outer.addWidget(self.top_row)
+
+        self._tab_group = QtWidgets.QButtonGroup(self)
+        self._tab_group.setExclusive(True)
+
+        self.body = QtWidgets.QStackedWidget(self)
+        self.body.setObjectName("NyroUIRibbonBody")
+        outer.addWidget(self.body)
+
+        self._popup = QtWidgets.QFrame(None, QtCore.Qt.WindowType.Popup)
+        self._popup.setObjectName("NyroUIRibbonPopup")
+        self._popup.setStyleSheet(stylesheet(colors))
+        popup_layout = QtWidgets.QVBoxLayout(self._popup)
+        popup_layout.setContentsMargins(0, 0, 0, 0)
+
+    def _top_separator(self) -> QtWidgets.QFrame:
+        line = QtWidgets.QFrame(self.top_row)
+        line.setObjectName("NyroUITopSeparator")
+        line.setFixedWidth(1)
+        return line
+
+    # Tabs -------------------------------------------------------------------
+
+    def set_tabs(self, tabs: list, context_tab=None) -> None:
+        """tabs: list of (tab_id, title, tooltip). context_tab: same tuple or None.
+
+        While a context tab is shown (an object is being edited), the other
+        tabs are disabled: they would switch the workbench in the middle of
+        the edit.
+        """
+        for button in self._tab_buttons.values():
+            self._tab_group.removeButton(button)
+            button.deleteLater()
+        self._tab_buttons.clear()
+        entries = list(tabs) + ([context_tab] if context_tab else [])
+        for tab_id, title, tooltip in entries:
+            is_context = bool(context_tab) and tab_id == context_tab[0]
+            button = QtWidgets.QToolButton(self.top_row)
+            button.setObjectName("NyroUIContextTab" if is_context else "NyroUITab")
+            button.setText(title)
+            if context_tab and not is_context:
+                button.setEnabled(False)
+                tooltip = translate("Finish the current edit to use this tab.")
+            button.setToolTip(tooltip)
+            button.setCheckable(True)
+            button.setAutoRaise(True)
+            button.setFocusPolicy(QtCore.Qt.FocusPolicy.NoFocus)
+            button.clicked.connect(lambda _checked=False, t=tab_id: self._on_tab_button(t))
+            self._tab_group.addButton(button)
+            self._tabs_layout.insertWidget(self._tabs_layout.count() - 1, button)
+            self._tab_buttons[tab_id] = button
+        self._context_id = context_tab[0] if context_tab else ""
+        QtCore.QTimer.singleShot(0, self._fit_tabs)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 - Qt API
+        super().resizeEvent(event)
+        self._fit_tabs()
+
+    def add_expandable_tool(self, button: QtWidgets.QToolButton) -> None:
+        """A top-row tool that shows its text next to the icon when there is room."""
+        button.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonIconOnly)
+        self._expandable.append(button)
+
+    def _expansion_width(self) -> int:
+        extra = 0
+        style = QtCore.Qt.ToolButtonStyle
+        for button in self._expandable:
+            current = button.toolButtonStyle()
+            button.setToolButtonStyle(style.ToolButtonTextBesideIcon)
+            wide = button.sizeHint().width()
+            button.setToolButtonStyle(style.ToolButtonIconOnly)
+            extra += wide - button.sizeHint().width()
+            button.setToolButtonStyle(current)
+        return extra
+
+    def _set_tools_expanded(self, expanded: bool) -> None:
+        if expanded == self._tools_expanded:
+            return
+        self._tools_expanded = expanded
+        style = QtCore.Qt.ToolButtonStyle
+        for button in self._expandable:
+            button.setToolButtonStyle(style.ToolButtonTextBesideIcon if expanded else style.ToolButtonIconOnly)
+
+    def _fit_tabs(self) -> None:
+        """Shows as many tabs as fit; the context tab and the selected tab first.
+
+        Spare room goes to the labels of the tools on the right; tabs always
+        take precedence over those labels.
+        """
+        buttons = list(self._tab_buttons.items())
+        if not buttons:
+            self._overflow.hide()
+            return
+        extra = self._expansion_width()
+        compact_space = self._tabs_area.width() + (extra if self._tools_expanded else 0)
+        tabs_total = sum(b.sizeHint().width() for _t, b in buttons)
+        expand = bool(self._expandable) and tabs_total + extra + 24 <= compact_space
+        self._set_tools_expanded(expand)
+        available = compact_space - (extra if expand else 0)
+        priority = [t for t, b in buttons if t == self._context_id or b.isChecked()]
+        order = priority + [t for t, _ in buttons if t not in priority]
+        used, overflow_width = 0, self._overflow.sizeHint().width()
+        visible = set()
+        for n, tab_id in enumerate(order):
+            width = self._tab_buttons[tab_id].sizeHint().width()
+            reserve = overflow_width if n < len(order) - 1 else 0
+            if used + width + reserve <= available or not visible:
+                visible.add(tab_id)
+                used += width
+        menu = self._overflow.menu()
+        menu.clear()
+        for tab_id, button in buttons:
+            button.setVisible(tab_id in visible)
+            if tab_id not in visible:
+                action = menu.addAction(button.text())
+                action.triggered.connect(lambda _checked=False, t=tab_id: self._on_tab_button(t))
+        self._overflow.setVisible(len(visible) < len(buttons))
+
+    def _on_tab_button(self, tab_id: str) -> None:
+        self.tab_clicked.emit(tab_id)
+        if self._collapsed:
+            self._show_popup()
+
+    def has_page(self, tab_id: str) -> bool:
+        return tab_id in self._pages
+
+    def set_page(self, tab_id: str, page: QtWidgets.QWidget) -> None:
+        old = self._pages.pop(tab_id, None)
+        if old is not None:
+            self.body.removeWidget(old)
+            old.deleteLater()
+        self._pages[tab_id] = page
+        self.body.addWidget(page)
+        for button in page.findChildren(QtWidgets.QToolButton):
+            button.clicked.connect(self._close_popup_after_command)
+
+    def clear_pages(self) -> None:
+        for page in self._pages.values():
+            self.body.removeWidget(page)
+            page.deleteLater()
+        self._pages.clear()
+
+    def show_tab(self, tab_id: str) -> None:
+        button = self._tab_buttons.get(tab_id)
+        if button is not None:
+            button.setChecked(True)
+            if not button.isVisible():
+                self._fit_tabs()
+        page = self._pages.get(tab_id)
+        if page is not None:
+            self.body.setCurrentWidget(page)
+            QtCore.QTimer.singleShot(0, page.refit)
+
+    # Auto-hide --------------------------------------------------------------
+
+    def set_collapsed(self, collapsed: bool) -> None:
+        if collapsed == self._collapsed:
+            return
+        self._collapsed = collapsed
+        if collapsed:
+            self.layout().removeWidget(self.body)
+            self._popup.layout().addWidget(self.body)
+        else:
+            self._popup.hide()
+            self._popup.layout().removeWidget(self.body)
+            self.layout().addWidget(self.body)
+        self.body.show()
+
+    def _show_popup(self) -> None:
+        origin = self.mapToGlobal(QtCore.QPoint(0, self.top_row.height()))
+        self._popup.setFixedWidth(self.width())
+        self._popup.move(origin)
+        self._popup.show()
+        page = self.body.currentWidget()
+        if page is not None:
+            QtCore.QTimer.singleShot(0, page.refit)
+
+    def _close_popup_after_command(self) -> None:
+        button = self.sender()
+        if self._collapsed and button is not None and button.menu() is None:
+            self._popup.hide()
+
+    def refresh_tools(self) -> None:
+        """Re-evaluates the room for tool labels, e.g. after a label changed."""
+        QtCore.QTimer.singleShot(0, self._fit_tabs)
+
+    def dispose(self) -> None:
+        self._popup.hide()
+        self._popup.deleteLater()

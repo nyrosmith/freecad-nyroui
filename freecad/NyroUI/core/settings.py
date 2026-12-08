@@ -1,0 +1,121 @@
+# SPDX-License-Identifier: MIT
+"""User settings stored in FreeCAD's parameter store.
+
+Settings are scalar options (on/off, sizes, shortcuts). Layout data such as
+the ribbon content lives in JSON files managed by core.config.
+"""
+
+import FreeCAD as App
+
+PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/NyroUI"
+
+BUTTON_SIZES = ("large", "medium", "small")
+
+
+def _group():
+    return App.ParamGet(PARAM_PATH)
+
+
+def _get_bool(name: str, default: bool) -> bool:
+    return _group().GetBool(name, default)
+
+
+def _set_bool(name: str, value: bool) -> None:
+    _group().SetBool(name, bool(value))
+
+
+def _get_str(name: str, default: str) -> str:
+    return _group().GetString(name, default)
+
+
+def _set_str(name: str, value: str) -> None:
+    _group().SetString(name, value)
+
+
+def is_enabled() -> bool:
+    """True if the Nyro UI UI was active when FreeCAD was last used."""
+    return _get_bool("Enabled", False)
+
+
+def set_enabled(value: bool) -> None:
+    _set_bool("Enabled", value)
+
+
+def overlay_enabled() -> bool:
+    return _get_bool("Overlay", True)
+
+
+def set_overlay_enabled(value: bool) -> None:
+    _set_bool("Overlay", value)
+
+
+def button_size() -> str:
+    size = _get_str("ButtonSize", "medium")
+    return size if size in BUTTON_SIZES else "medium"
+
+
+def set_button_size(value: str) -> None:
+    if value in BUTTON_SIZES:
+        _set_str("ButtonSize", value)
+
+
+def show_labels() -> bool:
+    return _get_bool("ShowLabels", True)
+
+
+def set_show_labels(value: bool) -> None:
+    _set_bool("ShowLabels", value)
+
+
+def auto_hide() -> bool:
+    return _get_bool("AutoHide", False)
+
+
+def set_auto_hide(value: bool) -> None:
+    _set_bool("AutoHide", value)
+
+
+
+RING_MOUSE_BUTTONS = ("none", "back", "forward")
+
+
+def ring_mouse_button() -> str:
+    """Side mouse button that opens the ring menu: none, back or forward."""
+    value = _get_str("RingMouseButton", "none")
+    return value if value in RING_MOUSE_BUTTONS else "none"
+
+
+def set_ring_mouse_button(value: str) -> None:
+    if value in RING_MOUSE_BUTTONS:
+        _set_str("RingMouseButton", value)
+
+
+THEMES = ("off", "auto", "dark", "light")
+
+
+def theme() -> str:
+    """Nyro UI theme: off (keep FreeCAD's), auto (follow FreeCAD's brightness), dark, light."""
+    value = _get_str("Theme", "auto")
+    return value if value in THEMES else "auto"
+
+
+def set_theme(value: str) -> None:
+    if value in THEMES:
+        _set_str("Theme", value)
+
+
+def timeline_enabled() -> bool:
+    return _get_bool("Timeline", True)
+
+
+def set_timeline_enabled(value: bool) -> None:
+    _set_bool("Timeline", value)
+
+
+def shortcut_help_shown() -> bool:
+    """True once the shortcut panel was shown on first activation."""
+    return _get_bool("ShortcutHelpShown", False)
+
+
+def set_shortcut_help_shown(value: bool) -> None:
+    _set_bool("ShortcutHelpShown", value)

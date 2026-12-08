@@ -1,0 +1,61 @@
+# Integration tests
+
+The tests run in a real FreeCAD (26.3 or newer) under a virtual X server (`xvfb-run`). Each script is passed to FreeCAD on startup, runs its steps with delays, writes a log and screenshots to `NYROUI_TEST_OUT` and quits FreeCAD. The screenshots are meant to be looked at; the logs contain the checked states.
+
+## Setup
+
+```
+# extract FreeCAD 26.3 as AppImage
+./FreeCAD_26.3-Linux-x86_64.AppImage --appimage-extract
+export FREECAD=$PWD/squashfs-root/AppRun
+
+# separate test profile with the addon
+export FREECAD_USER_HOME=/tmp/nyroui-profile
+mkdir -p $FREECAD_USER_HOME/Mod
+ln -s /path/to/FreeCAD-NyroUI $FREECAD_USER_HOME/Mod/FreeCAD-NyroUI
+
+export NYROUI_TEST_OUT=/tmp/nyroui-tests
+```
+
+## Running
+
+```
+tools/tests/reset_profile.sh                                # empty profile
+tools/tests/run.sh tools/tests/setup_enable_nyroui.py       # Nyro UI active on start
+tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
+```
+
+`run.sh` prints Nyro UI messages and Python errors from FreeCAD's output; the full log is in `$NYROUI_TEST_OUT/last_run.log`.
+
+## Scripts
+
+| Script | Checks | Log |
+|---|---|---|
+| `setup_enable_nyroui.py` | Helper: turns Nyro UI on and hides the start page | – |
+| `setup_freecad_dark.py` | Helper: sets FreeCAD's theme to "FreeCAD Dark" | – |
+| `setup_language_german.py` | Helper: sets FreeCAD's language to German | – |
+| `setup_no_notifications.py` | Helper: turns off FreeCAD's notification area | – |
+| `ribbon_tabs_edit.py` | Toggle on and off (toolbars come back), all tabs, workbench per tab, context tab while sketching | `log.txt` |
+| `visual_tabs.py` | Screenshots of several tabs and sketch editing; overlay state. `TAG` names the set | `<TAG>_log.txt` |
+| `toggle_autohide_prefs.py` | Start in Nyro UI mode, toggle by shortcut, auto-hide, preferences page, layout editor | `t3_log.txt` |
+| `autohide_popup.py` | Popup of the collapsed ribbon | `t4_log.txt` |
+| `overlay_roundtrip.py` | Model panel in the overlay and docked again | `t5_log.txt` |
+| `restart_part1_quit_active.py`, `restart_part2_check.py` | Quit with Nyro UI active, restart, original state afterwards (run one after the other) | `t6_log.txt` |
+| `ring_menu.py` | Ring menu in all contexts, submenu, selection by release, side button, editor | `<TAG>_log.txt` |
+| `theme_roundtrip.py` | Theme on and off, all parameters unchanged afterwards (`param diff`), property editor without theme leftovers. `VARIANT` = `auto`/`dark`/`light`, `OVERLAY` = `1`/`0` | `<TAG>_log.txt` |
+| `timeline.py` | Timeline: visible only with a body, selection, dragging the tip, double-click edits. `VARIANT` as above | `<TAG>_log.txt` |
+| `auto_tabs.py` | Automatic tabs for workbenches not in the layout (Draft, Mesh) and return | `t11_log.txt` |
+| `ux_features.py` | Shortcut overview on first activation, command search (`QUERY`, default "fill"), timeline detail text, locked tabs while sketching, Sketch tab, preferences page | `<TAG>_log.txt` |
+
+Expected results are noted as comments or log lines in each script; deviations appear as `ERR` in the log.
+
+## README screenshots
+
+```
+tools/tests/run.sh tools/tests/setup_enable_nyroui.py
+tools/tests/run.sh tools/tests/setup_no_notifications.py
+NYROUI_SHOT_THEME=dark  tools/tests/run.sh tools/screenshots.py 1600x1000
+NYROUI_SHOT_THEME=light tools/tests/run.sh tools/screenshots.py 1600x1000
+```
+
+The images are written to `docs/images`.

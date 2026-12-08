@@ -1,0 +1,22 @@
+/* Nyro UI additions to FreeCAD's stylesheet: spacing and calmer details.
+   Uses FreeCAD's theme tokens; FreeCAD replaces them when applying. */
+
+QMenu::item { padding: 5px 24px 5px 26px; }
+QMenu::separator { height: 1px; margin: 4px 8px; background: @GeneralBorderColor; }
+
+QTreeView::item, QListView::item { padding: 3px 2px; }
+QHeaderView::section { padding: 4px 6px; }
+
+QTabBar::tab { padding: 5px 12px; }
+
+QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QAbstractSpinBox { min-height: 22px; }
+
+QPushButton { padding: 4px 12px; border-radius: 4px; }
+
+QGroupBox { border-radius: 6px; margin-top: 14px; }
+
+QScrollBar:vertical { width: 10px; }
+QScrollBar:horizontal { height: 10px; }
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal { border-radius: 4px; }
+
+QToolTip { padding: 4px 6px; border-radius: 4px; }

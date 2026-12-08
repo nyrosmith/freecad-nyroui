@@ -1,0 +1,921 @@
+{
+  "quick_access": [
+    "Std_New",
+    "Std_Open",
+    "Std_Save",
+    "Std_Undo",
+    "Std_Redo"
+  ],
+  "tabs": [
+    {
+      "id": "solid",
+      "title": "Solid",
+      "description": "Parametric solid modeling: bodies, sketch-based features, fillets and patterns (Part Design)",
+      "workbench": "PartDesignWorkbench",
+      "load": [
+        "SketcherWorkbench",
+        "PartWorkbench"
+      ],
+      "groups": [
+        {
+          "id": "create",
+          "title": "Create",
+          "items": [
+            {
+              "command": "PartDesign_Body",
+              "size": "large"
+            },
+            {
+              "command": "PartDesign_CompSketches",
+              "size": "large"
+            }
+          ],
+          "priority": 1
+        },
+        {
+          "id": "add",
+          "title": "Add",
+          "items": [
+            {
+              "command": "PartDesign_Pad",
+              "size": "large"
+            },
+            {
+              "command": "PartDesign_Revolution"
+            },
+            {
+              "command": "PartDesign_AdditiveLoft"
+            },
+            {
+              "command": "PartDesign_AdditivePipe"
+            },
+            {
+              "command": "PartDesign_AdditiveHelix"
+            },
+            {
+              "command": "PartDesign_CompPrimitiveAdditive"
+            }
+          ],
+          "priority": 2
+        },
+        {
+          "id": "remove",
+          "title": "Remove",
+          "items": [
+            {
+              "command": "PartDesign_Pocket",
+              "size": "large"
+            },
+            {
+              "command": "PartDesign_Hole",
+              "size": "large"
+            },
+            {
+              "command": "PartDesign_Groove"
+            },
+            {
+              "command": "PartDesign_SubtractiveLoft"
+            },
+            {
+              "command": "PartDesign_SubtractivePipe"
+            },
+            {
+              "command": "PartDesign_SubtractiveHelix"
+            },
+            {
+              "command": "PartDesign_CompPrimitiveSubtractive",
+              "pinned": false
+            }
+          ],
+          "priority": 2
+        },
+        {
+          "id": "modify",
+          "title": "Modify",
+          "items": [
+            {
+              "command": "PartDesign_Fillet",
+              "size": "large"
+            },
+            {
+              "command": "PartDesign_Chamfer"
+            },
+            {
+              "command": "PartDesign_Draft"
+            },
+            {
+              "command": "PartDesign_Thickness"
+            },
+            {
+              "command": "PartDesign_Boolean"
+            },
+            {
+              "command": "PartDesign_Defeaturing",
+              "pinned": false
+            }
+          ],
+          "priority": 1
+        },
+        {
+          "id": "pattern",
+          "title": "Pattern",
+          "items": [
+            {
+              "command": "PartDesign_Mirrored"
+            },
+            {
+              "command": "PartDesign_LinearPattern"
+            },
+            {
+              "command": "PartDesign_PolarPattern"
+            },
+            {
+              "command": "PartDesign_CircularPattern",
+              "pinned": false
+            },
+            {
+              "command": "PartDesign_PathPattern",
+              "pinned": false
+            },
+            {
+              "command": "PartDesign_PointPattern",
+              "pinned": false
+            },
+            {
+              "command": "PartDesign_MultiTransform"
+            }
+          ]
+        },
+        {
+          "id": "construct",
+          "title": "Construct",
+          "items": [
+            {
+              "command": "Part_Datums"
+            },
+            {
+              "command": "PartDesign_SubShapeBinder"
+            },
+            {
+              "command": "PartDesign_Clone"
+            }
+          ],
+          "priority": -1
+        }
+      ]
+    },
+    {
+      "id": "sketch",
+      "title": "Sketch",
+      "description": "Create, attach and check sketches (Sketcher)",
+      "workbench": "SketcherWorkbench",
+      "groups": [
+        {
+          "id": "sketch",
+          "title": "Sketch",
+          "items": [
+            {
+              "command": "Sketcher_NewSketch",
+              "size": "large"
+            },
+            {
+              "command": "Sketcher_EditSketch",
+              "size": "large"
+            },
+            {
+              "command": "Sketcher_MapSketch"
+            },
+            {
+              "command": "Sketcher_ReorientSketch"
+            },
+            {
+              "command": "Sketcher_ValidateSketch"
+            },
+            {
+              "command": "Sketcher_MergeSketches",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_MirrorSketch",
+              "pinned": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part",
+      "title": "Primitives",
+      "description": "Primitive shapes, extrusions and Boolean operations on independent shapes (Part)",
+      "workbench": "PartWorkbench",
+      "load": [
+        "SketcherWorkbench"
+      ],
+      "groups": [
+        {
+          "id": "primitives",
+          "title": "Basic Shapes",
+          "items": [
+            {
+              "command": "Part_Box",
+              "size": "large"
+            },
+            {
+              "command": "Part_Cylinder"
+            },
+            {
+              "command": "Part_Sphere"
+            },
+            {
+              "command": "Part_Cone"
+            },
+            {
+              "command": "Part_Torus"
+            },
+            {
+              "command": "Part_Tube"
+            },
+            {
+              "command": "Part_Primitives",
+              "size": "large"
+            },
+            {
+              "command": "Part_Builder",
+              "pinned": false
+            }
+          ],
+          "priority": 1
+        },
+        {
+          "id": "create",
+          "title": "Create",
+          "items": [
+            {
+              "command": "Part_Extrude",
+              "size": "large"
+            },
+            {
+              "command": "Part_Revolve"
+            },
+            {
+              "command": "Part_Loft"
+            },
+            {
+              "command": "Part_Sweep"
+            },
+            {
+              "command": "Part_Mirror"
+            },
+            {
+              "command": "Part_CompOffset"
+            },
+            {
+              "command": "Part_Scale",
+              "pinned": false
+            },
+            {
+              "command": "Part_Thickness",
+              "pinned": false
+            },
+            {
+              "command": "Part_Section",
+              "pinned": false
+            },
+            {
+              "command": "Part_CrossSections",
+              "pinned": false
+            },
+            {
+              "command": "Part_ProjectionOnSurface",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "id": "modify",
+          "title": "Modify",
+          "items": [
+            {
+              "command": "Part_Fillet",
+              "size": "large"
+            },
+            {
+              "command": "Part_Chamfer"
+            },
+            {
+              "command": "Part_MakeFace",
+              "pinned": false
+            },
+            {
+              "command": "Part_RuledSurface",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "id": "boolean",
+          "title": "Boolean",
+          "items": [
+            {
+              "command": "Part_Boolean",
+              "size": "large"
+            },
+            {
+              "command": "Part_Cut"
+            },
+            {
+              "command": "Part_Fuse"
+            },
+            {
+              "command": "Part_Common"
+            },
+            {
+              "command": "Part_CompJoinFeatures"
+            },
+            {
+              "command": "Part_CompSplitFeatures"
+            },
+            {
+              "command": "Part_CompCompoundTools",
+              "pinned": false
+            }
+          ],
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "id": "surface",
+      "title": "Surface",
+      "description": "Surfaces from curves, edges and faces (Surface)",
+      "workbench": "SurfaceWorkbench",
+      "load": [
+        "PartWorkbench",
+        "SketcherWorkbench"
+      ],
+      "groups": [
+        {
+          "id": "create",
+          "title": "Create",
+          "items": [
+            {
+              "command": "Surface_Filling",
+              "size": "large"
+            },
+            {
+              "command": "Surface_GeomFillSurface"
+            },
+            {
+              "command": "Surface_Sections"
+            },
+            {
+              "command": "Part_RuledSurface"
+            },
+            {
+              "command": "Part_Loft"
+            },
+            {
+              "command": "Part_Sweep"
+            }
+          ]
+        },
+        {
+          "id": "modify",
+          "title": "Modify",
+          "items": [
+            {
+              "command": "Surface_ExtendFace",
+              "size": "large"
+            },
+            {
+              "command": "Surface_BlendCurve"
+            },
+            {
+              "command": "Part_MakeFace"
+            },
+            {
+              "command": "Surface_CurveOnMesh",
+              "pinned": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assembly",
+      "title": "Assembly",
+      "description": "Combine parts into assemblies with joints (Assembly)",
+      "workbench": "AssemblyWorkbench",
+      "groups": [
+        {
+          "id": "assembly",
+          "title": "Assembly",
+          "items": [
+            {
+              "command": "Assembly_CreateAssembly",
+              "size": "large"
+            },
+            {
+              "command": "Assembly_Insert",
+              "size": "large"
+            },
+            {
+              "command": "Assembly_SolveAssembly"
+            },
+            {
+              "command": "Part_LinkArrays"
+            }
+          ]
+        },
+        {
+          "id": "joints",
+          "title": "Joints",
+          "items": [
+            {
+              "command": "Assembly_CreateJointFixed",
+              "size": "large"
+            },
+            {
+              "command": "Assembly_CreateJointRevolute"
+            },
+            {
+              "command": "Assembly_CreateJointCylindrical"
+            },
+            {
+              "command": "Assembly_CreateJointSlider"
+            },
+            {
+              "command": "Assembly_CreateJointBall"
+            },
+            {
+              "command": "Assembly_ToggleGrounded"
+            },
+            {
+              "command": "Assembly_CreateJointRigidGroup",
+              "pinned": false
+            },
+            {
+              "command": "Assembly_CreateJointRackPinion",
+              "pinned": false
+            },
+            {
+              "command": "Assembly_CreateJointScrew",
+              "pinned": false
+            },
+            {
+              "command": "Assembly_CreateJointGears",
+              "pinned": false
+            },
+            {
+              "command": "Assembly_CreateJointBelt",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "id": "constraints",
+          "title": "Constraints",
+          "items": [
+            {
+              "command": "Assembly_CreateJointDistance"
+            },
+            {
+              "command": "Assembly_CreateJointParallel"
+            },
+            {
+              "command": "Assembly_CreateJointPerpendicular"
+            },
+            {
+              "command": "Assembly_CreateJointAngle"
+            }
+          ]
+        },
+        {
+          "id": "output",
+          "title": "Output",
+          "items": [
+            {
+              "command": "Assembly_CreateView"
+            },
+            {
+              "command": "Assembly_CreateSnapshot"
+            },
+            {
+              "command": "Assembly_CreateSimulation"
+            },
+            {
+              "command": "Assembly_CreateBom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drawing",
+      "title": "Drawing",
+      "description": "Technical drawings with views, dimensions and annotations (TechDraw)",
+      "workbench": "TechDrawWorkbench",
+      "groups": [
+        {
+          "id": "page",
+          "title": "Page",
+          "items": [
+            {
+              "command": "TechDraw_PageDefault",
+              "size": "large"
+            },
+            {
+              "command": "TechDraw_PageTemplate"
+            },
+            {
+              "command": "TechDraw_FillTemplateFields"
+            },
+            {
+              "command": "TechDraw_RedrawPage",
+              "pinned": false
+            },
+            {
+              "command": "TechDraw_PrintAll",
+              "pinned": false
+            }
+          ],
+          "priority": 1
+        },
+        {
+          "id": "views",
+          "title": "Views",
+          "items": [
+            {
+              "command": "TechDraw_View",
+              "size": "large"
+            },
+            {
+              "command": "TechDraw_SectionGroup"
+            },
+            {
+              "command": "TechDraw_DetailView"
+            },
+            {
+              "command": "TechDraw_BrokenView"
+            },
+            {
+              "command": "TechDraw_ActiveView",
+              "pinned": false
+            },
+            {
+              "command": "TechDraw_DraftView",
+              "pinned": false
+            },
+            {
+              "command": "TechDraw_SpreadsheetView",
+              "pinned": false
+            },
+            {
+              "command": "TechDraw_ClipGroup",
+              "pinned": false
+            }
+          ],
+          "priority": 2
+        },
+        {
+          "id": "dimensions",
+          "title": "Dimensions",
+          "items": [
+            {
+              "command": "TechDraw_CompDimensionTools",
+              "size": "large"
+            },
+            {
+              "command": "TechDraw_Balloon"
+            },
+            {
+              "command": "TechDraw_AxoLengthDimension",
+              "pinned": false
+            },
+            {
+              "command": "TechDraw_DimensionRepair",
+              "pinned": false
+            }
+          ],
+          "priority": 2
+        },
+        {
+          "id": "annotation",
+          "title": "Annotation",
+          "items": [
+            {
+              "command": "TechDraw_RichTextAnnotation"
+            },
+            {
+              "command": "TechDraw_LeaderLine"
+            },
+            {
+              "command": "TechDraw_CenterLineGroup"
+            },
+            {
+              "command": "TechDraw_Hatch"
+            },
+            {
+              "command": "TechDraw_GeometricHatch",
+              "pinned": false
+            },
+            {
+              "command": "TechDraw_WeldSymbol",
+              "pinned": false
+            },
+            {
+              "command": "TechDraw_SurfaceFinishSymbols",
+              "pinned": false
+            },
+            {
+              "command": "TechDraw_HoleShaftFit",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "id": "export",
+          "title": "Export",
+          "items": [
+            {
+              "command": "TechDraw_ExportPageSVG"
+            },
+            {
+              "command": "TechDraw_ExportPageDXF"
+            }
+          ],
+          "priority": -1
+        }
+      ]
+    },
+    {
+      "id": "inspect",
+      "title": "Inspect",
+      "description": "Measure, check geometry and control the view",
+      "load": [
+        "PartWorkbench"
+      ],
+      "groups": [
+        {
+          "id": "measure",
+          "title": "Measure",
+          "items": [
+            {
+              "command": "Std_Measure",
+              "size": "large"
+            },
+            {
+              "command": "Std_MassProperties"
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "title": "Check",
+          "items": [
+            {
+              "command": "Part_CheckGeometry",
+              "size": "large"
+            },
+            {
+              "command": "Part_SectionCut"
+            },
+            {
+              "command": "Std_ToggleClipPlane"
+            }
+          ]
+        },
+        {
+          "id": "view",
+          "title": "View",
+          "items": [
+            {
+              "command": "Std_ViewFitAll"
+            },
+            {
+              "command": "Std_ViewFitSelection"
+            },
+            {
+              "command": "Std_DrawStyle"
+            },
+            {
+              "command": "Std_ViewGroup"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "context_tabs": [
+    {
+      "id": "sketch_edit",
+      "title": "Edit Sketch",
+      "description": "Tools for the sketch that is being edited",
+      "workbench": "SketcherWorkbench",
+      "edit_types": [
+        "Sketcher::SketchObject"
+      ],
+      "groups": [
+        {
+          "id": "sketch",
+          "title": "Sketch",
+          "items": [
+            {
+              "command": "Sketcher_LeaveSketch",
+              "size": "large"
+            },
+            {
+              "command": "Sketcher_ViewSketch"
+            },
+            {
+              "command": "Sketcher_ViewSection"
+            }
+          ],
+          "priority": 1
+        },
+        {
+          "id": "create",
+          "title": "Create",
+          "items": [
+            {
+              "command": "Sketcher_CompLine",
+              "size": "large"
+            },
+            {
+              "command": "Sketcher_CompCreateArc"
+            },
+            {
+              "command": "Sketcher_CompCreateRectangles"
+            },
+            {
+              "command": "Sketcher_CreatePoint"
+            },
+            {
+              "command": "Sketcher_CompCreateConic"
+            },
+            {
+              "command": "Sketcher_CompCreateRegularPolygon"
+            },
+            {
+              "command": "Sketcher_CompSlot"
+            },
+            {
+              "command": "Sketcher_CompCreateBSpline"
+            },
+            {
+              "command": "Sketcher_ToggleConstruction"
+            },
+            {
+              "command": "Sketcher_CreateText",
+              "pinned": false
+            }
+          ],
+          "priority": 2
+        },
+        {
+          "id": "constrain",
+          "title": "Constrain",
+          "items": [
+            {
+              "command": "Sketcher_CompDimensionTools",
+              "size": "large"
+            },
+            {
+              "command": "Sketcher_ConstrainCoincidentUnified"
+            },
+            {
+              "command": "Sketcher_CompHorVer"
+            },
+            {
+              "command": "Sketcher_ConstrainParallel"
+            },
+            {
+              "command": "Sketcher_ConstrainPerpendicular"
+            },
+            {
+              "command": "Sketcher_ConstrainTangent"
+            },
+            {
+              "command": "Sketcher_ConstrainEqual"
+            },
+            {
+              "command": "Sketcher_ConstrainSymmetric"
+            },
+            {
+              "command": "Sketcher_ConstrainBlock"
+            },
+            {
+              "command": "Sketcher_ConstrainGroup",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_CompToggleConstraints"
+            }
+          ],
+          "priority": 2
+        },
+        {
+          "id": "modify",
+          "title": "Modify",
+          "items": [
+            {
+              "command": "Sketcher_CompCreateFillets"
+            },
+            {
+              "command": "Sketcher_CompCurveEdition"
+            },
+            {
+              "command": "Sketcher_CompExternal"
+            },
+            {
+              "command": "Sketcher_Offset"
+            },
+            {
+              "command": "Sketcher_Symmetry"
+            },
+            {
+              "command": "Sketcher_Translate"
+            },
+            {
+              "command": "Sketcher_Rotate",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_Scale",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_CarbonCopy",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_RemoveAxesAlignment",
+              "pinned": false
+            }
+          ],
+          "priority": 1
+        },
+        {
+          "id": "bspline",
+          "title": "B-Spline",
+          "items": [
+            {
+              "command": "Sketcher_BSplineConvertToNURBS",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_BSplineIncreaseDegree",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_BSplineDecreaseDegree",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_CompModifyKnotMultiplicity",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_BSplineInsertKnot",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_JoinCurves",
+              "pinned": false
+            }
+          ],
+          "priority": -1
+        },
+        {
+          "id": "helpers",
+          "title": "Helpers",
+          "items": [
+            {
+              "command": "Sketcher_SelectConstraints"
+            },
+            {
+              "command": "Sketcher_SwitchVirtualSpace"
+            },
+            {
+              "command": "Sketcher_SelectElementsAssociatedWithConstraints",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_ArcOverlay",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_CompBSplineShowHideGeometryInformation",
+              "pinned": false
+            },
+            {
+              "command": "Sketcher_RestoreInternalAlignmentGeometry",
+              "pinned": false
+            }
+          ],
+          "priority": -1
+        }
+      ]
+    }
+  ]
+}

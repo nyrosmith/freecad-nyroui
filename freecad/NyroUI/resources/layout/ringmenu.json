@@ -1,0 +1,236 @@
+{
+  "contexts": [
+    {
+      "id": "sketch_edit",
+      "title": "Sketch",
+      "edit_types": [
+        "Sketcher::SketchObject"
+      ],
+      "load": [
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Sketcher_CreatePolyline"
+        },
+        {
+          "command": "Sketcher_CreateRectangle"
+        },
+        {
+          "command": "Sketcher_CreateCircle"
+        },
+        {
+          "command": "Sketcher_CreateArc"
+        },
+        {
+          "command": "Sketcher_Dimension"
+        },
+        {
+          "command": "Sketcher_ConstrainCoincidentUnified"
+        },
+        {
+          "command": "Sketcher_Trimming"
+        },
+        {
+          "title": "Constraints",
+          "items": [
+            {
+              "command": "Sketcher_ConstrainHorVer"
+            },
+            {
+              "command": "Sketcher_ConstrainParallel"
+            },
+            {
+              "command": "Sketcher_ConstrainPerpendicular"
+            },
+            {
+              "command": "Sketcher_ConstrainTangent"
+            },
+            {
+              "command": "Sketcher_ConstrainEqual"
+            },
+            {
+              "command": "Sketcher_ConstrainSymmetric"
+            },
+            {
+              "command": "Sketcher_ConstrainBlock"
+            },
+            {
+              "command": "Sketcher_ToggleConstruction"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "face",
+      "title": "Face",
+      "selection": "face",
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "PartDesign_NewSketch"
+        },
+        {
+          "command": "PartDesign_Pad"
+        },
+        {
+          "command": "PartDesign_Pocket"
+        },
+        {
+          "command": "PartDesign_Hole"
+        },
+        {
+          "command": "PartDesign_Thickness"
+        },
+        {
+          "command": "PartDesign_Draft"
+        },
+        {
+          "command": "Std_AlignToSelection"
+        },
+        {
+          "command": "Std_Measure"
+        }
+      ]
+    },
+    {
+      "id": "edge",
+      "title": "Edge",
+      "selection": "edge",
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "PartDesign_Fillet"
+        },
+        {
+          "command": "PartDesign_Chamfer"
+        },
+        {
+          "command": "Std_Measure"
+        },
+        {
+          "command": "Std_ViewFitSelection"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        }
+      ]
+    },
+    {
+      "id": "vertex",
+      "title": "Vertex",
+      "selection": "vertex",
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Std_Measure"
+        },
+        {
+          "command": "Std_ViewFitSelection"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        }
+      ]
+    },
+    {
+      "id": "object",
+      "title": "Object",
+      "selection": "object",
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Std_ToggleVisibility"
+        },
+        {
+          "command": "Std_ViewFitSelection"
+        },
+        {
+          "command": "Std_Placement"
+        },
+        {
+          "command": "Std_SetAppearance"
+        },
+        {
+          "command": "Std_ToggleTransparency"
+        },
+        {
+          "command": "Std_Measure"
+        },
+        {
+          "command": "Std_Delete"
+        },
+        {
+          "command": "PartDesign_NewSketch"
+        }
+      ]
+    },
+    {
+      "id": "general",
+      "title": "General",
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Std_ViewFitAll"
+        },
+        {
+          "command": "PartDesign_Body"
+        },
+        {
+          "command": "PartDesign_NewSketch"
+        },
+        {
+          "command": "Std_Measure"
+        },
+        {
+          "title": "Views",
+          "items": [
+            {
+              "command": "Std_ViewIsometric"
+            },
+            {
+              "command": "Std_ViewFront"
+            },
+            {
+              "command": "Std_ViewTop"
+            },
+            {
+              "command": "Std_ViewRight"
+            },
+            {
+              "command": "Std_ViewRear"
+            },
+            {
+              "command": "Std_ViewBottom"
+            },
+            {
+              "command": "Std_ViewLeft"
+            }
+          ]
+        },
+        {
+          "command": "Std_DrawStyle"
+        },
+        {
+          "command": "Part_SelectFilter"
+        }
+      ]
+    }
+  ]
+}

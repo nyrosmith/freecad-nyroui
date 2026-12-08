@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: MIT
+"""Ring menu component: opens the radial menu for the current context.
+
+Triggers:
+- the FreeCAD command NyroUI_RingMenu (keyboard shortcut, default Shift+Space);
+  holding the key, pointing at an item and releasing it selects the item;
+- optionally a side mouse button (back/forward). FreeCAD's navigation styles
+  do not use these buttons, so the ring menu cannot collide with rotating,
+  panning or the regular context menu.
+"""
+
+import FreeCADGui as Gui
+from PySide import QtCore, QtGui, QtWidgets
+
+from ...core import commands, config, context, icons, palette, settings
+from ...core.i18n import translate
+from . import model
+from .ring import Entry, RingMenu
+
+COMMAND = "NyroUI_RingMenu"
+MOUSE_BUTTONS = {
+    "back": QtCore.Qt.MouseButton.BackButton,
+    "forward": QtCore.Qt.MouseButton.ForwardButton,
+}
+
+
+def store() -> config.Store:
+    return config.Store("ringmenu", model.validate)
+
+
+class RingMenuComponent(QtCore.QObject):
+    name = "ringmenu"
+
+    def __init__(self):
+        super().__init__()
+        self._layout = None
+        self._menu = None
+        self._mouse_button = None
+
+    def activate(self) -> None:
+        self._layout = model.parse(store().load())
+        self._mouse_button = MOUSE_BUTTONS.get(settings.ring_mouse_button())
+        if self._mouse_button is not None:
+            QtWidgets.QApplication.instance().installEventFilter(self)
+
+    def deactivate(self) -> None:
+        QtWidgets.QApplication.instance().removeEventFilter(self)
+        if self._menu is not None:
+            self._menu.close()
+        self._menu = None
+        self._layout = None
+
+    def open(self, from_shortcut: bool = False) -> None:
+        if self._layout is None or self._menu is not None:
+            return
+        ring = self._layout.context_for(context.edit_type(), context.selection_kind())
+        if ring is None:
+            return
+        commands.ensure_loaded(ring.load)
+        colors = palette.current()
+        entries = [e for e in (self._entry(item, colors) for item in ring.items) if e is not None]
+        if not entries:
+            return
+        trigger_key = _shortcut_key() if from_shortcut else 0
+        self._menu = RingMenu(translate(ring.title), entries, colors, trigger_key)
+        self._menu.closed.connect(self._on_closed)
+        self._menu.popup_at(QtGui.QCursor.pos())
+
+    def _on_closed(self) -> None:
+        self._menu = None
+
+    def _entry(self, item: model.RingItem, colors):
+        if item.is_submenu:
+            children = [e for e in (self._entry(child, colors) for child in item.items) if e is not None]
+            if not children:
+                return None
+            return Entry(translate(item.title), children[0].icon, children=children)
+        actions = commands.actions(item.command)
+        if not actions:
+            return None
+        if len(actions) == 1:
+            action = actions[0]
+            icon = icons.command_icon(item.command, action.icon(), colors.text)
+            return Entry(commands.clean_text(action.text()), icon, action=action)
+        # Group command: its variants become a submenu.
+        children = [Entry(commands.clean_text(a.text()), a.icon(), action=a) for a in actions if a.text()]
+        title = commands.clean_text(commands.info(item.command).get("menuText", "")) or children[0].text
+        return Entry(title, children[0].icon, children=children)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        if (event.type() == QtCore.QEvent.Type.MouseButtonPress
+                and event.button() == self._mouse_button
+                and isinstance(watched, QtWidgets.QWidget)
+                and watched.window() is Gui.getMainWindow()):
+            self.open()
+            return True
+        return False
+
+
+def _shortcut_key() -> int:
+    command = Gui.Command.get(COMMAND)
+    sequence = QtGui.QKeySequence(command.getShortcut() if command else "")
+    if sequence.isEmpty():
+        return 0
+    return sequence[0].key()

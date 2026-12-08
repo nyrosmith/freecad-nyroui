@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+*.pyo
+*.FCBak
+*.swp
+*~
+.DS_Store
+squashfs-root/
+*.AppImage
+.claude/settings.local.json

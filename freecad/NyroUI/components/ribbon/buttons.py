@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: MIT
+"""Ribbon buttons bound to FreeCAD command actions.
+
+Buttons do not use QToolButton.setDefaultAction, because that would always
+show the action's own icon and prevent icon overrides. Instead each button
+mirrors the action state (enabled, checked, tooltip) via action.changed.
+"""
+
+from PySide import QtCore, QtGui, QtWidgets
+
+from ...core import commands, icons
+from ...core.palette import Colors
+
+ICON_LARGE = 32
+ICON_SMALL = 16
+ROW_HEIGHT = 24
+ROWS = 3
+BODY_HEIGHT = ROW_HEIGHT * ROWS + 4
+LARGE_MAX_TEXT = 12
+
+
+def tooltip_html(action) -> str:
+    title = commands.clean_text(action.text())
+    tip = action.toolTip()
+    if commands.clean_text(tip) == title:
+        tip = ""
+    shortcut = action.shortcut().toString(QtGui.QKeySequence.SequenceFormat.NativeText)
+    head = "<b>%s</b>" % title
+    if shortcut:
+        head += " &nbsp;<span style='opacity:0.7'>(%s)</span>" % shortcut
+    return head + ("<br>" + tip if tip else "")
+
+
+def _wrap_large_text(text: str) -> str:
+    """Splits long labels of large buttons into two lines at the middle space."""
+    if len(text) <= LARGE_MAX_TEXT or " " not in text:
+        return text
+    middle = len(text) // 2
+    spaces = [i for i, c in enumerate(text) if c == " "]
+    split = min(spaces, key=lambda i: abs(i - middle))
+    return text[:split] + "\n" + text[split + 1:]
+
+
+class CommandButton(QtWidgets.QToolButton):
+    """Button for one command. Group commands (several actions) get a dropdown."""
+
+    def __init__(self, command_id: str, actions: list, size: str, show_label: bool,
+                 colors: Colors, parent=None):
+        super().__init__(parent)
+        self.command_id = command_id
+        self._actions = actions
+        self._colors = colors
+        self._current = next((a for a in actions if a.text()), actions[0])
+        self.setAutoRaise(True)
+        self.setFocusPolicy(QtCore.Qt.FocusPolicy.NoFocus)
+        self._apply_size(size, show_label)
+        if len(actions) > 1:
+            menu = QtWidgets.QMenu(self)
+            for action in actions:
+                menu.addAction(action)
+            menu.triggered.connect(self._on_menu_triggered)
+            self.setMenu(menu)
+            self.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+            labeled = [a for a in actions if a.text()] or actions
+            self._current = next((a for a in labeled if a.isEnabled()), labeled[0])
+        self.clicked.connect(self._on_clicked)
+        self._connections = [action.changed.connect(self._sync) for action in actions]
+        self._sync()
+
+    def _apply_size(self, size: str, show_label: bool) -> None:
+        style = QtCore.Qt.ToolButtonStyle
+        if size == "large":
+            self.setIconSize(QtCore.QSize(ICON_LARGE, ICON_LARGE))
+            self.setToolButtonStyle(style.ToolButtonTextUnderIcon if show_label else style.ToolButtonIconOnly)
+            self.setFixedHeight(BODY_HEIGHT)
+            self.setMinimumWidth(BODY_HEIGHT - 20)
+        else:
+            self.setIconSize(QtCore.QSize(ICON_SMALL, ICON_SMALL))
+            with_text = size == "medium" and show_label
+            self.setToolButtonStyle(style.ToolButtonTextBesideIcon if with_text else style.ToolButtonIconOnly)
+            self.setFixedHeight(ROW_HEIGHT)
+        self._size = size
+
+    def _on_clicked(self) -> None:
+        if self._current.isEnabled():
+            self._current.trigger()
+
+    def _on_menu_triggered(self, action) -> None:
+        self._current = action
+        self._sync()
+
+    def _sync(self) -> None:
+        try:
+            action = self._current
+            fallback = action.icon()
+            self.setIcon(icons.command_icon(self.command_id, fallback, self._colors.text))
+            text = commands.clean_text(action.text())
+            self.setText(_wrap_large_text(text) if self._size == "large" else text)
+            self.setToolTip(tooltip_html(action))
+            self.setStatusTip(action.statusTip())
+            self.setEnabled(any(a.isEnabled() for a in self._actions))
+            self.setCheckable(action.isCheckable())
+            if action.isCheckable():
+                self.setChecked(action.isChecked())
+        except RuntimeError:
+            pass  # action or button already deleted
+
+    def disconnect_actions(self) -> None:
+        for connection in self._connections:
+            QtCore.QObject.disconnect(connection)
+        self._connections.clear()
+
+
+def add_actions_to_menu(menu: QtWidgets.QMenu, command_id: str, actions: list) -> None:
+    """Adds a command to a menu; group commands become a submenu."""
+    if len(actions) == 1:
+        menu.addAction(actions[0])
+        return
+    info = commands.info(command_id)
+    sub = menu.addMenu(actions[0].icon(), commands.clean_text(info.get("menuText") or actions[0].text()))
+    for action in actions:
+        sub.addAction(action)
