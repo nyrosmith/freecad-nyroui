@@ -17,8 +17,9 @@ Pure data, no Qt. The JSON structure (resources/layout/ribbon.json):
 
 "size" is "large", "medium" or "small" and inherits item <- group <- tab <-
 global setting. Pinned items are always visible in their group; the others
-are reachable through the group's "more" menu. When space is short, groups
-with lower "priority" (default 0) are reduced first.
+are shown when there is room and are otherwise reachable through the menu
+behind the group's title. When space is short, groups with lower
+"priority" (default 0) are reduced first.
 """
 
 from dataclasses import dataclass, field

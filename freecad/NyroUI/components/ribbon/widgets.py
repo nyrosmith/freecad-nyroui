@@ -8,7 +8,7 @@ component (component.py).
 
 from dataclasses import dataclass
 
-from PySide import QtCore, QtWidgets
+from PySide import QtCore, QtGui, QtWidgets
 
 from ...core import commands
 from ...core.i18n import translate
@@ -18,6 +18,11 @@ from .buttons import BODY_HEIGHT, ICON_LARGE, ROWS, CommandButton, add_actions_t
 from .model import Tab, effective_size
 
 GROUP_SPACING = 2
+# Auto-hide: the mouse must rest this long on the tab row before the ribbon
+# opens (passing over it does not count), and may be outside this long
+# before it closes again.
+HOVER_OPEN_MS = 150
+HOVER_CLOSE_MS = 400
 
 
 @dataclass
@@ -47,7 +52,7 @@ class RibbonGroup(QtWidgets.QWidget):
         self._items = items
         self._show_labels = show_labels
         self._colors = colors
-        self._level = -1
+        self._level = None  # (level, extras); None until built
         self._width_cache = {}
         self._buttons = []
         self.setObjectName("NyroUIRibbonGroup")
@@ -60,8 +65,8 @@ class RibbonGroup(QtWidgets.QWidget):
         self._body_layout.setContentsMargins(0, 0, 0, 0)
         self._body_layout.setSpacing(1)
         outer.addWidget(self._body)
-        # Title row: the group name, followed by the "more" button if the group
-        # has commands that are not pinned.
+        # Title row: a plain label, or a menu button "Title ▾" while some
+        # commands of the group are not shown (see set_level).
         title_row = QtWidgets.QHBoxLayout()
         title_row.setContentsMargins(0, 0, 0, 0)
         title_row.setSpacing(0)
@@ -71,36 +76,44 @@ class RibbonGroup(QtWidgets.QWidget):
         self._label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         title_row.addWidget(self._label)
         unpinned = [i for i in items if not i.pinned]
-        self._more = self._more_button(unpinned) if unpinned else None
-        if self._more is not None:
-            title_row.addWidget(self._more)
+        self._menu_title = self._title_menu_button(unpinned) if unpinned else None
+        if self._menu_title is not None:
+            title_row.addWidget(self._menu_title)
         title_row.addStretch(1)
         outer.addLayout(title_row)
 
     @property
     def level(self) -> int:
-        return self._level
+        return self._level[0] if self._level else None
 
-    def width_at(self, level: int) -> int:
-        if level not in self._width_cache:
+    @property
+    def has_extras(self) -> bool:
+        """True if some commands are not pinned (shown only if there is room)."""
+        return self._menu_title is not None
+
+    def width_at(self, level: int, extras: bool = False) -> int:
+        key = (level, extras)
+        if key not in self._width_cache:
             current = self._level
-            self.set_level(level)
-            self._width_cache[level] = self.sizeHint().width()
-            if current >= 0:
-                self.set_level(current)
-        return self._width_cache[level]
+            self.set_level(level, extras)
+            self._width_cache[key] = self.sizeHint().width()
+            if current is not None:
+                self.set_level(*current)
+        return self._width_cache[key]
 
-    def set_level(self, level: int) -> None:
-        if level == self._level:
+    def set_level(self, level: int, extras: bool = False) -> None:
+        if (level, extras) == self._level:
             return
-        self._level = level
+        self._level = (level, extras)
         self._clear()
         if level >= fit.MAX_LEVEL:
             self._build_collapsed()
         else:
-            self._build(level)
-        if self._more is not None:
-            self._more.setVisible(level < fit.MAX_LEVEL)
+            self._build(level, extras)
+        has_menu = self._menu_title is not None and not extras and level < fit.MAX_LEVEL
+        if self._menu_title is not None:
+            self._menu_title.setVisible(has_menu)
+        self._label.setVisible(not has_menu)
         self._body_layout.activate()
         self.layout().activate()
 
@@ -121,9 +134,9 @@ class RibbonGroup(QtWidgets.QWidget):
         self._buttons.append(button)
         return button
 
-    def _build(self, level: int) -> None:
+    def _build(self, level: int, extras: bool) -> None:
         column = None
-        for item in (i for i in self._items if i.pinned):
+        for item in (i for i in self._items if i.pinned or extras):
             size = _reduced_size(item.size, level)
             if not self._show_labels and size == "medium":
                 size = "small"
@@ -139,13 +152,14 @@ class RibbonGroup(QtWidgets.QWidget):
                 self._body_layout.addLayout(column)
             column.addWidget(self._new_button(item, size), 0, QtCore.Qt.AlignmentFlag.AlignLeft)
 
-    def _more_button(self, items: list) -> QtWidgets.QToolButton:
+    def _title_menu_button(self, items: list) -> QtWidgets.QToolButton:
         button = QtWidgets.QToolButton(self)
-        button.setObjectName("NyroUIMoreButton")
+        button.setObjectName("NyroUIGroupMenu")
         button.setAutoRaise(True)
         button.setFocusPolicy(QtCore.Qt.FocusPolicy.NoFocus)
-        button.setText("\u25be")
+        button.setText("%s \u25be" % self.title)
         button.setToolTip(translate("More commands: %s") % self.title)
+        button.hide()
         button.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QtWidgets.QMenu(button)
         for item in items:
@@ -235,10 +249,17 @@ class RibbonPage(QtWidgets.QWidget):
         margins = self.layout().contentsMargins()
         separators = (len(self._groups) - 1) * (1 + 2 * GROUP_SPACING)
         available = self.width() - margins.left() - margins.right() - separators - GROUP_SPACING * len(self._groups)
-        widths = [[g.width_at(level) for level in range(fit.MAX_LEVEL + 1)] for g in self._groups]
+        widths = [{level: g.width_at(level) for level in fit.LEVELS} for g in self._groups]
+        extra_widths = [
+            {level: g.width_at(level, True) for level in fit.LEVELS if level < fit.MAX_LEVEL}
+            if g.has_extras else None
+            for g in self._groups
+        ]
         priorities = [g.priority for g in self._groups]
-        for group, level in zip(self._groups, fit.fit_levels(widths, available, priorities)):
-            group.set_level(level)
+        levels = fit.fit_levels(widths, available, priorities)
+        extras = fit.fit_extras(levels, widths, extra_widths, available, priorities)
+        for group, level, shown in zip(self._groups, levels, extras):
+            group.set_level(level, shown)
 
 
 def build_groups(tab: Tab, default_size: str, show_labels: bool, colors: Colors) -> list:
@@ -284,8 +305,12 @@ def stylesheet(colors: Colors) -> str:
 #NyroUIRibbon QToolButton:disabled, #NyroUIRibbonPopup QToolButton:disabled { color: %(muted)s; }
 #NyroUIRibbon QToolButton::menu-button, #NyroUIRibbonPopup QToolButton::menu-button { border: none; width: 12px; }
 #NyroUIGroupTitle { color: %(muted)s; font-size: %(small_font)s; padding: 0 0 1px 0; background: transparent; }
-#NyroUIRibbon QToolButton#NyroUIMoreButton { color: %(muted)s; font-size: %(small_font)s; padding: 0 2px; border: none; }
-#NyroUIRibbon QToolButton#NyroUIMoreButton:hover { color: %(text)s; background: %(hover)s; }
+#NyroUIRibbon QToolButton#NyroUIGroupMenu, #NyroUIRibbonPopup QToolButton#NyroUIGroupMenu {
+    color: %(text)s; font-size: %(small_font)s; padding: 0 6px 1px 6px; border: none; }
+#NyroUIRibbon QToolButton#NyroUIGroupMenu:hover, #NyroUIRibbonPopup QToolButton#NyroUIGroupMenu:hover {
+    background: %(hover)s; }
+#NyroUIRibbon QToolButton#NyroUIGroupMenu::menu-indicator,
+#NyroUIRibbonPopup QToolButton#NyroUIGroupMenu::menu-indicator { image: none; width: 0; }
 #NyroUITopRow QToolButton#NyroUITab:disabled { color: %(muted)s; }
 QLineEdit#NyroUISearch { border: 1px solid %(border)s; border-radius: 4px; padding: 2px 6px; margin: 2px 4px;
     background: %(window)s; color: %(text)s; }
@@ -307,8 +332,11 @@ QLineEdit#NyroUISearch:focus { border-color: %(accent)s; }
 class RibbonBar(QtWidgets.QWidget):
     """Top row (menu, quick access, tabs, tools) above the active tab's page.
 
-    In auto-hide mode the page area lives in a popup that opens when a tab
-    is clicked and closes after a command was used or on an outside click.
+    In auto-hide mode the page area lives in a popup. It opens when the mouse
+    rests on the tab row or a tab is clicked. It closes when the mouse has
+    left tab row and popup for a moment, after a command was used, on an
+    outside click, on Esc and when the application loses focus. Hovering
+    never switches tabs: that can load a workbench.
     """
 
     tab_clicked = QtCore.Signal(str)
@@ -325,6 +353,7 @@ class RibbonBar(QtWidgets.QWidget):
         self._context_id = ""
         self._pages = {}
         self._collapsed = False
+        self._watching = False
         self.setStyleSheet(stylesheet(colors))
 
         outer = QtWidgets.QVBoxLayout(self)
@@ -370,11 +399,27 @@ class RibbonBar(QtWidgets.QWidget):
         self.body.setObjectName("NyroUIRibbonBody")
         outer.addWidget(self.body)
 
-        self._popup = QtWidgets.QFrame(None, QtCore.Qt.WindowType.Popup)
+        # Not a Qt.Popup: that grabs the mouse, so hovering the tabs and
+        # closing on leave would not work. Outside clicks are handled in
+        # eventFilter while the popup is open.
+        flags = (QtCore.Qt.WindowType.Tool | QtCore.Qt.WindowType.FramelessWindowHint
+                 | QtCore.Qt.WindowType.WindowDoesNotAcceptFocus)
+        self._popup = QtWidgets.QFrame(self, flags)
         self._popup.setObjectName("NyroUIRibbonPopup")
         self._popup.setStyleSheet(stylesheet(colors))
         popup_layout = QtWidgets.QVBoxLayout(self._popup)
         popup_layout.setContentsMargins(0, 0, 0, 0)
+        self._popup.installEventFilter(self)
+        self._tabs_area.installEventFilter(self)
+        self._open_timer = self._single_shot(HOVER_OPEN_MS, self._open_on_hover)
+        self._close_timer = self._single_shot(HOVER_CLOSE_MS, self._close_on_leave)
+
+    def _single_shot(self, ms: int, slot) -> QtCore.QTimer:
+        timer = QtCore.QTimer(self)
+        timer.setSingleShot(True)
+        timer.setInterval(ms)
+        timer.timeout.connect(slot)
+        return timer
 
     def _top_separator(self) -> QtWidgets.QFrame:
         line = QtWidgets.QFrame(self.top_row)
@@ -524,29 +569,97 @@ class RibbonBar(QtWidgets.QWidget):
             self.layout().removeWidget(self.body)
             self._popup.layout().addWidget(self.body)
         else:
-            self._popup.hide()
+            self._hide_popup()
             self._popup.layout().removeWidget(self.body)
             self.layout().addWidget(self.body)
         self.body.show()
 
     def _show_popup(self) -> None:
+        self._close_timer.stop()
         origin = self.mapToGlobal(QtCore.QPoint(0, self.top_row.height()))
         self._popup.setFixedWidth(self.width())
         self._popup.move(origin)
+        self._watch_application(True)
         self._popup.show()
+        self._popup.raise_()
         page = self.body.currentWidget()
         if page is not None:
             QtCore.QTimer.singleShot(0, page.refit)
 
+    def _hide_popup(self) -> None:
+        self._open_timer.stop()
+        self._close_timer.stop()
+        self._popup.hide()
+        self._watch_application(False)
+
+    def _watch_application(self, on: bool) -> None:
+        """Outside clicks, Esc and focus loss matter only while the popup is open."""
+        if on == self._watching:
+            return
+        self._watching = on
+        app = QtWidgets.QApplication.instance()
+        if on:
+            app.installEventFilter(self)
+            app.applicationStateChanged.connect(self._on_application_state)
+        else:
+            app.removeEventFilter(self)
+            app.applicationStateChanged.disconnect(self._on_application_state)
+
+    def _on_application_state(self, state) -> None:
+        if state != QtCore.Qt.ApplicationState.ApplicationActive:
+            self._hide_popup()
+
+    def _open_on_hover(self) -> None:
+        if self._collapsed and self._under_mouse(self._tabs_area):
+            self._show_popup()
+
+    def _close_on_leave(self) -> None:
+        if not self._popup.isVisible():
+            return
+        if QtWidgets.QApplication.activePopupWidget() is not None:
+            # A menu from the ribbon is open; check again once it is gone.
+            self._close_timer.start()
+        elif not (self._under_mouse(self._popup) or self._under_mouse(self._tabs_area)):
+            self._hide_popup()
+
+    @staticmethod
+    def _under_mouse(widget: QtWidgets.QWidget) -> bool:
+        return widget.isVisible() and widget.rect().contains(widget.mapFromGlobal(QtGui.QCursor.pos()))
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        kind = event.type()
+        if watched is self._tabs_area or watched is self._popup:
+            if kind == QtCore.QEvent.Type.Enter:
+                self._close_timer.stop()
+                if watched is self._tabs_area and self._collapsed and not self._popup.isVisible():
+                    self._open_timer.start()
+            elif kind == QtCore.QEvent.Type.Leave:
+                self._open_timer.stop()
+                if self._popup.isVisible():
+                    self._close_timer.start()
+        if self._popup.isVisible():
+            if kind == QtCore.QEvent.Type.MouseButtonPress and isinstance(watched, QtWidgets.QWidget):
+                inside = watched.window() is self._popup or self.top_row.isAncestorOf(watched) \
+                    or watched is self.top_row
+                if not inside and QtWidgets.QApplication.activePopupWidget() is None:
+                    self._hide_popup()
+            elif kind == QtCore.QEvent.Type.KeyPress and event.key() == QtCore.Qt.Key.Key_Escape \
+                    and QtWidgets.QApplication.activePopupWidget() is None:
+                self._hide_popup()
+                return True
+        return super().eventFilter(watched, event)
+
     def _close_popup_after_command(self) -> None:
         button = self.sender()
         if self._collapsed and button is not None and button.menu() is None:
-            self._popup.hide()
+            self._hide_popup()
 
     def refresh_tools(self) -> None:
         """Re-evaluates the room for tool labels, e.g. after a label changed."""
         QtCore.QTimer.singleShot(0, self._fit_tabs)
 
     def dispose(self) -> None:
-        self._popup.hide()
+        self._hide_popup()
+        self._tabs_area.removeEventFilter(self)
+        self._popup.removeEventFilter(self)
         self._popup.deleteLater()

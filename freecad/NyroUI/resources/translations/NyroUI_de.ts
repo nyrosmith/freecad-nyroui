@@ -44,108 +44,100 @@
       <translation>Öffnet die Nyro-UI-Einstellungen</translation>
     </message>
     <message>
-      <source>Switch between Nyro UI and the original FreeCAD interface</source>
-      <translation>Zwischen Nyro UI und der originalen FreeCAD-Oberfläche wechseln</translation>
+      <source>Add command</source>
+      <translation>Befehl hinzufügen</translation>
     </message>
     <message>
-      <source>Search and run any command</source>
-      <translation>Beliebigen Befehl suchen und starten</translation>
+      <source>Search</source>
+      <translation>Suche</translation>
     </message>
     <message>
-      <source>Ring menu with commands for the current selection (hold, point, release)</source>
-      <translation>Ringmenü mit Befehlen für die aktuelle Auswahl (halten, zeigen, loslassen)</translation>
+      <source>Load commands of all workbenches</source>
+      <translation>Befehle aller Arbeitsbereiche laden</translation>
     </message>
     <message>
-      <source>no shortcut</source>
-      <translation>kein Tastenkürzel</translation>
+      <source>Move up</source>
+      <translation>Nach oben</translation>
     </message>
     <message>
-      <source>Shortcuts can be changed in the Nyro UI settings.</source>
-      <translation>Die Tastenkürzel können in den Nyro-UI-Einstellungen geändert werden.</translation>
+      <source>Move down</source>
+      <translation>Nach unten</translation>
     </message>
     <message>
-      <source>OK</source>
-      <translation>OK</translation>
+      <source>Add command...</source>
+      <translation>Befehl hinzufügen...</translation>
     </message>
     <message>
-      <source>Nyro UI keyboard shortcuts</source>
-      <translation>Nyro-UI-Tastenkürzel</translation>
+      <source>New submenu...</source>
+      <translation>Neues Untermenü...</translation>
     </message>
     <message>
-      <source>Timeline</source>
-      <translation>Zeitleiste</translation>
+      <source>Rename submenu...</source>
+      <translation>Untermenü umbenennen...</translation>
     </message>
     <message>
-      <source>Rolled back</source>
-      <translation>Zurückgerollt</translation>
+      <source>Remove</source>
+      <translation>Entfernen</translation>
     </message>
     <message>
-      <source>Suppressed</source>
-      <translation>Unterdrückt</translation>
+      <source>Face selected</source>
+      <translation>Fläche ausgewählt</translation>
     </message>
     <message>
-      <source>Error</source>
-      <translation>Fehler</translation>
+      <source>Edge selected</source>
+      <translation>Kante ausgewählt</translation>
     </message>
     <message>
-      <source>rolled back</source>
-      <translation>zurückgerollt</translation>
+      <source>Vertex selected</source>
+      <translation>Punkt ausgewählt</translation>
     </message>
     <message>
-      <source>suppressed</source>
-      <translation>unterdrückt</translation>
+      <source>Object selected</source>
+      <translation>Objekt ausgewählt</translation>
     </message>
     <message>
-      <source>error</source>
-      <translation>Fehler</translation>
+      <source>Nothing selected</source>
+      <translation>Nichts ausgewählt</translation>
     </message>
     <message>
-      <source>No matching command</source>
-      <translation>Kein passender Befehl</translation>
+      <source>Otherwise</source>
+      <translation>Sonst</translation>
     </message>
     <message>
-      <source>Not in the ribbon</source>
-      <translation>Nicht im Ribbon</translation>
+      <source>Edit ring menus</source>
+      <translation>Ringmenüs bearbeiten</translation>
     </message>
     <message>
-      <source>Ribbon</source>
-      <translation>Ribbon</translation>
+      <source>New submenu</source>
+      <translation>Neues Untermenü</translation>
     </message>
     <message>
-      <source>Main menu</source>
-      <translation>Hauptmenü</translation>
+      <source>Name:</source>
+      <translation>Name:</translation>
     </message>
     <message>
-      <source>Workbench</source>
-      <translation>Arbeitsbereich</translation>
+      <source>Rename submenu</source>
+      <translation>Untermenü umbenennen</translation>
     </message>
     <message>
-      <source>Keyboard shortcuts</source>
-      <translation>Tastenkürzel</translation>
+      <source>Editing: %s</source>
+      <translation>Bearbeitung: %s</translation>
     </message>
     <message>
-      <source>Nyro UI settings</source>
-      <translation>Nyro-UI-Einstellungen</translation>
+      <source>Element</source>
+      <translation>Element</translation>
     </message>
     <message>
-      <source>Auto-hide ribbon</source>
-      <translation>Ribbon automatisch ausblenden</translation>
+      <source>Shown when</source>
+      <translation>Angezeigt bei</translation>
     </message>
     <message>
-      <source>More tabs</source>
-      <translation>Weitere Tabs</translation>
+      <source>A ring holds at most 8 items.</source>
+      <translation>Ein Ring enthält höchstens 8 Einträge.</translation>
     </message>
     <message>
-      <source>More commands: %s</source>
-      <translation>Weitere Befehle: %s</translation>
-    </message>
-    <message>
-      <source>No commands available for this tab.</source>
-      <translation>Für diesen Tab sind keine Befehle verfügbar.</translation>
-    </message>
-    <message>
-      <source>Finish the current edit to use this tab.</source>
-      <translation>Zum Verwenden dieses Tabs die aktuelle Bearbeitung beenden.</translation>
+      <source>Saving failed</source>
+      <translation>Speichern fehlgeschlagen</translation>
     </message>
     <message>
       <source>Large</source>
@@ -218,6 +210,10 @@
     <message>
       <source>Theme:</source>
       <translation>Theme:</translation>
+    </message>
+    <message>
+      <source>Ribbon</source>
+      <translation>Ribbon</translation>
     </message>
     <message>
       <source>Default button size:</source>
@@ -332,14 +328,6 @@
       <translation>Übernehmen</translation>
     </message>
     <message>
-      <source>Move up</source>
-      <translation>Nach oben</translation>
-    </message>
-    <message>
-      <source>Move down</source>
-      <translation>Nach unten</translation>
-    </message>
-    <message>
       <source>New group...</source>
       <translation>Neue Gruppe...</translation>
     </message>
@@ -350,10 +338,6 @@
     <message>
       <source>Delete group</source>
       <translation>Gruppe löschen</translation>
-    </message>
-    <message>
-      <source>Add command...</source>
-      <translation>Befehl hinzufügen...</translation>
     </message>
     <message>
       <source>Remove command</source>
@@ -380,10 +364,6 @@
       <translation>Gruppe umbenennen</translation>
     </message>
     <message>
-      <source>Element</source>
-      <translation>Element</translation>
-    </message>
-    <message>
       <source>Size</source>
       <translation>Größe</translation>
     </message>
@@ -400,8 +380,8 @@
       <translation>angepinnt</translation>
     </message>
     <message>
-      <source>in menu</source>
-      <translation>im Menü</translation>
+      <source>if room</source>
+      <translation>bei Platz</translation>
     </message>
     <message>
       <source>Hidden</source>
@@ -412,88 +392,108 @@
       <translation>Immer sichtbar (angepinnt)</translation>
     </message>
     <message>
-      <source>Saving failed</source>
-      <translation>Speichern fehlgeschlagen</translation>
-    </message>
-    <message>
       <source>context tab</source>
       <translation>Kontext-Tab</translation>
     </message>
     <message>
-      <source>New submenu...</source>
-      <translation>Neues Untermenü...</translation>
+      <source>Switch between Nyro UI and the original FreeCAD interface</source>
+      <translation>Zwischen Nyro UI und der originalen FreeCAD-Oberfläche wechseln</translation>
     </message>
     <message>
-      <source>Rename submenu...</source>
-      <translation>Untermenü umbenennen...</translation>
+      <source>Search and run any command</source>
+      <translation>Beliebigen Befehl suchen und starten</translation>
     </message>
     <message>
-      <source>Remove</source>
-      <translation>Entfernen</translation>
+      <source>Ring menu with commands for the current selection (hold, point, release)</source>
+      <translation>Ringmenü mit Befehlen für die aktuelle Auswahl (halten, zeigen, loslassen)</translation>
     </message>
     <message>
-      <source>Face selected</source>
-      <translation>Fläche ausgewählt</translation>
+      <source>no shortcut</source>
+      <translation>kein Tastenkürzel</translation>
     </message>
     <message>
-      <source>Edge selected</source>
-      <translation>Kante ausgewählt</translation>
+      <source>Shortcuts can be changed in the Nyro UI settings.</source>
+      <translation>Die Tastenkürzel können in den Nyro-UI-Einstellungen geändert werden.</translation>
     </message>
     <message>
-      <source>Vertex selected</source>
-      <translation>Punkt ausgewählt</translation>
+      <source>OK</source>
+      <translation>OK</translation>
     </message>
     <message>
-      <source>Object selected</source>
-      <translation>Objekt ausgewählt</translation>
+      <source>Nyro UI keyboard shortcuts</source>
+      <translation>Nyro-UI-Tastenkürzel</translation>
     </message>
     <message>
-      <source>Nothing selected</source>
-      <translation>Nichts ausgewählt</translation>
+      <source>Rolled back</source>
+      <translation>Zurückgerollt</translation>
     </message>
     <message>
-      <source>Otherwise</source>
-      <translation>Sonst</translation>
+      <source>Suppressed</source>
+      <translation>Unterdrückt</translation>
     </message>
     <message>
-      <source>Edit ring menus</source>
-      <translation>Ringmenüs bearbeiten</translation>
+      <source>Error</source>
+      <translation>Fehler</translation>
     </message>
     <message>
-      <source>New submenu</source>
-      <translation>Neues Untermenü</translation>
+      <source>rolled back</source>
+      <translation>zurückgerollt</translation>
     </message>
     <message>
-      <source>Name:</source>
-      <translation>Name:</translation>
+      <source>suppressed</source>
+      <translation>unterdrückt</translation>
     </message>
     <message>
-      <source>Rename submenu</source>
-      <translation>Untermenü umbenennen</translation>
+      <source>error</source>
+      <translation>Fehler</translation>
     </message>
     <message>
-      <source>Editing: %s</source>
-      <translation>Bearbeitung: %s</translation>
+      <source>Timeline</source>
+      <translation>Zeitleiste</translation>
     </message>
     <message>
-      <source>Shown when</source>
-      <translation>Angezeigt bei</translation>
+      <source>Not in the ribbon</source>
+      <translation>Nicht im Ribbon</translation>
     </message>
     <message>
-      <source>A ring holds at most 8 items.</source>
-      <translation>Ein Ring enthält höchstens 8 Einträge.</translation>
+      <source>Main menu</source>
+      <translation>Hauptmenü</translation>
     </message>
     <message>
-      <source>Add command</source>
-      <translation>Befehl hinzufügen</translation>
+      <source>Workbench</source>
+      <translation>Arbeitsbereich</translation>
     </message>
     <message>
-      <source>Search</source>
-      <translation>Suche</translation>
+      <source>Keyboard shortcuts</source>
+      <translation>Tastenkürzel</translation>
     </message>
     <message>
-      <source>Load commands of all workbenches</source>
-      <translation>Befehle aller Arbeitsbereiche laden</translation>
+      <source>Nyro UI settings</source>
+      <translation>Nyro-UI-Einstellungen</translation>
+    </message>
+    <message>
+      <source>Auto-hide ribbon</source>
+      <translation>Ribbon automatisch ausblenden</translation>
+    </message>
+    <message>
+      <source>More tabs</source>
+      <translation>Weitere Tabs</translation>
+    </message>
+    <message>
+      <source>More commands: %s</source>
+      <translation>Weitere Befehle: %s</translation>
+    </message>
+    <message>
+      <source>No commands available for this tab.</source>
+      <translation>Für diesen Tab sind keine Befehle verfügbar.</translation>
+    </message>
+    <message>
+      <source>Finish the current edit to use this tab.</source>
+      <translation>Zum Verwenden dieses Tabs die aktuelle Bearbeitung beenden.</translation>
+    </message>
+    <message>
+      <source>No matching command</source>
+      <translation>Kein passender Befehl</translation>
     </message>
     <message>
       <source>Sketch</source>
