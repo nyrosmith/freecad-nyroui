@@ -7,7 +7,9 @@ from . import mode
 from .core import paths
 from .core.i18n import QT_TRANSLATE_NOOP
 
-from .command_ids import CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, RESTORE, RING_MENU, SEARCH, SETTINGS, TOGGLE  # noqa: F401
+from .command_ids import (  # noqa: F401
+    CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, PREFS_GROUP, PREFS_PAGE_GENERAL, RESTORE, RING_MENU, SEARCH, SETTINGS, TOGGLE,
+)
 
 
 class ToggleCommand:
@@ -91,7 +93,7 @@ class SettingsCommand:
         return True
 
     def Activated(self):  # noqa: N802 - FreeCAD API
-        Gui.showPreferences("Nyro UI")
+        Gui.showPreferences(PREFS_GROUP, PREFS_PAGE_GENERAL)
 
 
 class CustomizeRibbonCommand:

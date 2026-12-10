@@ -1,5 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""Nyro UI page in FreeCAD's preferences dialog."""
+"""Nyro UI pages in FreeCAD's preferences dialog (group "Nyro UI").
+
+Three pages: General (on/off, appearance, all shortcuts, recovery), Ribbon
+(display and layout) and Ring menu. FreeCAD calls saveSettings() of every
+page it created; the changes are applied once afterwards (_apply_later).
+"""
 
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
@@ -82,84 +87,66 @@ class ShortcutField:
             command.setShortcut(self.text())
 
 
-class NyroUIPreferencesPage:
-    """FreeCAD calls loadSettings()/saveSettings() and shows self.form."""
+# Applying changes ---------------------------------------------------------------
+
+_pending = {"scheduled": False, "enabled": None}
+
+
+def _apply_later(enabled=None) -> None:
+    """Applies the saved settings once, after all pages have saved theirs.
+    enabled: True/False from the General page, None to keep the current mode."""
+    if enabled is not None:
+        _pending["enabled"] = enabled
+    if not _pending["scheduled"]:
+        _pending["scheduled"] = True
+        QtCore.QTimer.singleShot(0, _apply)
+
+
+def _apply() -> None:
+    enabled = _pending["enabled"]
+    _pending.update(scheduled=False, enabled=None)
+    ui = mode.instance()
+    if enabled is True and not ui.is_active:
+        ui.activate()
+    elif enabled is False and ui.is_active:
+        ui.deactivate()
+    else:
+        ui.reload()
+
+
+def _shortcut_text(command_id: str) -> str:
+    command = Gui.Command.get(command_id)
+    text = command.getShortcut() if command else ""
+    native = QtGui.QKeySequence(text).toString(QtGui.QKeySequence.SequenceFormat.NativeText)
+    return native or translate("none")
+
+
+# Pages ------------------------------------------------------------------------------
+
+class _Page:
+    """Common layout of a page: titled groups whose label columns line up.
+    FreeCAD calls loadSettings()/saveSettings() and shows self.form."""
+
+    title = ""
 
     def __init__(self, parent=None):
         self.form = QtWidgets.QWidget(parent)
-        self.form.setWindowTitle(translate("Nyro UI"))
-        layout = QtWidgets.QVBoxLayout(self.form)
+        self.form.setWindowTitle(translate(self.title))
+        self._layout = QtWidgets.QVBoxLayout(self.form)
         self._forms = []
-
-        form = self._group(layout, translate("General"))
-        self.enabled = QtWidgets.QCheckBox(translate("Use Nyro UI"), self.form)
-        form.addRow("", self.enabled)
-        self.toggle_shortcut = ShortcutField(ids.TOGGLE, self.form)
-        self.toggle_shortcut.add_to(form, translate("Switch interfaces:"))
-        self.search_shortcut = ShortcutField(ids.SEARCH, self.form)
-        self.search_shortcut.add_to(form, translate("Search command:"))
-
-        form = self._group(layout, translate("Appearance"))
-        self.theme = self._combo(THEME_LABELS)
-        form.addRow(translate("Theme:"), self.theme)
-
-        form = self._group(layout, translate("Ribbon"))
-        self.size = self._combo(SIZE_LABELS)
-        form.addRow(translate("Default button size:"), self.size)
-        self.labels = QtWidgets.QCheckBox(translate("Show button labels"), self.form)
-        form.addRow("", self.labels)
-        self.unpinned = QtWidgets.QCheckBox(
-            translate("Also show unpinned commands when there is room"), self.form
-        )
-        form.addRow("", self.unpinned)
-        self.auto_hide = QtWidgets.QCheckBox(translate("Auto-hide ribbon (show only the tab row)"), self.form)
-        form.addRow("", self.auto_hide)
-        form.addRow(translate("Layout:"), self._buttons((
-            (QT_TRANSLATE_NOOP("NyroUI", "Edit layout..."), self._edit_layout),
-            (QT_TRANSLATE_NOOP("NyroUI", "Import..."), self._import_layout),
-            (QT_TRANSLATE_NOOP("NyroUI", "Export..."), self._export_layout),
-            (QT_TRANSLATE_NOOP("NyroUI", "Reset to default"), self._reset_layout),
-        )))
-
-        form = self._group(layout, translate("Ring menu"))
-        self.ring_shortcut = ShortcutField(ids.RING_MENU, self.form)
-        self.ring_shortcut.add_to(form, translate("Shortcut:"))
-        self.ring_mouse = self._combo(RING_MOUSE_LABELS)
-        form.addRow(translate("Mouse button:"), self.ring_mouse)
-        form.addRow(translate("Menus:"), self._buttons((
-            (QT_TRANSLATE_NOOP("NyroUI", "Edit ring menus..."), self._edit_ring),
-            (QT_TRANSLATE_NOOP("NyroUI", "Reset ring menus"), self._reset_ring),
-        )))
-
-        form = self._group(layout, translate("Panels"))
-        self.overlay = QtWidgets.QCheckBox(
-            translate("Show model tree, properties and tasks as overlay panels over the 3D view"), self.form
-        )
-        form.addRow("", self.overlay)
-        self.timeline = QtWidgets.QCheckBox(
-            translate("Show the feature timeline of the active PartDesign body below the 3D view"), self.form
-        )
-        form.addRow("", self.timeline)
-
-        layout.addSpacing(12)
-        form = self._group(layout, translate("Recovery"))
-        explanation = QtWidgets.QLabel(
-            translate("If the interface is in an unusable state: turns Nyro UI off and shows "
-                      "the menu bar and all standard toolbars again."), self.form
-        )
-        explanation.setWordWrap(True)
-        form.addRow("", explanation)
-        form.addRow("", self._buttons(((QT_TRANSLATE_NOOP("NyroUI", "Restore original interface"),
-                                        self._restore_original),)))
-        layout.addStretch(1)
+        self._build()
+        self._layout.addStretch(1)
         self._align_label_columns()
 
-    def _group(self, layout, title: str) -> QtWidgets.QFormLayout:
+    def _build(self) -> None:
+        raise NotImplementedError
+
+    def _group(self, title: str) -> QtWidgets.QFormLayout:
         box = QtWidgets.QGroupBox(title, self.form)
         form = QtWidgets.QFormLayout(box)
         form.setFieldGrowthPolicy(QtWidgets.QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         form.setLabelAlignment(QtCore.Qt.AlignmentFlag.AlignLeft | QtCore.Qt.AlignmentFlag.AlignVCenter)
-        layout.addWidget(box)
+        self._layout.addWidget(box)
         self._forms.append(form)
         return form
 
@@ -169,6 +156,9 @@ class NyroUIPreferencesPage:
             combo.addItem(translate(label), key)
         return combo
 
+    def _check(self, text: str) -> QtWidgets.QCheckBox:
+        return QtWidgets.QCheckBox(text, self.form)
+
     def _buttons(self, entries) -> QtWidgets.QHBoxLayout:
         row = QtWidgets.QHBoxLayout()
         for text, slot in entries:
@@ -177,6 +167,11 @@ class NyroUIPreferencesPage:
             row.addWidget(button)
         row.addStretch(1)
         return row
+
+    def _note(self, text: str) -> QtWidgets.QLabel:
+        label = QtWidgets.QLabel(text, self.form)
+        label.setWordWrap(True)
+        return label
 
     def _align_label_columns(self) -> None:
         """Same label column width in all groups, so all fields start at one line."""
@@ -195,43 +190,114 @@ class NyroUIPreferencesPage:
         for label in labels:
             label.setMinimumWidth(width)
 
-    # FreeCAD preference page API -----------------------------------------------
+    def _confirm(self, title: str, question: str) -> bool:
+        answer = QtWidgets.QMessageBox.question(self.form, title, question)
+        return answer == QtWidgets.QMessageBox.StandardButton.Yes
+
+
+class NyroUIPrefsGeneral(_Page):
+    """On/off, appearance, all Nyro UI shortcuts, recovery."""
+
+    title = QT_TRANSLATE_NOOP("NyroUI", "General")
+
+    def _build(self) -> None:
+        form = self._group(translate("Nyro UI"))
+        self.enabled = self._check(translate("Use Nyro UI"))
+        form.addRow("", self.enabled)
+
+        form = self._group(translate("Appearance"))
+        self.theme = self._combo(THEME_LABELS)
+        form.addRow(translate("Theme:"), self.theme)
+        self.overlay = self._check(
+            translate("Show model tree, properties and tasks as overlay panels over the 3D view")
+        )
+        form.addRow("", self.overlay)
+        self.timeline = self._check(
+            translate("Show the feature timeline of the active PartDesign body below the 3D view")
+        )
+        form.addRow("", self.timeline)
+
+        form = self._group(translate("Shortcuts"))
+        self.toggle_shortcut = ShortcutField(ids.TOGGLE, self.form)
+        self.toggle_shortcut.add_to(form, translate("Switch interfaces:"))
+        self.search_shortcut = ShortcutField(ids.SEARCH, self.form)
+        self.search_shortcut.add_to(form, translate("Search command:"))
+        self.ring_shortcut = ShortcutField(ids.RING_MENU, self.form)
+        self.ring_shortcut.add_to(form, translate("Ring menu:"))
+
+        form = self._group(translate("Recovery"))
+        form.addRow("", self._note(
+            translate("If the interface is in an unusable state: turns Nyro UI off and shows "
+                      "the menu bar and all standard toolbars again.")
+        ))
+        form.addRow("", self._buttons(((QT_TRANSLATE_NOOP("NyroUI", "Restore original interface"),
+                                        self._restore_original),)))
 
     def loadSettings(self):  # noqa: N802 - FreeCAD API
         self.enabled.setChecked(mode.instance().is_active)
+        self.theme.setCurrentIndex(max(0, self.theme.findData(settings.theme())))
+        self.overlay.setChecked(settings.overlay_enabled())
+        self.timeline.setChecked(settings.timeline_enabled())
         self.toggle_shortcut.load()
         self.search_shortcut.load()
         self.ring_shortcut.load()
-        self.ring_mouse.setCurrentIndex(max(0, self.ring_mouse.findData(settings.ring_mouse_button())))
-        self.theme.setCurrentIndex(max(0, self.theme.findData(settings.theme())))
+
+    def saveSettings(self):  # noqa: N802 - FreeCAD API
+        settings.set_theme(self.theme.currentData())
+        settings.set_overlay_enabled(self.overlay.isChecked())
+        settings.set_timeline_enabled(self.timeline.isChecked())
+        self.toggle_shortcut.save()
+        self.search_shortcut.save()
+        self.ring_shortcut.save()
+        _apply_later(self.enabled.isChecked())
+
+    def _restore_original(self) -> None:
+        mode.instance().restore_original()
+        self.enabled.setChecked(False)
+
+
+class NyroUIPrefsRibbon(_Page):
+    """How the ribbon is shown and what it contains."""
+
+    title = QT_TRANSLATE_NOOP("NyroUI", "Ribbon")
+
+    def _build(self) -> None:
+        form = self._group(translate("Display"))
+        self.size = self._combo(SIZE_LABELS)
+        form.addRow(translate("Default button size:"), self.size)
+        self.labels = self._check(translate("Show button labels"))
+        form.addRow("", self.labels)
+        self.unpinned = self._check(translate("Also show unpinned commands when there is room"))
+        form.addRow("", self.unpinned)
+        self.auto_hide = self._check(translate("Auto-hide ribbon (show only the tab row)"))
+        form.addRow("", self.auto_hide)
+
+        form = self._group(translate("Layout"))
+        form.addRow("", self._note(
+            translate("Order and contents of tabs, groups and commands. Tip: right-click a command "
+                      "in the ribbon to pin it or move it into the group menu.")
+        ))
+        form.addRow("", self._buttons((
+            (QT_TRANSLATE_NOOP("NyroUI", "Edit layout..."), self._edit_layout),
+        )))
+        form.addRow("", self._buttons((
+            (QT_TRANSLATE_NOOP("NyroUI", "Import..."), self._import_layout),
+            (QT_TRANSLATE_NOOP("NyroUI", "Export..."), self._export_layout),
+            (QT_TRANSLATE_NOOP("NyroUI", "Reset to default"), self._reset_layout),
+        )))
+
+    def loadSettings(self):  # noqa: N802 - FreeCAD API
         self.size.setCurrentIndex(max(0, self.size.findData(settings.button_size())))
         self.labels.setChecked(settings.show_labels())
         self.unpinned.setChecked(settings.show_unpinned())
         self.auto_hide.setChecked(settings.auto_hide())
-        self.overlay.setChecked(settings.overlay_enabled())
-        self.timeline.setChecked(settings.timeline_enabled())
 
     def saveSettings(self):  # noqa: N802 - FreeCAD API
-        settings.set_theme(self.theme.currentData())
         settings.set_button_size(self.size.currentData())
         settings.set_show_labels(self.labels.isChecked())
         settings.set_show_unpinned(self.unpinned.isChecked())
         settings.set_auto_hide(self.auto_hide.isChecked())
-        settings.set_overlay_enabled(self.overlay.isChecked())
-        settings.set_timeline_enabled(self.timeline.isChecked())
-        settings.set_ring_mouse_button(self.ring_mouse.currentData())
-        self.toggle_shortcut.save()
-        self.search_shortcut.save()
-        self.ring_shortcut.save()
-        ui = mode.instance()
-        if self.enabled.isChecked() and not ui.is_active:
-            ui.activate()
-        elif not self.enabled.isChecked() and ui.is_active:
-            ui.deactivate()
-        else:
-            ui.reload()
-
-    # Layout ----------------------------------------------------------------------------
+        _apply_later()
 
     def _edit_layout(self) -> None:
         from .layout_editor import LayoutEditor
@@ -265,14 +331,36 @@ class NyroUIPreferencesPage:
             QtWidgets.QMessageBox.warning(self.form, translate("Export failed"), str(exc))
 
     def _reset_layout(self) -> None:
-        answer = QtWidgets.QMessageBox.question(
-            self.form,
-            translate("Reset ribbon layout"),
-            translate("Discard all ribbon layout changes and use the default layout?"),
-        )
-        if answer == QtWidgets.QMessageBox.StandardButton.Yes:
+        if self._confirm(translate("Reset ribbon layout"),
+                         translate("Discard all ribbon layout changes and use the default layout?")):
             ribbon_component.store().reset()
             mode.instance().reload()
+
+
+class NyroUIPrefsRingMenu(_Page):
+    """Mouse button and contents of the ring menus."""
+
+    title = QT_TRANSLATE_NOOP("NyroUI", "Ring menu")
+
+    def _build(self) -> None:
+        form = self._group(translate("Ring menu"))
+        self.shortcut = QtWidgets.QLabel(self.form)
+        form.addRow(translate("Shortcut:"), self.shortcut)
+        self.mouse = self._combo(RING_MOUSE_LABELS)
+        form.addRow(translate("Mouse button:"), self.mouse)
+        form.addRow(translate("Menus:"), self._buttons((
+            (QT_TRANSLATE_NOOP("NyroUI", "Edit ring menus..."), self._edit_ring),
+            (QT_TRANSLATE_NOOP("NyroUI", "Reset ring menus"), self._reset_ring),
+        )))
+
+    def loadSettings(self):  # noqa: N802 - FreeCAD API
+        # The shortcut is edited on the General page together with the others.
+        self.shortcut.setText("%s  (%s)" % (_shortcut_text(ids.RING_MENU), translate("change under General")))
+        self.mouse.setCurrentIndex(max(0, self.mouse.findData(settings.ring_mouse_button())))
+
+    def saveSettings(self):  # noqa: N802 - FreeCAD API
+        settings.set_ring_mouse_button(self.mouse.currentData())
+        _apply_later()
 
     def _edit_ring(self) -> None:
         from .ring_editor import RingEditor
@@ -281,15 +369,11 @@ class NyroUIPreferencesPage:
             mode.instance().reload()
 
     def _reset_ring(self) -> None:
-        answer = QtWidgets.QMessageBox.question(
-            self.form,
-            translate("Reset ring menus"),
-            translate("Discard all ring menu changes and use the default ring menus?"),
-        )
-        if answer == QtWidgets.QMessageBox.StandardButton.Yes:
+        if self._confirm(translate("Reset ring menus"),
+                         translate("Discard all ring menu changes and use the default ring menus?")):
             ringmenu_component.store().reset()
             mode.instance().reload()
 
-    def _restore_original(self) -> None:
-        mode.instance().restore_original()
-        self.enabled.setChecked(False)
+
+# Order of the pages in the dialog; the PREFS_PAGE_* indices in command_ids refer to it.
+PAGES = (NyroUIPrefsGeneral, NyroUIPrefsRibbon, NyroUIPrefsRingMenu)

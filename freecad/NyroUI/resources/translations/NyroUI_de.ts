@@ -248,12 +248,40 @@
       <translation>Ribbon automatisch ausblenden (nur Tab-Zeile anzeigen)</translation>
     </message>
     <message>
-      <source>Layout:</source>
-      <translation>Layout:</translation>
-    </message>
-    <message>
       <source>Shortcut:</source>
       <translation>Tastenkürzel:</translation>
+    </message>
+    <message>
+      <source>Shortcuts</source>
+      <translation>Tastenkürzel</translation>
+    </message>
+    <message>
+      <source>Ring menu:</source>
+      <translation>Ringmenü:</translation>
+    </message>
+    <message>
+      <source>Display</source>
+      <translation>Anzeige</translation>
+    </message>
+    <message>
+      <source>Layout</source>
+      <translation>Layout</translation>
+    </message>
+    <message>
+      <source>Order and contents of tabs, groups and commands. Tip: right-click a command in the ribbon to pin it or move it into the group menu.</source>
+      <translation>Reihenfolge und Inhalt von Tabs, Gruppen und Befehlen. Tipp: Ein Rechtsklick auf einen Befehl im Ribbon pinnt ihn an oder verschiebt ihn ins Gruppenmenü.</translation>
+    </message>
+    <message>
+      <source>change under General</source>
+      <translation>änderbar unter Allgemein</translation>
+    </message>
+    <message>
+      <source>none</source>
+      <translation>keins</translation>
+    </message>
+    <message>
+      <source>Ribbon settings...</source>
+      <translation>Ribbon-Einstellungen...</translation>
     </message>
     <message>
       <source>Mouse button:</source>
@@ -262,10 +290,6 @@
     <message>
       <source>Menus:</source>
       <translation>Menüs:</translation>
-    </message>
-    <message>
-      <source>Panels</source>
-      <translation>Bereiche</translation>
     </message>
     <message>
       <source>Show model tree, properties and tasks as overlay panels over the 3D view</source>

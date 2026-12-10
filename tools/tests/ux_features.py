@@ -65,8 +65,9 @@ def s5():
     mode.instance().active_component("ribbon").select_tab("sketch")
     QtWidgets.QApplication.processEvents()
     shot("sketch_tab", (0, 0, mw.width(), 130))
-    from freecad.NyroUI.prefs.page import NyroUIPreferencesPage
-    p = NyroUIPreferencesPage(); p.loadSettings(); p.form.resize(640, 860); p.form.grab().save(OUT + TAG + "_prefs.png")
+    from freecad.NyroUI.prefs.page import PAGES
+    for n, page in enumerate(PAGES):
+        p = page(); p.loadSettings(); p.form.resize(640, 700); p.form.grab().save(OUT + TAG + "_prefs%d.png" % n)
 def s6():
     for d in list(App.listDocuments()): App.closeDocument(d)
     QtWidgets.QApplication.instance().quit()

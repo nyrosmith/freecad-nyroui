@@ -37,7 +37,8 @@ tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
 | `setup_no_notifications.py` | Helper: turns off FreeCAD's notification area | – |
 | `ribbon_tabs_edit.py` | Toggle on and off (toolbars come back), all tabs, workbench per tab, context tab while sketching | `log.txt` |
 | `visual_tabs.py` | Screenshots of several tabs and sketch editing; overlay state. `TAG` names the set | `<TAG>_log.txt` |
-| `toggle_autohide_prefs.py` | Start in Nyro UI mode, toggle by shortcut, auto-hide, preferences page, layout editor | `t3_log.txt` |
+| `toggle_autohide_prefs.py` | Start in Nyro UI mode, toggle by shortcut, auto-hide, preferences pages, layout editor | `t3_log.txt` |
+| `preferences_pages.py` | Preferences dialog: pages General, Ribbon, Ring menu in this order; the gear opens General, the context menu opens Ribbon; OK applies the settings exactly once | `<TAG>_log.txt` |
 | `autohide_popup.py` | Popup of the collapsed ribbon | `t4_log.txt` |
 | `overlay_roundtrip.py` | Model panel in the overlay and docked again | `t5_log.txt` |
 | `restart_part1_quit_active.py`, `restart_part2_check.py` | Quit with Nyro UI active, restart, original state afterwards (run one after the other) | `t6_log.txt` |
@@ -46,7 +47,7 @@ tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
 | `timeline.py` | Timeline: visible only with a body, selection, dragging the tip, double-click edits. `VARIANT` as above | `<TAG>_log.txt` |
 | `ribbon_context_menu.py` | Right click in the ribbon: unpin a command, pin it again from the group menu without running it, disabled button, empty area, *Customize ribbon…* | `<TAG>_log.txt` |
 | `auto_tabs.py` | Automatic tabs for workbenches not in the layout (Draft, Mesh) and return | `t11_log.txt` |
-| `ux_features.py` | Shortcut overview on first activation, command search (`QUERY`, default "fill"), timeline detail text, locked tabs while sketching, Sketch tab, preferences page | `<TAG>_log.txt` |
+| `ux_features.py` | Shortcut overview on first activation, command search (`QUERY`, default "fill"), timeline detail text, locked tabs while sketching, Sketch tab, preferences pages | `<TAG>_log.txt` |
 
 Expected results are noted as comments or log lines in each script; deviations appear as `ERR` in the log.
 

@@ -16,7 +16,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
 from ...core import commands, config, context, icons, mainwindow, palette, settings
-from ...command_ids import CUSTOMIZE_RIBBON
+from ...command_ids import CUSTOMIZE_RIBBON, PREFS_GROUP, PREFS_PAGE_GENERAL, PREFS_PAGE_RIBBON
 from ...core.i18n import translate
 from . import model
 from .buttons import CommandButton
@@ -308,8 +308,8 @@ class Ribbon:
         menu.addAction(translate("Customize ribbon...")).triggered.connect(
             lambda: Gui.runCommand(CUSTOMIZE_RIBBON)
         )
-        menu.addAction(translate("Nyro UI settings...")).triggered.connect(
-            lambda: Gui.showPreferences("Nyro UI")
+        menu.addAction(translate("Ribbon settings...")).triggered.connect(
+            lambda: Gui.showPreferences(PREFS_GROUP, PREFS_PAGE_RIBBON)
         )
         menu.exec(pos)
 
@@ -394,7 +394,7 @@ class Ribbon:
 
         settings_button = self._tool_button(icons.bundled_icon("settings.svg", self._colors.text),
                                             translate("Nyro UI settings"))
-        settings_button.clicked.connect(lambda: Gui.showPreferences("Nyro UI"))
+        settings_button.clicked.connect(lambda: Gui.showPreferences(PREFS_GROUP, PREFS_PAGE_GENERAL))
         self._bar.right_tools.addWidget(settings_button)
 
         collapse = self._tool_button(icons.bundled_icon("collapse.svg", self._colors.text), translate("Auto-hide ribbon"))

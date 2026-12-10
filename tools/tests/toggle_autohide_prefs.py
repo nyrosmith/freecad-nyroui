@@ -38,8 +38,9 @@ def s3():
     settings.set_auto_hide(False)
     QtWidgets.QApplication.activePopupWidget() and QtWidgets.QApplication.activePopupWidget().hide()
     mode.instance().reload()
-    from freecad.NyroUI.prefs.page import NyroUIPreferencesPage
-    p=NyroUIPreferencesPage(); p.loadSettings(); p.form.resize(600,500); p.form.show(); shot("prefs"); p.form.grab().save(OUT+"t3_prefs_form.png"); p.form.hide()
+    from freecad.NyroUI.prefs.page import PAGES
+    for n, page in enumerate(PAGES):
+        p=page(); p.loadSettings(); p.form.resize(600,500); p.form.show(); shot("prefs%d" % n); p.form.grab().save(OUT+"t3_prefs_form%d.png" % n); p.form.hide()
     from freecad.NyroUI.prefs.layout_editor import LayoutEditor
     e=LayoutEditor(); e.show(); e.tree.expandAll(); e.grab().save(OUT+"t3_editor.png"); e.reject()
     log("prefs+editor ok")

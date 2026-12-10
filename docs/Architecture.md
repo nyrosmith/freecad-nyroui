@@ -8,7 +8,7 @@ Nyro UI is a layer on top of the FreeCAD interface. Each **component** changes e
 
 ```
 init_gui.py ──► gui_commands.py (commands, menu entries)
-            ──► prefs/page.py   (preferences page)
+            ──► prefs/page.py   (preferences pages)
             ──► mode.py ──► components/chrome.py
                          ├► components/theme/component.py
                          ├► components/overlay.py
@@ -25,7 +25,7 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 
 | Module | Responsibility |
 |---|---|
-| `init_gui.py` | Registers commands, preferences page and translations; starts the mode once the event loop runs. Errors here never stop FreeCAD from starting. |
+| `init_gui.py` | Registers commands, preferences pages and translations; starts the mode once the event loop runs. Errors here never stop FreeCAD from starting. |
 | `command_ids.py` | IDs and default shortcuts of the Nyro UI commands, without dependencies (avoids circular imports). |
 | `gui_commands.py` | FreeCAD commands `NyroUI_Toggle`, `NyroUI_RestoreOriginal`, `NyroUI_Settings`, `NyroUI_CustomizeRibbon`, `NyroUI_RingMenu`, `NyroUI_Search`; adds them to the Tools menu with a workbench manipulator. FreeCAD manages the shortcuts like any command shortcut. |
 | `mode.py` | Switching between Nyro UI and the original interface, storing the mode, recovery. Undoes all changes before FreeCAD stores its window state on exit, so a Nyro UI state is never stored as FreeCAD's own. |
@@ -45,7 +45,8 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 | `components/timeline/model.py` | Timeline entries from `Body.Group` (no Qt): order, rolled back after `Tip`, errors, suppressed; new tip when the marker is moved. |
 | `components/timeline/widget.py` | Paints the strip with icons and the movable tip marker; reports click, double-click, context menu and marker moves through signals. |
 | `components/timeline/component.py` | Toolbar at the bottom of the main window, only visible with an active PartDesign body. Updated by document, GUI document and selection observers and window changes; several notifications are combined into one repaint. Moves the tip with FreeCAD's command `PartDesign_MoveTip` (visibility and undo as in FreeCAD). |
-| `prefs/page.py`, `prefs/layout_editor.py`, `prefs/ring_editor.py`, `prefs/command_picker.py` | Preferences page, editors for ribbon and ring menus, shared command picker. |
+| `prefs/page.py` | Preferences pages *General*, *Ribbon* and *Ring menu* in the group "Nyro UI" (order in `PAGES`, indices in `command_ids.PREFS_PAGE_*` for `Gui.showPreferences`). FreeCAD calls `saveSettings()` of every page; `_apply_later()` then switches the mode or reloads exactly once. |
+| `prefs/layout_editor.py`, `prefs/ring_editor.py`, `prefs/command_picker.py` | Editors for ribbon and ring menus, shared command picker. |
 | `core/mainwindow.py` | The **only** place that accesses FreeCAD-internal widgets and signals (object names, `workbenchActivated`, `mainWindowClosed`, overlay widgets). |
 | `core/commands.py` | Resolves command IDs to QActions, loads workbenches on demand, fallback actions, shortcut conflicts. |
 | `core/config.py` | Central loading, validation and saving of layout files. |
@@ -72,7 +73,7 @@ Reset deletes the user copy. Import validates the file before using it.
 3. **Edit mode** (document observer `slotInEdit`/`slotResetEdit`) → shows the matching context tab by `edit_types` and locks the other tabs; on leaving, the tab of the active workbench is shown again.
 4. **Width** → `RibbonPage.refit()` measures every group at every reduction level (cached) and chooses the levels with `fit.fit_levels()`. Groups show their pinned items; the others are in the menu behind the group title. Only with the setting *show unpinned* does `fit.fit_extras()` add them where there is room. A group without pinned items always stays at the most reduced level (one button with a menu). The group with the lowest `priority` (layout field, default 0) shrinks first; on a tie the widest, rightmost group.
 5. **Tab row** → `RibbonBar._fit_tabs()` shows as many tabs as fit (the rest goes into the » menu). Spare room lets the tools at the top right show their text (workbench); tabs take precedence.
-6. **Context menu** → groups report right clicks on buttons, on group menu entries (an event filter, because QMenu would otherwise run the command on a right click) and on empty space as `context_requested`; page and bar add group and tab. The component builds the menu: pin or unpin the command (saved as the user copy of the layout, then the pages are rebuilt), *Customize ribbon…* (command `NyroUI_CustomizeRibbon`) and the settings. Automatic tabs are not stored in the layout and offer no pinning. Disabled buttons get no context menu events, so the group looks up the button under the mouse.
+6. **Context menu** → groups report right clicks on buttons, on group menu entries (an event filter, because QMenu would otherwise run the command on a right click) and on empty space as `context_requested`; page and bar add group and tab. The component builds the menu: pin or unpin the command (saved as the user copy of the layout, then the pages are rebuilt), *Customize ribbon…* (command `NyroUI_CustomizeRibbon`) and *Ribbon settings…* (opens the Ribbon preferences page). Automatic tabs are not stored in the layout and offer no pinning. Disabled buttons get no context menu events, so the group looks up the button under the mouse.
 7. **Command search** → on first focus all workbenches of the layout are loaded. Entries come from the layout (with the location "Tab › Group") and from `Gui.listCommands()`. The search deliberately uses no fallback actions: `Gui.isCommandActive` crashes for some commands without a matching document. Texts come from the QActions because `getInfo()` is not translated.
 
 Buttons use the original QActions of the commands, so enabled and checked states are correct without polling. Commands without a QAction of their own get a fallback action whose enabled state is updated on selection and edit-mode changes.
@@ -106,12 +107,13 @@ Buttons use the original QActions of the commands, so enabled and checked states
 - **No polling:** everything is driven by signals and observers.
 - **No third-party libraries:** only Qt through FreeCAD's PySide wrapper.
 - **No backward compatibility during development:** formats and parameters may change; there are no migrations.
-- **Shortcuts** (toggle `Ctrl+Shift+U`, ring menu `Shift+Space`, search `Ctrl+F`) are stored by FreeCAD like any command shortcut; the preferences page writes them there and checks for conflicts.
+- **Shortcuts** (toggle `Ctrl+Shift+U`, ring menu `Shift+Space`, search `Ctrl+F`) are stored by FreeCAD like any command shortcut; all three are edited together on the *General* preferences page, which writes them there and checks for conflicts.
 - **Overlay:** all visible docked panels go into the overlay of their dock area. Finer rules per panel are not implemented; FreeCAD offers no clean interface for that.
 - **Loading workbenches:** FreeCAD cannot load a workbench without activating it. Nyro UI activates required workbenches briefly on first use and switches back, like FreeCAD's own background loading (about 0.2–0.9 s per workbench the first time).
 - **Ring menu mouse button:** only the side buttons (back/forward) can be chosen, off by default. Right and middle buttons are used by the navigation styles.
 - **German terms** of Nyro UI's own texts follow FreeCAD's translations (for example "Festkörper", "Oberfläche", "Zeichnungsblatt"). Command names come directly from FreeCAD.
 - **Selection filter** at the top right shows no text: FreeCAD shows the last chosen filter there even when no filter is active, which would be misleading as a label.
 - **No context toolbar on selection:** FreeCAD 26.3 shows its own *Face Tools* panel when a face is selected.
+- **Preferences split by subject:** one page per part of the interface (General, Ribbon, Ring menu) instead of one long page, so everything about one part is in one place and each page fits without scrolling. The shortcuts stay together on *General*.
 - **Focused ribbon:** the default layout pins one or two commands per group (three for the Part booleans), shown as large buttons with labels; everything else is in the menu behind the group title, as in Fusion. Showing unpinned commands whenever there is room is opt-in, because it brings back the density of the classic toolbars. Exception: the *Edit Sketch* context tab keeps the drawing, constraint and modify tools visible as icon grids without labels, because they are used constantly while sketching.
 - **Clean room:** no code taken from other ribbon or pie menu addons.
