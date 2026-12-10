@@ -10,7 +10,9 @@
 | Search a command | `Ctrl+F` or the search field at the top right |
 | Open the ring menu | `Shift+Space` (optionally also a mouse side button) |
 | Show the shortcuts | ? at the top right (also shown when Nyro UI is turned on for the first time) |
-| Settings | gear icon at the top right, Tools → Nyro UI settings… or Edit → Preferences → Nyro UI |
+| Pin a command to the ribbon or move it into the group menu | right click on the command, also in the menu behind the group title |
+| Customize the ribbon | right click in the ribbon → Customize ribbon…, or Tools → Customize ribbon… |
+| Settings | gear icon at the top right, right click in the ribbon, Tools → Nyro UI settings… or Edit → Preferences → Nyro UI |
 | Recovery | Tools → Restore original interface |
 
 The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI restores the original interface, so FreeCAD never stores a Nyro UI layout as its own.
@@ -22,6 +24,7 @@ The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI resto
 - **Automatic tabs** for workbenches the layout does not cover (for example addons), built from their own toolbars.
 - **Focused groups:** each group shows only its most used commands (pinned); the others are in the menu behind the group title (for example *Add ▾*). A group without pinned commands is a single button with a menu. In the preferences, the other commands can also be shown whenever there is room.
 - **Fits any window width:** when a page does not fit, groups shrink step by step (large → medium → small → one button with a menu), less important groups first. Tabs that do not fit go into the » menu.
+- **Context menu:** a right click on a command pins it to the ribbon or moves it into the group menu; this also works in the group menus. The context menu also opens *Customize ribbon…* (the layout editor) and the Nyro UI settings.
 - **Command search** finds every FreeCAD command, including commands that are not in the ribbon, and shows the tab and group where it is located.
 - **Feature timeline** of the active PartDesign body below the 3D view. Click selects, double-click edits, right-click opens a menu. Dragging the marker moves the tip of the body.
 - **Overlay panels:** model tree, properties and tasks float over the 3D view (FreeCAD's own overlay mode).
@@ -40,12 +43,12 @@ The ring menu opens at the mouse position with the commands that fit the situati
 
 ## Configuration
 
-Edit → Preferences → Nyro UI:
+Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon):
 
 - Turn Nyro UI on or off; shortcuts for switching and for the command search (checked for conflicts)
 - Theme: automatic, dark, light or off
 - Default button size, button labels, unpinned commands when there is room, auto-hide
-- **Edit layout…**: order of tabs, groups and commands; hide tabs and groups; button size per tab, group and command; pin commands (always visible) or move them into the menu behind the group title; custom groups with any commands
+- **Edit layout…** (also *Customize ribbon…* in the ribbon's context menu and the Tools menu): order of tabs, groups and commands; hide tabs and groups; button size per tab, group and command; pin commands (always visible) or move them into the menu behind the group title; custom groups with any commands
 - Import, export and reset the layout
 - Ring menu: shortcut, mouse button, **Edit ring menus…** (commands and submenus per situation), reset
 - Overlay panels and timeline on or off
@@ -59,6 +62,7 @@ An SVG file named after a command ID (for example `PartDesign_Pad.svg`) in the f
 ## Known limitations
 
 - Toolbars that addons add to workbenches with a fixed tab (for example PartDesign) do not appear in the ribbon automatically. They are available through the main menu and can be added with the layout editor.
+- Commands on automatic tabs cannot be pinned by right click: these tabs are built from the workbench's toolbars and are not part of the layout.
 - Dialogs of other addons with hard-coded colors can look out of place in the dark theme.
 - Third-party addons such as SheetMetal or Fasteners are not tested yet; automatic tabs are tested with Draft and Mesh.
 - Tested on Linux. Windows and macOS are not tested yet.

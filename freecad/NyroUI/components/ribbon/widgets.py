@@ -41,12 +41,59 @@ def _reduced_size(size: str, level: int) -> str:
     return size
 
 
-class RibbonGroup(QtWidgets.QWidget):
-    """One labeled group. Can redraw itself at the reduction levels of fit.py."""
+class _MenuContextFilter(QtCore.QObject):
+    """Right click on a command in a group menu: closes the menus and reports
+    the command. Without it, QMenu would run the command on a right click."""
 
-    def __init__(self, title: str, items: list, show_labels: bool, colors: Colors,
+    def __init__(self, on_request, parent=None):
+        super().__init__(parent)
+        self._on_request = on_request
+        self._commands = {}  # menu entry (QAction) -> command id
+
+    def watch(self, menu: QtWidgets.QMenu, items: list) -> None:
+        for item in items:
+            sub = add_actions_to_menu(menu, item.command_id, item.actions)
+            entries = sub.actions() + [sub.menuAction()] if sub is not None else item.actions
+            for entry in entries:
+                self._commands[entry] = item.command_id
+            if sub is not None:
+                sub.installEventFilter(self)
+        menu.installEventFilter(self)
+
+    def watch_variants(self, menu: QtWidgets.QMenu, command_id: str) -> None:
+        """Dropdown of a group command: all its variants belong to one command."""
+        for entry in menu.actions():
+            self._commands[entry] = command_id
+        menu.installEventFilter(self)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        types = (QtCore.QEvent.Type.MouseButtonPress, QtCore.QEvent.Type.MouseButtonRelease)
+        if event.type() not in types or event.button() != QtCore.Qt.MouseButton.RightButton:
+            return False
+        if event.type() == QtCore.QEvent.Type.MouseButtonRelease:
+            command_id = self._commands.get(watched.actionAt(event.position().toPoint()))
+            if command_id:
+                pos = event.globalPosition().toPoint()
+                while isinstance(QtWidgets.QApplication.activePopupWidget(), QtWidgets.QMenu):
+                    QtWidgets.QApplication.activePopupWidget().close()
+                # After the event: the request may rebuild the group with this menu.
+                QtCore.QTimer.singleShot(0, lambda: self._on_request(command_id, pos))
+        return True
+
+
+class RibbonGroup(QtWidgets.QWidget):
+    """One labeled group. Can redraw itself at the reduction levels of fit.py.
+
+    Right clicks on the group, its buttons and its menu entries are reported
+    through context_requested(group id, command id or "", global position).
+    """
+
+    context_requested = QtCore.Signal(str, str, QtCore.QPoint)
+
+    def __init__(self, group_id: str, title: str, items: list, show_labels: bool, colors: Colors,
                  priority: int = 0, parent=None):
         super().__init__(parent)
+        self.group_id = group_id
         self.title = title
         self.priority = priority
         self._items = items
@@ -58,6 +105,7 @@ class RibbonGroup(QtWidgets.QWidget):
         self._level = None  # (level, extras); None until built
         self._width_cache = {}
         self._buttons = []
+        self._menu_filter = _MenuContextFilter(self._request_context, self)
         self.setObjectName("NyroUIRibbonGroup")
         outer = QtWidgets.QVBoxLayout(self)
         outer.setContentsMargins(4, 2, 4, 0)
@@ -135,8 +183,26 @@ class RibbonGroup(QtWidgets.QWidget):
             elif item.layout() is not None:
                 _delete_layout(item.layout())
 
+    def _request_context(self, command_id: str, pos: QtCore.QPoint) -> None:
+        self.context_requested.emit(self.group_id, command_id, pos)
+
+    def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
+        # Disabled buttons get no context menu events of their own; find the
+        # command under the mouse so it can be pinned or unpinned anyway.
+        widget = self.childAt(event.pos())
+        while widget is not None and widget is not self and not isinstance(widget, CommandButton):
+            widget = widget.parentWidget()
+        command_id = widget.command_id if isinstance(widget, CommandButton) else ""
+        self._request_context(command_id, event.globalPos())
+
     def _new_button(self, item: ResolvedItem, size: str) -> CommandButton:
         button = CommandButton(item.command_id, item.actions, size, self._show_labels, self._colors, self._body)
+        button.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
+        button.customContextMenuRequested.connect(
+            lambda pos, b=button: self._request_context(b.command_id, b.mapToGlobal(pos))
+        )
+        if button.menu() is not None:
+            self._menu_filter.watch_variants(button.menu(), button.command_id)
         self._buttons.append(button)
         return button
 
@@ -168,8 +234,7 @@ class RibbonGroup(QtWidgets.QWidget):
         button.hide()
         button.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QtWidgets.QMenu(button)
-        for item in items:
-            add_actions_to_menu(menu, item.command_id, item.actions)
+        self._menu_filter.watch(menu, items)
         button.setMenu(menu)
         return button
 
@@ -190,8 +255,7 @@ class RibbonGroup(QtWidgets.QWidget):
         button.setFixedHeight(BODY_HEIGHT)
         button.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QtWidgets.QMenu(button)
-        for item in self._items:
-            add_actions_to_menu(menu, item.command_id, item.actions)
+        self._menu_filter.watch(menu, self._items)
         button.setMenu(menu)
         self._buttons.append(button)
         self._body_layout.addWidget(button)
@@ -215,11 +279,16 @@ def _delete_layout(layout) -> None:
 
 
 class RibbonPage(QtWidgets.QWidget):
-    """Content of one tab: its groups, fitted to the available width."""
+    """Content of one tab: its groups, fitted to the available width.
+    Forwards right clicks as context_requested(group id, command id, position)."""
+
+    context_requested = QtCore.Signal(str, str, QtCore.QPoint)
 
     def __init__(self, groups: list, colors: Colors, show_unpinned: bool = False, parent=None):
         super().__init__(parent)
         self._groups = groups
+        for group in groups:
+            group.context_requested.connect(self.context_requested)
         self._show_unpinned = show_unpinned
         self.setObjectName("NyroUIRibbonPage")
         layout = QtWidgets.QHBoxLayout(self)
@@ -238,6 +307,9 @@ class RibbonPage(QtWidgets.QWidget):
             empty = QtWidgets.QLabel(translate("No commands available for this tab."), self)
             empty.setObjectName("NyroUIGroupTitle")
             layout.insertWidget(0, empty)
+
+    def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
+        self.context_requested.emit("", "", event.globalPos())
 
     def sizeHint(self) -> QtCore.QSize:  # noqa: N802 - Qt API
         # The page takes the width it is given and fits its groups into it.
@@ -283,7 +355,7 @@ def build_groups(tab: Tab, default_size: str, show_labels: bool, colors: Colors)
                 items.append(ResolvedItem(item.command, actions, size, item.pinned))
         if items:
             title = group.title if tab.automatic else translate(group.title)
-            groups.append(RibbonGroup(title, items, show_labels, colors, group.priority))
+            groups.append(RibbonGroup(group.id, title, items, show_labels, colors, group.priority))
     return groups
 
 
@@ -346,6 +418,9 @@ class RibbonBar(QtWidgets.QWidget):
 
     tab_clicked = QtCore.Signal(str)
     collapse_toggled = QtCore.Signal(bool)
+    # Right click anywhere in the ribbon: tab id, group id, command id (each
+    # "" if not applicable) and global position.
+    context_requested = QtCore.Signal(str, str, str, QtCore.QPoint)
 
     def __init__(self, colors: Colors, parent=None):
         super().__init__(parent)
@@ -534,6 +609,9 @@ class RibbonBar(QtWidgets.QWidget):
         if self._collapsed:
             self._show_popup()
 
+    def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
+        self.context_requested.emit("", "", "", event.globalPos())
+
     def has_page(self, tab_id: str) -> bool:
         return tab_id in self._pages
 
@@ -544,6 +622,9 @@ class RibbonBar(QtWidgets.QWidget):
             old.deleteLater()
         self._pages[tab_id] = page
         self.body.addWidget(page)
+        page.context_requested.connect(
+            lambda group_id, command_id, pos, t=tab_id: self.context_requested.emit(t, group_id, command_id, pos)
+        )
         for button in page.findChildren(QtWidgets.QToolButton):
             button.clicked.connect(self._close_popup_after_command)
 

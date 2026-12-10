@@ -40,6 +40,22 @@
       <translation>Nyro-UI-Einstellungen...</translation>
     </message>
     <message>
+      <source>Customize ribbon...</source>
+      <translation>Ribbon anpassen...</translation>
+    </message>
+    <message>
+      <source>Edits the tabs, groups and commands of the ribbon</source>
+      <translation>Bearbeitet Tabs, Gruppen und Befehle des Ribbons</translation>
+    </message>
+    <message>
+      <source>Move to group menu</source>
+      <translation>Ins Gruppenmenü verschieben</translation>
+    </message>
+    <message>
+      <source>Pin to ribbon</source>
+      <translation>Im Ribbon anpinnen</translation>
+    </message>
+    <message>
       <source>Opens the Nyro UI preferences</source>
       <translation>Öffnet die Nyro-UI-Einstellungen</translation>
     </message>

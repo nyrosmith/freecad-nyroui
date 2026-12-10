@@ -111,12 +111,14 @@ class CommandButton(QtWidgets.QToolButton):
         self._connections.clear()
 
 
-def add_actions_to_menu(menu: QtWidgets.QMenu, command_id: str, actions: list) -> None:
-    """Adds a command to a menu; group commands become a submenu."""
+def add_actions_to_menu(menu: QtWidgets.QMenu, command_id: str, actions: list):
+    """Adds a command to a menu; group commands become a submenu.
+    Returns the submenu, or None for a single action."""
     if len(actions) == 1:
         menu.addAction(actions[0])
-        return
+        return None
     info = commands.info(command_id)
     sub = menu.addMenu(actions[0].icon(), commands.clean_text(info.get("menuText") or actions[0].text()))
     for action in actions:
         sub.addAction(action)
+    return sub

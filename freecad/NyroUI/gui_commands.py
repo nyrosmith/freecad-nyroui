@@ -7,7 +7,7 @@ from . import mode
 from .core import paths
 from .core.i18n import QT_TRANSLATE_NOOP
 
-from .command_ids import DEFAULT_SHORTCUTS, RESTORE, RING_MENU, SEARCH, SETTINGS, TOGGLE  # noqa: F401
+from .command_ids import CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, RESTORE, RING_MENU, SEARCH, SETTINGS, TOGGLE  # noqa: F401
 
 
 class ToggleCommand:
@@ -94,6 +94,23 @@ class SettingsCommand:
         Gui.showPreferences("Nyro UI")
 
 
+class CustomizeRibbonCommand:
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Customize ribbon..."),
+            "ToolTip": QT_TRANSLATE_NOOP("NyroUI", "Edits the tabs, groups and commands of the ribbon"),
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        return True
+
+    def Activated(self):  # noqa: N802 - FreeCAD API
+        from .prefs.layout_editor import LayoutEditor
+
+        if LayoutEditor(Gui.getMainWindow()).exec():
+            mode.instance().reload()
+
+
 class MenuManipulator:
     """Places the Nyro UI commands in FreeCAD's Tools menu for every workbench."""
 
@@ -102,6 +119,7 @@ class MenuManipulator:
             {"insert": TOGGLE, "menuItem": "Std_DlgCustomize"},
             {"insert": RESTORE, "menuItem": "Std_DlgCustomize"},
             {"insert": SETTINGS, "menuItem": "Std_DlgCustomize"},
+            {"insert": CUSTOMIZE_RIBBON, "menuItem": "Std_DlgCustomize"},
             {"insert": RING_MENU, "menuItem": "Std_DlgCustomize"},
             {"insert": SEARCH, "menuItem": "Std_DlgCustomize"},
         ]
@@ -111,6 +129,7 @@ def register() -> None:
     Gui.addCommand(TOGGLE, ToggleCommand())
     Gui.addCommand(RESTORE, RestoreCommand())
     Gui.addCommand(SETTINGS, SettingsCommand())
+    Gui.addCommand(CUSTOMIZE_RIBBON, CustomizeRibbonCommand())
     Gui.addCommand(RING_MENU, RingMenuCommand())
     Gui.addCommand(SEARCH, SearchCommand())
     Gui.addWorkbenchManipulator(MenuManipulator())

@@ -44,6 +44,7 @@ tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
 | `ring_menu.py` | Ring menu in all contexts, submenu, selection by release, side button, editor | `<TAG>_log.txt` |
 | `theme_roundtrip.py` | Theme on and off, all parameters unchanged afterwards (`param diff`), property editor without theme leftovers. `VARIANT` = `auto`/`dark`/`light`, `OVERLAY` = `1`/`0` | `<TAG>_log.txt` |
 | `timeline.py` | Timeline: visible only with a body, selection, dragging the tip, double-click edits. `VARIANT` as above | `<TAG>_log.txt` |
+| `ribbon_context_menu.py` | Right click in the ribbon: unpin a command, pin it again from the group menu without running it, disabled button, empty area, *Customize ribbon…* | `<TAG>_log.txt` |
 | `auto_tabs.py` | Automatic tabs for workbenches not in the layout (Draft, Mesh) and return | `t11_log.txt` |
 | `ux_features.py` | Shortcut overview on first activation, command search (`QUERY`, default "fill"), timeline detail text, locked tabs while sketching, Sketch tab, preferences page | `<TAG>_log.txt` |
 

@@ -11,10 +11,12 @@ Decides which tabs exist and which one is shown:
   is shown and selected.
 """
 
+import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
 from ...core import commands, config, context, icons, mainwindow, palette, settings
+from ...command_ids import CUSTOMIZE_RIBBON
 from ...core.i18n import translate
 from . import model
 from .buttons import CommandButton
@@ -86,6 +88,7 @@ class Ribbon:
 
         self._bar = RibbonBar(self._colors)
         self._bar.tab_clicked.connect(self.select_tab)
+        self._bar.context_requested.connect(self._show_context_menu)
         self._build_tools()
 
         self._container = QtWidgets.QToolBar(translate("Ribbon"), mw)
@@ -287,6 +290,53 @@ class Ribbon:
         else:
             self._show_tab_for_workbench(commands.active_workbench())
         commands.refresh_fallback_states()
+
+    # Context menu ----------------------------------------------------------------
+
+    def _show_context_menu(self, tab_id: str, group_id: str, command_id: str, pos) -> None:
+        """Right click in the ribbon: pin or unpin the command under the mouse,
+        open the layout editor or the settings."""
+        menu = QtWidgets.QMenu(self._bar)
+        group, item = self._layout_item(tab_id, group_id, command_id)
+        if item is not None:
+            if item.pinned:
+                action = menu.addAction(translate("Move to group menu"))
+            else:
+                action = menu.addAction(translate("Pin to ribbon"))
+            action.triggered.connect(lambda: self._set_pinned(group, item, not item.pinned))
+            menu.addSeparator()
+        menu.addAction(translate("Customize ribbon...")).triggered.connect(
+            lambda: Gui.runCommand(CUSTOMIZE_RIBBON)
+        )
+        menu.addAction(translate("Nyro UI settings...")).triggered.connect(
+            lambda: Gui.showPreferences("Nyro UI")
+        )
+        menu.exec(pos)
+
+    def _layout_item(self, tab_id: str, group_id: str, command_id: str) -> tuple:
+        """Group and item of the layout for a command; (None, None) for automatic
+        tabs, which are built from toolbars and not stored in the layout."""
+        tab = self._tab_by_id(tab_id) if command_id else None
+        if tab is None or tab.automatic:
+            return None, None
+        group = next((g for g in tab.groups if g.id == group_id), None)
+        item = next((i for i in group.items if i.command == command_id), None) if group else None
+        return (group, item) if item is not None else (None, None)
+
+    def _set_pinned(self, group, item, pinned: bool) -> None:
+        item.pinned = pinned
+        if pinned and not item.size:
+            # Same size as the commands already visible in the group.
+            item.size = next((i.size for i in group.items if i.pinned and i is not item and i.size), None)
+        try:
+            store().save(model.to_dict(self._layout))
+        except (OSError, ValueError) as exc:
+            App.Console.PrintError("Nyro UI: saving the ribbon layout failed: %s\n" % exc)
+            return
+        self._bar.clear_pages()
+        tab = self._tab_by_id(self._current_tab)
+        if tab is not None:
+            self._show(tab)
 
     # Top row tools -------------------------------------------------------------------
 

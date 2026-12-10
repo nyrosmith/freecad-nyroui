@@ -6,6 +6,9 @@
 - Ribbon: commands that are not pinned are no longer shown automatically when there is room; new setting "Also show unpinned commands when there is room" (off by default)
 - Ribbon: a group without pinned commands is shown as one button with a menu
 - Automatic tabs pin the first two commands of each toolbar (was three)
+- Ribbon context menu: pin a command or move it into the group menu (also from within the group menus), *Customize ribbon…*, Nyro UI settings
+- New command *Customize ribbon…* (also in the Tools menu)
+- Settings icon is now a gear (it looked like a brightness switch)
 
 ## 1.1.0 – 2026-12-08
 
