@@ -20,6 +20,8 @@ ACTIVE_BAR = 4  # width of the accent bar of the active body/part
 SCOPE_BAR = 2  # width of the accent edge of items inside the active body/part
 ACTIVE_KINDS = ("pdbody", "part")
 ICON_SIZE = 14
+INDENTATION = 20  # per level; FreeCAD uses 12
+CHEVRON_GAP = 4  # free space between the chevron/line and the pill
 FONT_SCALE = 0.92
 STATE = QtWidgets.QStyle.StateFlag
 # The view paints hover and selection across the whole row before the delegate
@@ -140,7 +142,8 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         lead = ACTIVE_BAR + 2 if active else 0  # room for the accent bar
         content = self._original.sizeHint(option, index).width() + FRAME_PADDING + lead
         frame = QtCore.QRect(option.rect)
-        frame.setWidth(min(content, option.rect.width() - 2))
+        frame.setLeft(option.rect.left() + CHEVRON_GAP)
+        frame.setWidth(min(content, option.rect.width() - CHEVRON_GAP - 2))
         frame.adjust(0, VERTICAL_GAP, 0, -VERTICAL_GAP)
 
         selected = bool(option.state & STATE.State_Selected)
@@ -195,7 +198,9 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         option = self._compact(option)
         size = self._original.sizeHint(option, index)
         content = max(option.fontMetrics.height(), ICON_SIZE)
-        return QtCore.QSize(size.width() + FRAME_PADDING, content + 2 * (INNER_PADDING + VERTICAL_GAP))
+        return QtCore.QSize(
+            size.width() + FRAME_PADDING + CHEVRON_GAP, content + 2 * (INNER_PADDING + VERTICAL_GAP)
+        )
 
     # Editing stays FreeCAD's ----------------------------------------------------
 
@@ -218,11 +223,53 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         return self._original.helpEvent(event, view, option, index)
 
 
+class _IndentationKeeper(QtCore.QObject):
+    """Keeps the wider indentation: FreeCAD sets its own value again whenever the
+    stylesheet is applied (StyleChange), e.g. when the theme switches or a
+    document opens. Ours is restored right after that event, before the next
+    paint, so the tree does not visibly jump; the paint check is a fallback.
+    FreeCAD's latest value is remembered for deactivation."""
+
+    def __init__(self, tree: QtWidgets.QTreeView):
+        super().__init__(tree)
+        self._tree = tree
+        self.original = tree.indentation()
+        self._pending = False
+        tree.installEventFilter(self)
+        tree.viewport().installEventFilter(self)
+        self._apply()
+
+    def _apply(self) -> None:
+        self._pending = False
+        current = self._tree.indentation()
+        if current != INDENTATION:
+            self.original = current
+            self._tree.setIndentation(INDENTATION)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        kind = event.type()
+        if watched is self._tree and kind == QtCore.QEvent.Type.StyleChange:
+            self._schedule()  # FreeCAD resets the indentation while handling it
+        elif kind == QtCore.QEvent.Type.Paint and self._tree.indentation() != INDENTATION:
+            self._schedule()
+        return False
+
+    def _schedule(self) -> None:
+        if not self._pending:
+            self._pending = True
+            QtCore.QTimer.singleShot(0, self, self._apply)
+
+    def stop(self) -> None:
+        self._tree.removeEventFilter(self)
+        self._tree.viewport().removeEventFilter(self)
+        self._tree.setIndentation(self.original)
+
+
 class TreeStyle:
     name = "tree_style"
 
     def __init__(self):
-        self._installed = []  # (tree, delegate, original stylesheet)
+        self._installed = []  # (tree, delegate, original stylesheet, indentation keeper)
         self._watcher = None
 
     def activate(self) -> None:
@@ -234,15 +281,19 @@ class TreeStyle:
             sheet = tree.styleSheet()
             tree.setItemDelegate(delegate)
             tree.setStyleSheet((sheet + "\n" if sheet else "") + NO_ROW_BAND)
-            self._installed.append((tree, delegate, sheet))
+            # Wider steps make the levels easier to tell apart.
+            keeper = _IndentationKeeper(tree)
+            self._installed.append((tree, delegate, sheet, keeper))
         self._watcher = palette.PaletteWatcher(self._restyle)
 
     def deactivate(self) -> None:
         if self._watcher is not None:
             self._watcher.stop()
             self._watcher = None
-        for tree, delegate, sheet in self._installed:
+        for tree, delegate, sheet, keeper in self._installed:
             try:
+                keeper.stop()
+                keeper.deleteLater()
                 if tree.itemDelegate() is delegate:
                     tree.setItemDelegate(delegate.original)
                 tree.setStyleSheet(sheet)
@@ -253,6 +304,6 @@ class TreeStyle:
 
     def _restyle(self) -> None:
         colors = palette.current()
-        for tree, delegate, _sheet in self._installed:
+        for tree, delegate, _sheet, _keeper in self._installed:
             delegate.set_colors(colors)
             tree.viewport().update()
