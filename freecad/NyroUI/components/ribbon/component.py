@@ -487,10 +487,8 @@ def _search_entry(command_id: str, location: str):
     if not text:
         return None
     icon = actions[0].icon() if actions else QtGui.QIcon()
-    if icon.isNull() and data.get("pixmap"):
-        pixmap_icon = Gui.getIcon(data["pixmap"])
-        if isinstance(pixmap_icon, QtGui.QIcon):
-            icon = pixmap_icon
+    if icon.isNull():
+        icon = commands.pixmap_icon(data.get("pixmap", ""))
     return SearchEntry(
         command_id=command_id,
         text=text,
