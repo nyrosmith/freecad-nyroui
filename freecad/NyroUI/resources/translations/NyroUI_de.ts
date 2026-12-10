@@ -864,6 +864,14 @@
       <translation>Ansicht</translation>
     </message>
     <message>
+      <source>Data</source>
+      <translation>Daten</translation>
+    </message>
+    <message>
+      <source>Tasks</source>
+      <translation>Aufgaben</translation>
+    </message>
+    <message>
       <source>Edit Sketch</source>
       <translation>Skizze bearbeiten</translation>
     </message>

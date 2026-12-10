@@ -40,7 +40,8 @@ tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
 | `toggle_autohide_prefs.py` | Start in Nyro UI mode, toggle by shortcut, auto-hide, preferences pages, layout editor | `t3_log.txt` |
 | `preferences_pages.py` | Preferences dialog: pages General, Ribbon, Ring menu in this order; the gear opens General, the context menu opens Ribbon; OK applies the settings exactly once | `<TAG>_log.txt` |
 | `autohide_popup.py` | Popup of the collapsed ribbon | `t4_log.txt` |
-| `overlay_roundtrip.py` | Model panel in the overlay and docked again | `t5_log.txt` |
+| `overlay_panels.py` | Overlay layout: tree and property view as separate panels, card follows a task dialog, original interface restores FreeCAD's combined Model panel and all parameters, switching back and reload keep the card intact | `<TAG>_log.txt` |
+| `overlay_roundtrip.py` | On: tree view and property view as separate panels in the overlay; off: FreeCAD's combined Model panel docked again | `t5_log.txt` |
 | `restart_part1_quit_active.py`, `restart_part2_check.py` | Quit with Nyro UI active, restart, original state afterwards (run one after the other) | `t6_log.txt` |
 | `ring_menu.py` | Ring menu in all contexts, submenu, selection by release, side button, editor | `<TAG>_log.txt` |
 | `theme_roundtrip.py` | Theme on and off, all parameters unchanged afterwards (`param diff`), property editor without theme leftovers. `VARIANT` = `auto`/`dark`/`light`, `OVERLAY` = `1`/`0` | `<TAG>_log.txt` |

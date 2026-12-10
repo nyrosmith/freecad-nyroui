@@ -1,41 +1,59 @@
 # SPDX-License-Identifier: MIT
-"""Shows the docked panels as overlays on top of the 3D view.
+"""Shows the panels as overlays on top of the 3D view.
 
 Uses FreeCAD's built-in overlay system. FreeCAD stores which panels are in
 which overlay area in its parameters (BaseApp/MainWindow/DockWindows/Overlay*,
-key "Widgets") and applies changes to these parameters immediately. Nyro UI
-adds the currently docked, visible panels to the overlay of their dock area
-and restores the original parameter values on deactivation.
+key "Widgets") and applies changes to these parameters immediately. All
+changes go through ParamChanges and are undone on deactivation.
 
-FreeCAD hides the model tree's scroll bar in the overlay by default
-(TreeView/HideScrollBar), so a long tree looks cut off. Nyro UI shows it
-while active.
+Layout while active:
+- Model tree and property view become separate panels (FreeCAD's
+  "independent" tree mode, applied live by FreeCAD): the tree gets the full
+  height on the left, the property view goes to the right next to the tasks.
+- The left overlay stays transparent while the mouse is over it, so the tree
+  floats over the model (FreeCAD's transparent mode of that overlay).
+- FreeCAD's overlay title bar (panel name and buttons) is kept hidden; Nyro
+  UI arranges the panels itself.
+- The tree's scroll bar is hidden (FreeCAD's default in the overlay) and shown
+  as a thin bar while the mouse is over the tree or it scrolls.
+Other panels that are docked and visible are added to the overlay of their
+dock area as before.
 """
 
 import FreeCAD as App
 from PySide import QtCore, QtWidgets
 
-from ..core import mainwindow, settings
+from ..core import mainwindow, palette, settings
 from ..core.params import ParamChanges
+from .panel_card import PanelCard
 
-PARAM_BASE = "User parameter:BaseApp/MainWindow/DockWindows/"
-TREE_VIEW = "User parameter:BaseApp/Preferences/TreeView"
-# FreeCAD's default; restored as a value so FreeCAD's observer notices it.
-ABSENT_DEFAULTS = {(TREE_VIEW, "Boolean", "HideScrollBar"): True}
+OVERLAY_BASE = "User parameter:BaseApp/MainWindow/DockWindows/"
+DOCK_PREFS = "User parameter:BaseApp/Preferences/DockWindows/"
 AREA_TO_OVERLAY = {
     QtCore.Qt.DockWidgetArea.LeftDockWidgetArea: "OverlayLeft",
     QtCore.Qt.DockWidgetArea.RightDockWidgetArea: "OverlayRight",
     QtCore.Qt.DockWidgetArea.TopDockWidgetArea: "OverlayTop",
     QtCore.Qt.DockWidgetArea.BottomDockWidgetArea: "OverlayBottom",
 }
+# Dock names FreeCAD uses (object names of the dock widgets).
+COMBINED = "Model"  # tree and property view in one panel
+TREE = "Tree view"
+PROPERTIES = "Property view"
+TASKS = "Tasks"
+# Where the main panels go, in this order within each area.
+MAIN_PANELS = {"OverlayLeft": [TREE], "OverlayRight": [TASKS, PROPERTIES]}
+# FreeCAD's defaults of the tree mode parameters (used when absent).
+TREE_MODE_DEFAULTS = {"TreeView": False, "PropertyView": False, "ComboView": True}
+SCROLLBAR_SHOWN_MS = 900  # how long the bar stays after scrolling
 
 
-def _widgets(overlay: str) -> str:
-    return App.ParamGet(PARAM_BASE + overlay).GetString("Widgets", "")
+def _widgets(overlay: str) -> list:
+    value = App.ParamGet(OVERLAY_BASE + overlay).GetString("Widgets", "")
+    return [w for w in value.split(",") if w]
 
 
-def _set_widgets(overlay: str, value: str) -> None:
-    App.ParamGet(PARAM_BASE + overlay).SetString("Widgets", value)
+def _joined(names: list) -> str:
+    return ",".join(names) + "," if names else ""
 
 
 # The overlay stylesheet sets Qt properties on some widgets (e.g. the property
@@ -54,23 +72,130 @@ def _styled_widgets(docks: list) -> list:
     return found
 
 
+class _TitleBarHider(QtCore.QObject):
+    """Keeps FreeCAD's overlay title bars hidden: FreeCAD shows them whenever
+    the mouse is over a panel."""
+
+    def __init__(self):
+        super().__init__()
+        self._bars = []
+
+    def install(self) -> None:
+        for bar in mainwindow.overlay_title_bars():
+            if bar not in self._bars:
+                bar.installEventFilter(self)
+                bar.hide()
+                self._bars.append(bar)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        if event.type() == QtCore.QEvent.Type.Show:
+            watched.hide()
+        return False
+
+    def remove(self) -> None:
+        for bar in self._bars:
+            try:
+                bar.removeEventFilter(self)
+            except RuntimeError:
+                pass
+        self._bars = []
+
+
+class _ScrollBarPeek(QtCore.QObject):
+    """Shows the hidden scroll bar of the model tree as a thin bar while the
+    mouse is over the tree or while it scrolls. FreeCAD hides the bar in the
+    overlay with a stylesheet and sets that again whenever the overlay state
+    changes; the thin style is put back after each such change."""
+
+    def __init__(self):
+        super().__init__()
+        self._trees = []
+        self._hide_timer = QtCore.QTimer(self)
+        self._hide_timer.setSingleShot(True)
+        self._hide_timer.timeout.connect(self._update_all)
+        self._style = ""
+
+    def install(self) -> None:
+        text = palette.current().text
+        handle = "rgba(%d, %d, %d, 0.35)" % (text.red(), text.green(), text.blue())
+        self._style = (
+            "QScrollBar:vertical { width: 6px; background: transparent; border: none; margin: 2px 0; }"
+            " QScrollBar::handle:vertical { background: %s; border-radius: 3px; min-height: 24px; }"
+            " QScrollBar::add-line, QScrollBar::sub-line { height: 0; border: none; }"
+            " QScrollBar::add-page, QScrollBar::sub-page { background: none; }" % handle
+        )
+        for tree in mainwindow.model_trees():
+            if tree in self._trees:
+                continue
+            bar = tree.verticalScrollBar()
+            tree.installEventFilter(self)
+            bar.installEventFilter(self)
+            bar.valueChanged.connect(self._scrolled)
+            self._trees.append(tree)
+            self._update(tree)
+
+    def _scrolled(self) -> None:
+        self._update_all(scrolling=True)
+        self._hide_timer.start(SCROLLBAR_SHOWN_MS)
+
+    def _update_all(self, scrolling: bool = False) -> None:
+        for tree in list(self._trees):
+            try:
+                self._update(tree, scrolling)
+            except RuntimeError:
+                self._trees.remove(tree)  # deleted by FreeCAD
+
+    def _update(self, tree, scrolling: bool = False) -> None:
+        bar = tree.verticalScrollBar()
+        show = scrolling or self._hide_timer.isActive() or tree.underMouse()
+        wanted = self._style if show else "*{width:0}"
+        if bar.styleSheet() != wanted:
+            bar.setStyleSheet(wanted)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        kind = event.type()
+        if kind in (QtCore.QEvent.Type.Enter, QtCore.QEvent.Type.Leave):
+            QtCore.QTimer.singleShot(0, self._update_all)
+        elif kind == QtCore.QEvent.Type.StyleChange and isinstance(watched, QtWidgets.QScrollBar):
+            # FreeCAD set its own style again; ours follows after its change.
+            QtCore.QTimer.singleShot(0, self._update_all)
+        return False
+
+    def remove(self) -> None:
+        self._hide_timer.stop()
+        for tree in self._trees:
+            try:
+                tree.removeEventFilter(self)
+                bar = tree.verticalScrollBar()
+                bar.removeEventFilter(self)
+                bar.valueChanged.disconnect(self._scrolled)
+                bar.setStyleSheet("")
+            except (RuntimeError, TypeError):
+                pass
+        self._trees = []
+
+
 class Overlay:
     name = "overlay"
 
     def __init__(self):
-        self._saved = None
+        self._changes = ParamChanges()
         self._properties = []
-        self._changes = ParamChanges(ABSENT_DEFAULTS)
+        self._titles = _TitleBarHider()
+        self._scrollbars = _ScrollBarPeek()
+        self._card = PanelCard()
+        self._watch = None
 
     def activate(self) -> None:
-        self._saved = None
         if not settings.overlay_enabled():
             return
-        self._changes.set(TREE_VIEW, "Boolean", "HideScrollBar", False)
+        mw = mainwindow.main_window()
+        # Other docked, visible panels go into the overlay of their dock area.
         additions = {}
         moved = []
-        mw = mainwindow.main_window()
         for dock in mw.findChildren(QtWidgets.QDockWidget):
+            if dock.objectName() in (COMBINED, TREE, PROPERTIES, TASKS):
+                continue
             if not dock.isVisible() or dock.isFloating() or not dock.objectName():
                 continue
             if mainwindow.is_in_overlay(dock):
@@ -79,25 +204,43 @@ class Overlay:
             if overlay:
                 additions.setdefault(overlay, []).append(dock.objectName())
                 moved.append(dock)
-        if not additions:
-            return
-        self._saved = {name: _widgets(name) for name in AREA_TO_OVERLAY.values()}
         self._properties = [
             (widget, {name: widget.property(name) for name in names})
             for widget, names in _styled_widgets(moved)
         ]
-        for overlay, names in additions.items():
-            current = [w for w in self._saved[overlay].split(",") if w]
-            _set_widgets(overlay, ",".join(current + names) + ",")
+
+        # The tree floats: its overlay stays transparent on hover. The right
+        # overlay is a solid card (property view and tasks), always shown.
+        self._changes.set(OVERLAY_BASE + "OverlayLeft", "Boolean", "Transparent", True)
+        self._changes.set(OVERLAY_BASE + "OverlayRight", "Boolean", "Transparent", False)
+        self._changes.set(OVERLAY_BASE + "OverlayRight", "Boolean", "TaskShow", False)
+        for overlay in AREA_TO_OVERLAY.values():
+            main = MAIN_PANELS.get(overlay, [])
+            current = [w for w in _widgets(overlay) if w not in (COMBINED, TREE, PROPERTIES, TASKS)]
+            names = main + current + [n for n in additions.get(overlay, []) if n not in current]
+            self._changes.set(OVERLAY_BASE + overlay, "String", "Widgets", _joined(names))
+        # Separate tree and property view. FreeCAD rebuilds the panels shortly
+        # after these parameters change and places them by the lists above.
+        self._changes.set(DOCK_PREFS + "ComboView", "Boolean", "Enabled", False)
+        self._changes.set(DOCK_PREFS + "TreeView", "Boolean", "Enabled", True)
+        self._changes.set(DOCK_PREFS + "PropertyView", "Boolean", "Enabled", True)
+
+        self._watch = mainwindow.PanelWatcher(self._panels_changed)
+        self._panels_changed()
+
+    def _panels_changed(self) -> None:
+        self._titles.install()
+        self._scrollbars.install()
+        self._card.install()
 
     def deactivate(self) -> None:
+        if self._watch is not None:
+            self._watch.stop()
+            self._watch = None
+        self._card.remove()
+        self._titles.remove()
+        self._scrollbars.remove()
         self._changes.restore()
-        if self._saved is None:
-            return
-        for overlay, value in self._saved.items():
-            if _widgets(overlay) != value:
-                _set_widgets(overlay, value)
-        self._saved = None
         properties, self._properties = self._properties, []
         # FreeCAD may apply the overlay style once more while the panel leaves
         # the overlay; restore after that has happened.

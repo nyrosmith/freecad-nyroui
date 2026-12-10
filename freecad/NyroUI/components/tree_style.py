@@ -271,12 +271,23 @@ class TreeStyle:
     def __init__(self):
         self._installed = []  # (tree, delegate, original stylesheet, indentation keeper)
         self._watcher = None
+        self._panels = None
 
     def activate(self) -> None:
         if not settings.tree_style_enabled():
             return
+        self._install_new()
+        self._watcher = palette.PaletteWatcher(self._restyle)
+        # FreeCAD may build the tree anew while Nyro UI is active (e.g. when the
+        # overlay switches tree and property view to separate panels).
+        self._panels = mainwindow.PanelWatcher(self._install_new)
+
+    def _install_new(self) -> None:
         colors = palette.current()
+        styled = [entry[0] for entry in self._installed]
         for tree in mainwindow.model_trees():
+            if tree in styled:
+                continue
             delegate = _FrameDelegate(tree.itemDelegate(), colors, tree)
             sheet = tree.styleSheet()
             tree.setItemDelegate(delegate)
@@ -284,9 +295,11 @@ class TreeStyle:
             # Wider steps make the levels easier to tell apart.
             keeper = _IndentationKeeper(tree)
             self._installed.append((tree, delegate, sheet, keeper))
-        self._watcher = palette.PaletteWatcher(self._restyle)
 
     def deactivate(self) -> None:
+        if self._panels is not None:
+            self._panels.stop()
+            self._panels = None
         if self._watcher is not None:
             self._watcher.stop()
             self._watcher = None
@@ -297,13 +310,16 @@ class TreeStyle:
                 if tree.itemDelegate() is delegate:
                     tree.setItemDelegate(delegate.original)
                 tree.setStyleSheet(sheet)
+                delegate.deleteLater()
             except RuntimeError:
-                pass  # the tree was deleted meanwhile
-            delegate.deleteLater()
+                pass  # the tree (and with it the delegate) was deleted meanwhile
         self._installed = []
 
     def _restyle(self) -> None:
         colors = palette.current()
         for tree, delegate, _sheet, _keeper in self._installed:
-            delegate.set_colors(colors)
-            tree.viewport().update()
+            try:
+                delegate.set_colors(colors)
+                tree.viewport().update()
+            except RuntimeError:
+                pass  # FreeCAD rebuilt the tree meanwhile

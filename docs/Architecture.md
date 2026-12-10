@@ -31,7 +31,8 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 | `mode.py` | Switching between Nyro UI and the original interface, storing the mode, recovery. Undoes all changes before FreeCAD stores its window state on exit, so a Nyro UI state is never stored as FreeCAD's own. |
 | `components/chrome.py` | Hides the menu bar and the classic toolbars and restores their previous visibility exactly. Keeps the shortcuts of hidden menu and toolbar actions working. |
 | `components/theme/component.py` | Nyro UI theme through FreeCAD's own mechanism: writes FreeCAD.qss of the running version plus `resources/themes/additions.qss`, and FreeCAD's theme parameter file plus the Nyro UI tokens (`resources/themes/dark.json`, `light.json`) to the user folder and sets them as stylesheet and parameter file. Also applies the colors of FreeCAD's matching preference pack (3D view, sketch, editor) and the Nyro UI 3D background. All changes go through `core/params.py` and are exactly reversible. |
-| `components/overlay.py` | Puts visible docked panels into FreeCAD's overlay system (through its parameters `DockWindows/Overlay*/Widgets`) and restores the original values. |
+| `components/overlay.py` | Puts the panels into FreeCAD's overlay system (through its parameters `DockWindows/Overlay*/Widgets`): switches FreeCAD to separate tree and property view panels (`Preferences/DockWindows/*/Enabled`, applied live by FreeCAD), the tree alone and transparent on the left, property view and tasks on the right, other visible docked panels into the overlay of their dock area. Keeps FreeCAD's overlay title bars hidden and shows the tree's scroll bar only while hovering or scrolling. All parameter changes are restored exactly. |
+| `components/panel_card.py` | The right overlay as one card: buttons *Data \| View \| Tasks* on top, one panel visible at a time (the other collapsed in FreeCAD's overlay splitter, the property view's own tab bar hidden). Follows task dialogs through FreeCAD's task panel signal. |
 | `components/ribbon/model.py` | Data model and validation of the ribbon layout (no Qt), serialization, automatic tabs. |
 | `components/ribbon/fit.py` | Pure logic that fits the groups into the available width. |
 | `components/ribbon/buttons.py` | Buttons that mirror the state of a FreeCAD action (enabled, checked, tooltip, icon override). |
@@ -50,7 +51,7 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 | `prefs/page.py` | Preferences pages *General*, *Ribbon* and *Ring menu* in the group "Nyro UI" (order in `PAGES`, indices in `command_ids.PREFS_PAGE_*` for `Gui.showPreferences`). FreeCAD calls `saveSettings()` of every page; `_apply_later()` then switches the mode or reloads exactly once. |
 | `prefs/ring_editor.py`, `prefs/command_picker.py` | Ring menu editor and its command picker. |
 | `prefs/profile.py` | Export, import and reset of the whole setup. |
-| `core/mainwindow.py` | The **only** place that accesses FreeCAD-internal widgets and signals (object names, `workbenchActivated`, `mainWindowClosed`, overlay widgets). |
+| `core/mainwindow.py` | The **only** place that accesses FreeCAD-internal widgets and signals (object names, `workbenchActivated`, `mainWindowClosed`, `taskUpdate`, overlay widgets, title bars and splitters). `PanelWatcher` reports when FreeCAD adds panels to the main window. |
 | `core/commands.py` | Resolves command IDs to QActions, loads workbenches on demand, fallback actions, shortcut conflicts. |
 | `core/config.py` | Central loading, validation and saving of layout files. |
 | `core/context.py` | Current context: object type in edit mode and kind of selection. Shared by ribbon and ring menu. |
@@ -99,6 +100,9 @@ Buttons use the original QActions of the commands, so enabled and checked states
   - `View/BackgroundColor` has different defaults in the 3D view and in the stylesheet (stylesheet: black). If the parameter was not set before, it is set to the 3D view default on restore instead of being removed.
   - Accent color parameters (`Themes/ThemeAccentColor*`) of the preference pack are not applied (same problem); Nyro UI sets the accent color through its tokens.
   - The overlay stylesheet sets Qt properties (for example the row background of the property editor) that Qt keeps after leaving the overlay. The overlay component records them before and restores them afterwards.
+  - FreeCAD shows an overlay's title bar and makes the panel opaque whenever the mouse is over it. The left overlay uses FreeCAD's transparent mode, which keeps it see-through; the title bars are hidden again each time FreeCAD shows them.
+  - FreeCAD rebuilds tree and property view a moment after the tree mode parameters change. Overlay, card and tree style therefore act on `PanelWatcher` callbacks, not only on activation.
+  - FreeCAD lays out an overlay's splitter right below its title bar and restores its own splitter sizes on some changes; the card moves the splitter below its button row and applies its sizes again after each layout.
 
 ## Other FreeCAD quirks worked around
 
@@ -113,7 +117,7 @@ Buttons use the original QActions of the commands, so enabled and checked states
 - **No third-party libraries:** only Qt through FreeCAD's PySide wrapper.
 - **No backward compatibility during development:** formats and parameters may change; there are no migrations.
 - **Shortcuts** (toggle `Ctrl+Shift+U`, ring menu `Shift+Space`, search `Ctrl+F`) are stored by FreeCAD like any command shortcut; all three are edited together on the *General* preferences page, which writes them there and checks for conflicts.
-- **Overlay:** all visible docked panels go into the overlay of their dock area. Finer rules per panel are not implemented; FreeCAD offers no clean interface for that.
+- **Overlay:** the tree floats alone on the left with the full height; properties and tasks share one card on the right, switched by *Data \| View \| Tasks*, with a solid background so fields stay readable over the model. When a task opens, the card shows it and returns afterwards. Other visible docked panels go into the overlay of their dock area. Nyro UI arranges the panels itself, so FreeCAD's overlay title bars (with their buttons for transparency, auto-hide and docking) stay hidden.
 - **Loading workbenches:** FreeCAD cannot load a workbench without activating it. Nyro UI activates required workbenches briefly on first use and switches back, like FreeCAD's own background loading (about 0.2–0.9 s per workbench the first time).
 - **Ring menu mouse button:** only the side buttons (back/forward) can be chosen, off by default. Right and middle buttons are used by the navigation styles.
 - **German terms** of Nyro UI's own texts follow FreeCAD's translations (for example "Festkörper", "Oberfläche", "Zeichnungsblatt"). Command names come directly from FreeCAD.
