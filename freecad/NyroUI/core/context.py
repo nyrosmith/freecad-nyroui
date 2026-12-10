@@ -9,6 +9,16 @@ import FreeCADGui as Gui
 SELECTION_KINDS = ("face", "edge", "vertex", "object", "none")
 
 
+def edit_object():
+    """The document object in edit mode, or None."""
+    doc = Gui.activeDocument()
+    view_provider = doc.getInEdit() if doc else None
+    try:
+        return view_provider.Object if view_provider is not None else None
+    except Exception:
+        return None
+
+
 def edit_type() -> str:
     """TypeId of the object in edit mode, e.g. "Sketcher::SketchObject", or ""."""
     doc = Gui.activeDocument()

@@ -13,6 +13,7 @@
 - Command search offers only commands that can run now, those of the current tab first; inactive ribbon commands follow in a short block "Not available right now" and open their tab. Commands of *Edit Sketch* appear only while sketching; inactive commands outside the ribbon are left out
 - Model tree: each item in a quiet frame sized to its content, hover and selection inside the frame instead of across the row; lines connect items with their parent in the Nyro UI theme. New setting on the General page
 - Model tree: the active body or part has an accent bar in FreeCAD's theme accent color, the items inside it a thin accent edge; replaces FreeCAD's green highlight while the tree style is on
+- Model tree: the object in edit has a dashed accent frame, selection uses the theme accent, the document is shown as a heading
 - Fixed: clicking into the search logged "Cannot find icon: Test1"
 - Fixed: overlay panels lost their transparent style when a theme addon's overlay stylesheet was missing; the Nyro UI theme now selects FreeCAD's overlay stylesheet while active
 

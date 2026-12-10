@@ -24,12 +24,14 @@ FONT_SCALE = 0.92
 STATE = QtWidgets.QStyle.StateFlag
 # The view paints hover and selection across the whole row before the delegate
 # runs; this keeps that row band transparent so only the frame shows them. The
-# item background also hides FreeCAD's own active-body color (see _is_active).
+# item background also hides FreeCAD's own colors for the active body and the
+# object in edit; the delegate draws both itself.
 NO_ROW_BAND = (
     "QTreeView::item:hover, QTreeView::item:selected,"
     " QTreeView::branch:hover, QTreeView::branch:selected"
     " { background: transparent; border: none; }"
     " QTreeView::item { padding: 0 2px; background: transparent; }"
+    " QTreeView { show-decoration-selected: 0; }"
 )
 
 
@@ -64,6 +66,20 @@ def _active_state(index) -> tuple:
     return chain[0] in labels, any(label in labels for label in chain[1:])
 
 
+def _is_in_edit(index) -> bool:
+    """True for the object in edit mode (e.g. a sketch being edited).
+
+    FreeCAD marks it with an item background, which the tree style hides.
+    """
+    obj = context.edit_object()
+    if obj is None:
+        return False
+    try:
+        return obj.Label == index.data(QtCore.Qt.ItemDataRole.DisplayRole)
+    except Exception:
+        return False
+
+
 def _alpha(color: QtGui.QColor, opacity: float) -> QtGui.QColor:
     result = QtGui.QColor(color)
     result.setAlphaF(opacity)
@@ -83,13 +99,16 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         self._frame = _alpha(colors.text, 0.12)
         self._hover_fill = _alpha(colors.text, 0.11)
         self._hover_frame = _alpha(colors.text, 0.24)
-        self._selected_fill = _alpha(colors.accent, 0.3)
-        self._selected_frame = colors.accent
         strong = palette.strong_accent(colors)
         self._active_fill = _alpha(strong, 0.16)
         self._active_frame = _alpha(strong, 0.85)
         self._active_bar = strong
         self._scope_bar = _alpha(strong, 0.55)
+        self._selected_fill = _alpha(strong, 0.3)
+        self._selected_frame = _alpha(strong, 0.9)
+        # In edit: a lighter fill but a heavier, dashed edge, so it differs from a selection.
+        self._edit_fill = _alpha(strong, 0.14)
+        self._edit_frame = strong
 
     @property
     def original(self) -> QtWidgets.QAbstractItemDelegate:
@@ -112,7 +131,12 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
             self._original.paint(painter, option, index)
             return
         option = self._compact(option)
+        if not index.parent().isValid():
+            # The document: a heading without a pill.
+            self._paint_plain(painter, option, index)
+            return
         active, inside = _active_state(index)
+        editing = _is_in_edit(index)
         lead = ACTIVE_BAR + 2 if active else 0  # room for the accent bar
         content = self._original.sizeHint(option, index).width() + FRAME_PADDING + lead
         frame = QtCore.QRect(option.rect)
@@ -123,6 +147,8 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         hover = bool(option.state & STATE.State_MouseOver)
         if selected:
             fill, border = self._selected_fill, self._selected_frame
+        elif editing:
+            fill, border = self._edit_fill, self._edit_frame
         elif hover:
             fill, border = self._hover_fill, self._hover_frame
         elif active:
@@ -132,7 +158,10 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
 
         painter.save()
         painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
-        painter.setPen(QtGui.QPen(border, 1))
+        pen = QtGui.QPen(border, 1.5 if editing and not selected else 1)
+        if editing and not selected:
+            pen.setStyle(QtCore.Qt.PenStyle.DashLine)
+        painter.setPen(pen)
         painter.setBrush(fill)
         painter.drawRoundedRect(QtCore.QRectF(frame).adjusted(0.5, 0.5, -0.5, -0.5), FRAME_RADIUS, FRAME_RADIUS)
         if active:
@@ -153,6 +182,11 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         inner = QtWidgets.QStyleOptionViewItem(option)
         inner.state &= ~(STATE.State_Selected | STATE.State_MouseOver | STATE.State_HasFocus)
         inner.rect = frame.adjusted(FRAME_PADDING // 2 + lead, 0, 0, 0)
+        self._original.paint(painter, inner, index)
+
+    def _paint_plain(self, painter, option, index) -> None:
+        inner = QtWidgets.QStyleOptionViewItem(option)
+        inner.state &= ~(STATE.State_Selected | STATE.State_MouseOver | STATE.State_HasFocus)
         self._original.paint(painter, inner, index)
 
     def sizeHint(self, option, index) -> QtCore.QSize:  # noqa: N802 - Qt API
