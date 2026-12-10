@@ -220,16 +220,44 @@
       <translation>Theme:</translation>
     </message>
     <message>
+      <source>Framed model tree items</source>
+      <translation>Einträge mit Rahmen</translation>
+    </message>
+    <message>
+      <source>Show each model tree item in a frame, with hover and selection inside it</source>
+      <translation>Einträge im Modellbaum mit Rahmen anzeigen, Hover und Auswahl darin</translation>
+    </message>
+    <message>
+      <source>Model tree:</source>
+      <translation>Modellbaum:</translation>
+    </message>
+    <message>
+      <source>Panels</source>
+      <translation>Bereiche</translation>
+    </message>
+    <message>
+      <source>Overlay panels</source>
+      <translation>Overlay-Bereiche</translation>
+    </message>
+    <message>
       <source>Show model tree, properties and tasks as overlay panels over the 3D view</source>
       <translation>Modellbaum, Eigenschaften und Aufgaben als Overlay über der 3D-Ansicht anzeigen</translation>
+    </message>
+    <message>
+      <source>Side panels:</source>
+      <translation>Seitenbereiche:</translation>
+    </message>
+    <message>
+      <source>Feature timeline</source>
+      <translation>Feature-Zeitleiste</translation>
     </message>
     <message>
       <source>Show the feature timeline of the active PartDesign body below the 3D view</source>
       <translation>Zeitleiste der Features des aktiven PartDesign-Körpers unter der 3D-Ansicht anzeigen</translation>
     </message>
     <message>
-      <source>Show each model tree item in a frame, with hover and selection inside it</source>
-      <translation>Einträge im Modellbaum mit Rahmen anzeigen, Hover und Auswahl darin</translation>
+      <source>Below the 3D view:</source>
+      <translation>Unter der 3D-Ansicht:</translation>
     </message>
     <message>
       <source>Shortcuts</source>
@@ -264,6 +292,10 @@
       <translation>Beschriftungen anzeigen</translation>
     </message>
     <message>
+      <source>Buttons:</source>
+      <translation>Buttons:</translation>
+    </message>
+    <message>
       <source>Also show unpinned commands when there is room</source>
       <translation>Nicht angepinnte Befehle zusätzlich anzeigen, wenn Platz ist</translation>
     </message>
@@ -272,8 +304,16 @@
       <translation>Ribbon automatisch ausblenden (nur Tab-Zeile anzeigen)</translation>
     </message>
     <message>
+      <source>Behavior:</source>
+      <translation>Verhalten:</translation>
+    </message>
+    <message>
       <source>Layout</source>
       <translation>Layout</translation>
+    </message>
+    <message>
+      <source>Layout file:</source>
+      <translation>Layout-Datei:</translation>
     </message>
     <message>
       <source>Import ribbon layout</source>
@@ -320,8 +360,8 @@
       <translation>Falls die Oberfläche unbenutzbar ist: schaltet Nyro UI aus und zeigt Menüleiste und alle Standard-Werkzeugleisten wieder an.</translation>
     </message>
     <message>
-      <source>Order and contents of tabs, groups and commands. Tip: right-click a command in the ribbon to pin it or move it into the group menu.</source>
-      <translation>Reihenfolge und Inhalt von Tabs, Gruppen und Befehlen. Tipp: Ein Rechtsklick auf einen Befehl im Ribbon pinnt ihn an oder verschiebt ihn ins Gruppenmenü.</translation>
+      <source>Order and contents of tabs, groups and commands. Tip: right-click a group or command in the ribbon to edit it directly.</source>
+      <translation>Reihenfolge und Inhalt von Tabs, Gruppen und Befehlen. Tipp: Rechtsklick auf eine Gruppe oder einen Befehl im Ribbon bearbeitet sie direkt.</translation>
     </message>
     <message>
       <source>Already used by: %s. The shortcut will not be changed.</source>

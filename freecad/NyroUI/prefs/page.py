@@ -156,14 +156,24 @@ class _Page:
             combo.addItem(translate(label), key)
         return combo
 
-    def _check(self, text: str) -> QtWidgets.QCheckBox:
-        return QtWidgets.QCheckBox(text, self.form)
+    def _check(self, text: str, tooltip: str = "") -> QtWidgets.QCheckBox:
+        box = QtWidgets.QCheckBox(text, self.form)
+        box.setToolTip(tooltip)
+        return box
 
-    def _buttons(self, entries) -> QtWidgets.QHBoxLayout:
+    def _buttons(self, entries, primary: bool = False) -> QtWidgets.QHBoxLayout:
         row = QtWidgets.QHBoxLayout()
         for text, slot in entries:
             button = QtWidgets.QPushButton(translate(text), self.form)
             button.clicked.connect(slot)
+            if primary:
+                button.setDefault(False)
+                button.setAutoDefault(False)
+                button.setMinimumHeight(button.sizeHint().height() + 8)
+                button.setMinimumWidth(button.sizeHint().width() + 40)
+                font = button.font()
+                font.setBold(True)
+                button.setFont(font)
             row.addWidget(button)
         row.addStretch(1)
         return row
@@ -208,18 +218,23 @@ class NyroUIPrefsGeneral(_Page):
         form = self._group(translate("Appearance"))
         self.theme = self._combo(THEME_LABELS)
         form.addRow(translate("Theme:"), self.theme)
-        self.overlay = self._check(
-            translate("Show model tree, properties and tasks as overlay panels over the 3D view")
-        )
-        form.addRow("", self.overlay)
-        self.timeline = self._check(
-            translate("Show the feature timeline of the active PartDesign body below the 3D view")
-        )
-        form.addRow("", self.timeline)
         self.tree_style = self._check(
-            translate("Show each model tree item in a frame, with hover and selection inside it")
+            translate("Framed model tree items"),
+            translate("Show each model tree item in a frame, with hover and selection inside it"),
         )
-        form.addRow("", self.tree_style)
+        form.addRow(translate("Model tree:"), self.tree_style)
+
+        form = self._group(translate("Panels"))
+        self.overlay = self._check(
+            translate("Overlay panels"),
+            translate("Show model tree, properties and tasks as overlay panels over the 3D view"),
+        )
+        form.addRow(translate("Side panels:"), self.overlay)
+        self.timeline = self._check(
+            translate("Feature timeline"),
+            translate("Show the feature timeline of the active PartDesign body below the 3D view"),
+        )
+        form.addRow(translate("Below the 3D view:"), self.timeline)
 
         form = self._group(translate("Shortcuts"))
         self.toggle_shortcut = ShortcutField(ids.TOGGLE, self.form)
@@ -272,21 +287,21 @@ class NyroUIPrefsRibbon(_Page):
         self.size = self._combo(SIZE_LABELS)
         form.addRow(translate("Default button size:"), self.size)
         self.labels = self._check(translate("Show button labels"))
-        form.addRow("", self.labels)
+        form.addRow(translate("Buttons:"), self.labels)
         self.unpinned = self._check(translate("Also show unpinned commands when there is room"))
         form.addRow("", self.unpinned)
         self.auto_hide = self._check(translate("Auto-hide ribbon (show only the tab row)"))
-        form.addRow("", self.auto_hide)
+        form.addRow(translate("Behavior:"), self.auto_hide)
 
         form = self._group(translate("Layout"))
-        form.addRow("", self._note(
-            translate("Order and contents of tabs, groups and commands. Tip: right-click a command "
-                      "in the ribbon to pin it or move it into the group menu.")
-        ))
         form.addRow("", self._buttons((
             (QT_TRANSLATE_NOOP("NyroUI", "Edit layout..."), self._edit_layout),
-        )))
-        form.addRow("", self._buttons((
+        ), primary=True))
+        form.addRow("", self._note(
+            translate("Order and contents of tabs, groups and commands. Tip: right-click a group "
+                      "or command in the ribbon to edit it directly.")
+        ))
+        form.addRow(translate("Layout file:"), self._buttons((
             (QT_TRANSLATE_NOOP("NyroUI", "Import..."), self._import_layout),
             (QT_TRANSLATE_NOOP("NyroUI", "Export..."), self._export_layout),
             (QT_TRANSLATE_NOOP("NyroUI", "Reset to default"), self._reset_layout),

@@ -67,7 +67,7 @@ class LayoutEditor(QtWidgets.QDialog):
         buttons.rejected.connect(self.reject)
         side.addWidget(buttons)
         root.addLayout(side)
-        self._rebuild()
+        self._rebuild(self._focus_object(ribbon_component.customize_focus()))
 
     def _button(self, layout, text, slot) -> QtWidgets.QPushButton:
         button = QtWidgets.QPushButton(translate(text), self)
@@ -113,10 +113,28 @@ class LayoutEditor(QtWidgets.QDialog):
     def _select(self, obj) -> None:
         iterator = QtWidgets.QTreeWidgetItemIterator(self.tree)
         while iterator.value():
-            if iterator.value().data(0, ROLE) is obj:
-                self.tree.setCurrentItem(iterator.value())
+            item = iterator.value()
+            if item.data(0, ROLE) is obj:
+                parent = item.parent()
+                while parent is not None:
+                    parent.setExpanded(True)
+                    parent = parent.parent()
+                item.setExpanded(True)
+                self.tree.setCurrentItem(item)
+                self.tree.scrollToItem(item, QtWidgets.QAbstractItemView.ScrollHint.PositionAtCenter)
                 return
             iterator += 1
+
+    def _focus_object(self, focus):
+        """Layout object for a (tab, group, command) from the ribbon's context
+        menu: the command if found, else its group, else its tab."""
+        if not focus:
+            return None
+        tab_id, group_id, command_id = focus
+        tab = next((t for t in self._layout.tabs + self._layout.context_tabs if t.id == tab_id), None)
+        group = next((g for g in tab.groups if g.id == group_id), None) if tab else None
+        item = next((i for i in group.items if i.command == command_id), None) if group else None
+        return item or group or tab
 
     def _current(self):
         item = self.tree.currentItem()

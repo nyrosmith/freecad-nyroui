@@ -31,6 +31,15 @@ def store() -> config.Store:
     return config.Store("ribbon", model.validate)
 
 
+
+# (tab id, group id, command id) the layout editor opens at; set only while
+# "Customize ribbon..." runs from the ribbon's context menu.
+_customize_focus = None
+
+
+def customize_focus():
+    return _customize_focus
+
 class _EditObserver:
     """FreeCAD document observer forwarding edit-mode changes."""
 
@@ -306,12 +315,21 @@ class Ribbon:
             action.triggered.connect(lambda: self._set_pinned(group, item, not item.pinned))
             menu.addSeparator()
         menu.addAction(translate("Customize ribbon...")).triggered.connect(
-            lambda: Gui.runCommand(CUSTOMIZE_RIBBON)
+            lambda: self._customize(tab_id, group_id, command_id)
         )
         menu.addAction(translate("Ribbon settings...")).triggered.connect(
             lambda: Gui.showPreferences(PREFS_GROUP, PREFS_PAGE_RIBBON)
         )
         menu.exec(pos)
+
+    def _customize(self, tab_id: str, group_id: str, command_id: str) -> None:
+        """Open the layout editor at the group or command that was right-clicked."""
+        global _customize_focus
+        _customize_focus = (tab_id, group_id, command_id)
+        try:
+            Gui.runCommand(CUSTOMIZE_RIBBON)
+        finally:
+            _customize_focus = None
 
     def _layout_item(self, tab_id: str, group_id: str, command_id: str) -> tuple:
         """Group and item of the layout for a command; (None, None) for automatic
