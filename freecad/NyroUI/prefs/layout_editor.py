@@ -14,6 +14,7 @@ from ..components.ribbon import component as ribbon_component
 from ..components.ribbon import model
 from ..core.i18n import QT_TRANSLATE_NOOP, translate
 from .command_picker import CommandPicker, command_label
+from .ribbon_preview import RibbonPreview
 
 ROLE = QtCore.Qt.ItemDataRole.UserRole
 SIZE_CHOICES = (
@@ -28,11 +29,20 @@ class LayoutEditor(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle(translate("Edit ribbon layout"))
-        self.resize(900, 600)
+        self.resize(1200, 720)
         self._store = ribbon_component.store()
         self._layout = copy.deepcopy(model.parse(self._store.load()))
 
-        root = QtWidgets.QHBoxLayout(self)
+        outer = QtWidgets.QVBoxLayout(self)
+        hint = QtWidgets.QLabel(translate("Preview of the selected tab. Click a group or command to edit it."), self)
+        hint.setEnabled(False)
+        outer.addWidget(hint)
+        self.preview = RibbonPreview(self)
+        self.preview.picked.connect(self._on_preview_picked)
+        outer.addWidget(self.preview)
+        self._preview_tab = None
+        root = QtWidgets.QHBoxLayout()
+        outer.addLayout(root, 1)
         self.tree = QtWidgets.QTreeWidget(self)
         self.tree.setHeaderLabels([translate("Element"), translate("Size"), translate("State")])
         self.tree.header().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeMode.Stretch)
@@ -67,7 +77,8 @@ class LayoutEditor(QtWidgets.QDialog):
         buttons.rejected.connect(self.reject)
         side.addWidget(buttons)
         root.addLayout(side)
-        self._rebuild(self._focus_object(ribbon_component.customize_focus()))
+        focus = self._focus_object(ribbon_component.customize_focus())
+        self._rebuild(focus or next(iter(self._layout.tabs), None))
 
     def _button(self, layout, text, slot) -> QtWidgets.QPushButton:
         button = QtWidgets.QPushButton(translate(text), self)
@@ -89,6 +100,7 @@ class LayoutEditor(QtWidgets.QDialog):
                 for entry in group.items:
                     self._add(group_item, entry, command_label(entry.command))
         self.tree.expandToDepth(0)
+        self._preview_tab = None  # layout changed: rebuild the preview
         if select is not None:
             self._select(select)
         self._update_controls()
@@ -172,7 +184,29 @@ class LayoutEditor(QtWidgets.QDialog):
 
     # Controls -------------------------------------------------------------------------
 
+    def _sync_preview(self) -> None:
+        tab = self._current_tab()
+        if tab is not self._preview_tab:
+            self._preview_tab = tab
+            self.preview.show_tab(tab)
+        group = self._current_group()
+        obj = self._current()
+        command = obj.command if isinstance(obj, model.Item) else ""
+        self.preview.select(group.id if group is not None else "", command)
+
+    def _on_preview_picked(self, group_id: str, command_id: str) -> None:
+        tab = self._preview_tab
+        group = next((g for g in tab.groups if g.id == group_id), None) if tab else None
+        item = next((i for i in group.items if i.command == command_id), None) if group and command_id else None
+        if item or group:
+            self._select(item or group)
+
+    def done(self, result) -> None:  # noqa: N802 - Qt API
+        self.preview.dispose()
+        super().done(result)
+
     def _update_controls(self, *_args) -> None:
+        self._sync_preview()
         obj = self._current()
         has = obj is not None
         for widget in (self.up, self.down, self.size, self.flag):

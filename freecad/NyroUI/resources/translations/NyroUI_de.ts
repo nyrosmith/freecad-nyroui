@@ -424,6 +424,10 @@
       <translation>Ribbon-Layout bearbeiten</translation>
     </message>
     <message>
+      <source>Preview of the selected tab. Click a group or command to edit it.</source>
+      <translation>Vorschau des gewählten Tabs. Klick auf eine Gruppe oder einen Befehl, um sie zu bearbeiten.</translation>
+    </message>
+    <message>
       <source>hidden</source>
       <translation>ausgeblendet</translation>
     </message>
