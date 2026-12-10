@@ -10,6 +10,8 @@
 - New command *Customize ribbon…* (also in the Tools menu)
 - Settings icon is now a gear (it looked like a brightness switch)
 - Preferences split into the pages General, Ribbon and Ring menu (was one page "Nyro UI"); all shortcuts are on General. The ribbon's context menu opens the Ribbon page
+- Command search offers only commands that can run now, those of the current tab first; inactive ribbon commands follow in a short block "Not available right now" and open their tab. Commands of *Edit Sketch* appear only while sketching; inactive commands outside the ribbon are left out
+- Fixed: clicking into the search logged "Cannot find icon: Test1"
 
 ## 1.1.0 – 2026-12-08
 

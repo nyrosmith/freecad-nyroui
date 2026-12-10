@@ -40,24 +40,16 @@
       <translation>Nyro-UI-Einstellungen...</translation>
     </message>
     <message>
+      <source>Opens the Nyro UI preferences</source>
+      <translation>Öffnet die Nyro-UI-Einstellungen</translation>
+    </message>
+    <message>
       <source>Customize ribbon...</source>
       <translation>Ribbon anpassen...</translation>
     </message>
     <message>
       <source>Edits the tabs, groups and commands of the ribbon</source>
       <translation>Bearbeitet Tabs, Gruppen und Befehle des Ribbons</translation>
-    </message>
-    <message>
-      <source>Move to group menu</source>
-      <translation>Ins Gruppenmenü verschieben</translation>
-    </message>
-    <message>
-      <source>Pin to ribbon</source>
-      <translation>Im Ribbon anpinnen</translation>
-    </message>
-    <message>
-      <source>Opens the Nyro UI preferences</source>
-      <translation>Öffnet die Nyro-UI-Einstellungen</translation>
     </message>
     <message>
       <source>Add command</source>
@@ -156,6 +148,14 @@
       <translation>Speichern fehlgeschlagen</translation>
     </message>
     <message>
+      <source>General</source>
+      <translation>Allgemein</translation>
+    </message>
+    <message>
+      <source>Ribbon</source>
+      <translation>Ribbon</translation>
+    </message>
+    <message>
       <source>Large</source>
       <translation>Groß</translation>
     </message>
@@ -196,6 +196,10 @@
       <translation>Seitentaste (vor)</translation>
     </message>
     <message>
+      <source>none</source>
+      <translation>keins</translation>
+    </message>
+    <message>
       <source>Default</source>
       <translation>Standard</translation>
     </message>
@@ -204,20 +208,8 @@
       <translation>Nyro UI</translation>
     </message>
     <message>
-      <source>General</source>
-      <translation>Allgemein</translation>
-    </message>
-    <message>
       <source>Use Nyro UI</source>
       <translation>Nyro UI verwenden</translation>
-    </message>
-    <message>
-      <source>Switch interfaces:</source>
-      <translation>Oberfläche wechseln:</translation>
-    </message>
-    <message>
-      <source>Search command:</source>
-      <translation>Befehlssuche:</translation>
     </message>
     <message>
       <source>Appearance</source>
@@ -228,8 +220,36 @@
       <translation>Theme:</translation>
     </message>
     <message>
-      <source>Ribbon</source>
-      <translation>Ribbon</translation>
+      <source>Show model tree, properties and tasks as overlay panels over the 3D view</source>
+      <translation>Modellbaum, Eigenschaften und Aufgaben als Overlay über der 3D-Ansicht anzeigen</translation>
+    </message>
+    <message>
+      <source>Show the feature timeline of the active PartDesign body below the 3D view</source>
+      <translation>Zeitleiste der Features des aktiven PartDesign-Körpers unter der 3D-Ansicht anzeigen</translation>
+    </message>
+    <message>
+      <source>Shortcuts</source>
+      <translation>Tastenkürzel</translation>
+    </message>
+    <message>
+      <source>Switch interfaces:</source>
+      <translation>Oberfläche wechseln:</translation>
+    </message>
+    <message>
+      <source>Search command:</source>
+      <translation>Befehlssuche:</translation>
+    </message>
+    <message>
+      <source>Ring menu:</source>
+      <translation>Ringmenü:</translation>
+    </message>
+    <message>
+      <source>Recovery</source>
+      <translation>Wiederherstellung</translation>
+    </message>
+    <message>
+      <source>Display</source>
+      <translation>Anzeige</translation>
     </message>
     <message>
       <source>Default button size:</source>
@@ -248,64 +268,8 @@
       <translation>Ribbon automatisch ausblenden (nur Tab-Zeile anzeigen)</translation>
     </message>
     <message>
-      <source>Shortcut:</source>
-      <translation>Tastenkürzel:</translation>
-    </message>
-    <message>
-      <source>Shortcuts</source>
-      <translation>Tastenkürzel</translation>
-    </message>
-    <message>
-      <source>Ring menu:</source>
-      <translation>Ringmenü:</translation>
-    </message>
-    <message>
-      <source>Display</source>
-      <translation>Anzeige</translation>
-    </message>
-    <message>
       <source>Layout</source>
       <translation>Layout</translation>
-    </message>
-    <message>
-      <source>Order and contents of tabs, groups and commands. Tip: right-click a command in the ribbon to pin it or move it into the group menu.</source>
-      <translation>Reihenfolge und Inhalt von Tabs, Gruppen und Befehlen. Tipp: Ein Rechtsklick auf einen Befehl im Ribbon pinnt ihn an oder verschiebt ihn ins Gruppenmenü.</translation>
-    </message>
-    <message>
-      <source>change under General</source>
-      <translation>änderbar unter Allgemein</translation>
-    </message>
-    <message>
-      <source>none</source>
-      <translation>keins</translation>
-    </message>
-    <message>
-      <source>Ribbon settings...</source>
-      <translation>Ribbon-Einstellungen...</translation>
-    </message>
-    <message>
-      <source>Mouse button:</source>
-      <translation>Maustaste:</translation>
-    </message>
-    <message>
-      <source>Menus:</source>
-      <translation>Menüs:</translation>
-    </message>
-    <message>
-      <source>Show model tree, properties and tasks as overlay panels over the 3D view</source>
-      <translation>Modellbaum, Eigenschaften und Aufgaben als Overlay über der 3D-Ansicht anzeigen</translation>
-    </message>
-    <message>
-      <source>Show the feature timeline of the active PartDesign body below the 3D view</source>
-      <translation>Zeitleiste der Features des aktiven PartDesign-Körpers unter der 3D-Ansicht anzeigen</translation>
-    </message>
-    <message>
-      <source>Recovery</source>
-      <translation>Wiederherstellung</translation>
-    </message>
-    <message>
-      <source>If the interface is in an unusable state: turns Nyro UI off and shows the menu bar and all standard toolbars again.</source>
-      <translation>Falls die Oberfläche unbenutzbar ist: schaltet Nyro UI aus und zeigt Menüleiste und alle Standard-Werkzeugleisten wieder an.</translation>
     </message>
     <message>
       <source>Import ribbon layout</source>
@@ -328,12 +292,32 @@
       <translation>Alle Änderungen am Ribbon-Layout verwerfen und das Standard-Layout verwenden?</translation>
     </message>
     <message>
+      <source>Shortcut:</source>
+      <translation>Tastenkürzel:</translation>
+    </message>
+    <message>
+      <source>Mouse button:</source>
+      <translation>Maustaste:</translation>
+    </message>
+    <message>
+      <source>Menus:</source>
+      <translation>Menüs:</translation>
+    </message>
+    <message>
       <source>Reset ring menus</source>
       <translation>Ringmenüs zurücksetzen</translation>
     </message>
     <message>
       <source>Discard all ring menu changes and use the default ring menus?</source>
       <translation>Alle Änderungen an den Ringmenüs verwerfen und die Standard-Ringmenüs verwenden?</translation>
+    </message>
+    <message>
+      <source>If the interface is in an unusable state: turns Nyro UI off and shows the menu bar and all standard toolbars again.</source>
+      <translation>Falls die Oberfläche unbenutzbar ist: schaltet Nyro UI aus und zeigt Menüleiste und alle Standard-Werkzeugleisten wieder an.</translation>
+    </message>
+    <message>
+      <source>Order and contents of tabs, groups and commands. Tip: right-click a command in the ribbon to pin it or move it into the group menu.</source>
+      <translation>Reihenfolge und Inhalt von Tabs, Gruppen und Befehlen. Tipp: Ein Rechtsklick auf einen Befehl im Ribbon pinnt ihn an oder verschiebt ihn ins Gruppenmenü.</translation>
     </message>
     <message>
       <source>Already used by: %s. The shortcut will not be changed.</source>
@@ -346,6 +330,10 @@
     <message>
       <source>Export failed</source>
       <translation>Export fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>change under General</source>
+      <translation>änderbar unter Allgemein</translation>
     </message>
     <message>
       <source>Edit layout...</source>
@@ -520,6 +508,18 @@
       <translation>Ribbon automatisch ausblenden</translation>
     </message>
     <message>
+      <source>Move to group menu</source>
+      <translation>Ins Gruppenmenü verschieben</translation>
+    </message>
+    <message>
+      <source>Pin to ribbon</source>
+      <translation>Im Ribbon anpinnen</translation>
+    </message>
+    <message>
+      <source>Ribbon settings...</source>
+      <translation>Ribbon-Einstellungen...</translation>
+    </message>
+    <message>
       <source>More tabs</source>
       <translation>Weitere Tabs</translation>
     </message>
@@ -536,8 +536,16 @@
       <translation>Zum Verwenden dieses Tabs die aktuelle Bearbeitung beenden.</translation>
     </message>
     <message>
+      <source>Not available right now</source>
+      <translation>Gerade nicht verfügbar</translation>
+    </message>
+    <message>
       <source>No matching command</source>
       <translation>Kein passender Befehl</translation>
+    </message>
+    <message>
+      <source>Opens the tab where this command is placed.</source>
+      <translation>Öffnet den Tab, in dem dieser Befehl liegt.</translation>
     </message>
     <message>
       <source>Sketch</source>

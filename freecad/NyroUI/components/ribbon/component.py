@@ -372,7 +372,9 @@ class Ribbon:
             if button is not None:
                 self._bar.left_tools.addWidget(button)
 
-        self._search = SearchField(self._search_entries, self._bar.top_row)
+        self._search = SearchField(
+            self._search_entries, lambda: self._current_tab, self.select_tab, self._bar.top_row
+        )
         self._bar.right_tools.addWidget(self._search)
 
         selection = self._command_tool("Part_SelectFilter")
@@ -421,12 +423,13 @@ class Ribbon:
                 QtWidgets.QApplication.restoreOverrideCursor()
             self._search_loaded = True
         entries, seen = [], set()
+        context_ids = {t.id for t in self._layout.context_tabs}
         for tab in tabs:
             for group in tab.groups:
                 location = "%s \u203a %s" % (translate(tab.title), translate(group.title))
                 for item in group.items:
                     if item.command not in seen:
-                        entry = _search_entry(item.command, location)
+                        entry = _search_entry(item.command, location, tab.id, tab.id in context_ids)
                         if entry is not None:
                             entries.append(entry)
                             seen.add(item.command)
@@ -469,7 +472,7 @@ def _tab_entry(tab) -> tuple:
     return (tab.id, title, tooltip)
 
 
-def _search_entry(command_id: str, location: str):
+def _search_entry(command_id: str, location: str, tab_id: str = "", context_only: bool = False):
     """Search entry built only from FreeCAD's own actions.
 
     No fallback actions here: their enabled state would require
@@ -497,4 +500,7 @@ def _search_entry(command_id: str, location: str):
         icon=icon,
         action=actions[0] if len(actions) == 1 else None,
         run=lambda c=command_id: Gui.runCommand(c),
+        tab_id=tab_id,
+        context_only=context_only,
+        group_actions=actions if len(actions) > 1 else [],
     )

@@ -4,9 +4,14 @@
 Typing filters all known commands by name, command id and tooltip. Each hit
 shows where the command lives in the ribbon, so the search also teaches the
 layout. Enter or a click runs the command.
+
+Only commands that can run now are offered as results, those of the current
+tab first. Inactive ribbon commands follow in a short separate block; a click
+there opens their tab. Inactive commands outside the ribbon and commands of a
+context tab (e.g. Edit Sketch) outside their context are left out.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Optional
 
 from PySide import QtCore, QtGui, QtWidgets
@@ -14,6 +19,7 @@ from PySide import QtCore, QtGui, QtWidgets
 from ...core.i18n import translate
 
 MAX_RESULTS = 12
+MAX_ELSEWHERE = 3
 
 
 @dataclass
@@ -25,10 +31,17 @@ class SearchEntry:
     icon: QtGui.QIcon
     action: Optional[QtGui.QAction]
     run: Callable[[], None]
+    tab_id: str = ""  # ribbon tab the command is placed in, "" if not in the ribbon
+    context_only: bool = False  # placed only in a context tab (e.g. Edit Sketch)
+    group_actions: list = field(default_factory=list)  # commands with several actions
 
     @property
     def enabled(self) -> bool:
-        return self.action is None or self.action.isEnabled()
+        if self.action is not None:
+            return self.action.isEnabled()
+        if self.group_actions:
+            return any(a.isEnabled() for a in self.group_actions)
+        return True  # no action: FreeCAD gives no cheap way to know
 
 
 def rank(entry: SearchEntry, needle: str) -> int:
@@ -40,9 +53,10 @@ def rank(entry: SearchEntry, needle: str) -> int:
         return 1
     if needle in text:
         return 2
-    if needle in entry.command_id.casefold():
+    # Only the name part of the id: "as" should not match every "Assembly_..." command.
+    if needle in entry.command_id.split("_", 1)[-1].casefold():
         return 3
-    if needle in entry.tooltip.casefold():
+    if len(needle) >= 3 and needle in entry.tooltip.casefold():
         return 4
     return -1
 
@@ -50,13 +64,21 @@ def rank(entry: SearchEntry, needle: str) -> int:
 class SearchField(QtWidgets.QLineEdit):
     """Line edit with a result popup. Entries are provided on demand."""
 
-    def __init__(self, provide_entries: Callable[[], list], parent=None):
+    def __init__(
+        self,
+        provide_entries: Callable[[], list],
+        current_tab: Callable[[], str],
+        open_tab: Callable[[str], None],
+        parent=None,
+    ):
         super().__init__(parent)
         self.setObjectName("NyroUISearch")
         self.setPlaceholderText(translate("Search command"))
         self.setClearButtonEnabled(True)
         self.setFixedWidth(200)
         self._provide = provide_entries
+        self._current_tab = current_tab
+        self._open_tab = open_tab
         self._entries = None
         self._popup = QtWidgets.QListWidget()
         self._popup.setObjectName("NyroUISearchResults")
@@ -93,8 +115,12 @@ class SearchField(QtWidgets.QLineEdit):
         key = event.key()
         if key in (QtCore.Qt.Key.Key_Down, QtCore.Qt.Key.Key_Up) and self._popup.isVisible():
             step = 1 if key == QtCore.Qt.Key.Key_Down else -1
-            row = max(0, min(self._popup.count() - 1, self._popup.currentRow() + step))
-            self._popup.setCurrentRow(row)
+            row = self._popup.currentRow() + step
+            # skip the header rows
+            while 0 <= row < self._popup.count() and self._popup.item(row).data(QtCore.Qt.ItemDataRole.UserRole) is None:
+                row += step
+            if 0 <= row < self._popup.count():
+                self._popup.setCurrentRow(row)
             return
         if key in (QtCore.Qt.Key.Key_Return, QtCore.Qt.Key.Key_Enter):
             self._run(self._popup.currentRow())
@@ -112,26 +138,59 @@ class SearchField(QtWidgets.QLineEdit):
             return
         if self._entries is None:
             self._entries = self._provide()
-        ranked = sorted(
-            ((rank(e, needle), e.text.casefold(), e) for e in self._entries),
-            key=lambda r: (r[0], r[1]),
-        )
-        hits = [e for score, _t, e in ranked if score >= 0][:MAX_RESULTS]
+        hits, elsewhere = self._split(needle)
         for entry in hits:
             item = QtWidgets.QListWidgetItem(entry.icon, "%s   —   %s" % (entry.text, entry.location))
             item.setData(QtCore.Qt.ItemDataRole.UserRole, entry)
             item.setToolTip(entry.tooltip)
-            if not entry.enabled:
-                item.setFlags(item.flags() & ~QtCore.Qt.ItemFlag.ItemIsEnabled)
             self._popup.addItem(item)
-        if not hits:
-            item = QtWidgets.QListWidgetItem(translate("No matching command"))
-            item.setFlags(QtCore.Qt.ItemFlag.NoItemFlags)
-            self._popup.addItem(item)
+        if elsewhere:
+            self._add_header(translate("Not available right now"))
+            muted = self.palette().brush(QtGui.QPalette.ColorGroup.Disabled, QtGui.QPalette.ColorRole.Text)
+            for entry in elsewhere:
+                item = QtWidgets.QListWidgetItem(entry.icon, "%s   —   %s" % (entry.text, entry.location))
+                item.setData(QtCore.Qt.ItemDataRole.UserRole, entry)
+                item.setForeground(muted)
+                item.setToolTip(translate("Opens the tab where this command is placed."))
+                self._popup.addItem(item)
+        if not hits and not elsewhere:
+            self._add_header(translate("No matching command"))
         else:
-            first = next((n for n, e in enumerate(hits) if e.enabled), 0)
-            self._popup.setCurrentRow(first)
+            self._popup.setCurrentRow(0 if hits else 1)
         self._show_popup()
+
+    def _split(self, needle: str) -> tuple:
+        """Matching commands that can run now, and inactive ones from other ribbon places."""
+        current = self._current_tab()
+        matches = [(rank(e, needle), e) for e in self._entries]
+        matches = [(score, e) for score, e in matches if score >= 0]
+
+        def place(entry) -> int:
+            return 0 if entry.tab_id == current else 1 if entry.tab_id else 2
+
+        def key(match) -> tuple:
+            # Name starts with the needle: best; within the weaker matches the place counts first.
+            score, entry = match
+            return (min(score, 2), place(entry), score, entry.text.casefold())
+
+        available, elsewhere = [], []
+        for match in sorted(matches, key=key):
+            entry = match[1]
+            if entry.context_only and entry.tab_id != current:
+                continue
+            if entry.enabled:
+                available.append(entry)
+            elif entry.tab_id and entry.tab_id != current:
+                elsewhere.append(entry)
+        return available[:MAX_RESULTS], elsewhere[:MAX_ELSEWHERE]
+
+    def _add_header(self, text: str) -> None:
+        item = QtWidgets.QListWidgetItem(text)
+        item.setFlags(QtCore.Qt.ItemFlag.NoItemFlags)
+        font = item.font()
+        font.setPointSizeF(font.pointSizeF() * 0.85)
+        item.setFont(font)
+        self._popup.addItem(item)
 
     def _show_popup(self) -> None:
         rows = self._popup.count()
@@ -146,10 +205,13 @@ class SearchField(QtWidgets.QLineEdit):
     def _run(self, row: int) -> None:
         item = self._popup.item(row) if row >= 0 else None
         entry = item.data(QtCore.Qt.ItemDataRole.UserRole) if item is not None else None
-        if entry is None or not entry.enabled:
+        if entry is None:
             return
         self._finish()
-        QtCore.QTimer.singleShot(0, entry.run)
+        if entry.enabled:
+            QtCore.QTimer.singleShot(0, entry.run)
+        else:
+            QtCore.QTimer.singleShot(0, lambda t=entry.tab_id: self._open_tab(t))
 
     def _finish(self) -> None:
         self._popup.hide()

@@ -36,7 +36,7 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 | `components/ribbon/fit.py` | Pure logic that fits the groups into the available width. |
 | `components/ribbon/buttons.py` | Buttons that mirror the state of a FreeCAD action (enabled, checked, tooltip, icon override). |
 | `components/ribbon/widgets.py` | Qt widgets: group, page, ribbon bar, tab overflow, auto-hide popup, stylesheet. Draws only, decides nothing. |
-| `components/ribbon/search.py` | Search field with result list. Ranking: start of text, start of a word, anywhere in the text, command ID, tooltip. Keyboard operation. The ribbon component provides the entries. |
+| `components/ribbon/search.py` | Search field with result list. Ranking: start of text, start of a word, anywhere in the text, name part of the command ID, tooltip (3+ characters); within the weaker matches commands of the current tab, then of the ribbon come first. Only enabled commands are results; up to three inactive ribbon commands follow as "Not available right now" and open their tab; context-tab commands appear only in their context. Keyboard operation. The ribbon component provides the entries. |
 | `components/ribbon/component.py` | Controls the ribbon: which tabs exist, which one is shown, reaction to workbench changes and edit mode. |
 | `components/shortcut_help.py` | Non-modal overview of the Nyro UI shortcuts (reads the shortcuts actually configured); shown once on first activation, otherwise through ?. |
 | `components/ringmenu/model.py` | Data model and validation of the ring menus (no Qt): contexts with conditions (edit mode, kind of selection), entries, second level. |

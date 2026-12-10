@@ -25,7 +25,7 @@ The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI resto
 - **Focused groups:** each group shows only its most used commands (pinned); the others are in the menu behind the group title (for example *Add ▾*). A group without pinned commands is a single button with a menu. In the preferences, the other commands can also be shown whenever there is room.
 - **Fits any window width:** when a page does not fit, groups shrink step by step (large → medium → small → one button with a menu), less important groups first. Tabs that do not fit go into the » menu.
 - **Context menu:** a right click on a command pins it to the ribbon or moves it into the group menu; this also works in the group menus. The context menu also opens *Customize ribbon…* (the layout editor) and *Ribbon settings…*.
-- **Command search** finds every FreeCAD command, including commands that are not in the ribbon, and shows the tab and group where it is located.
+- **Command search** finds every FreeCAD command, including commands that are not in the ribbon, and shows the tab and group where it is located. Commands that can run now come first, those of the current tab at the top; commands that are not available right now are listed below them and open their tab when clicked.
 - **Feature timeline** of the active PartDesign body below the 3D view. Click selects, double-click edits, right-click opens a menu. Dragging the marker moves the tip of the body.
 - **Overlay panels:** model tree, properties and tasks float over the 3D view (FreeCAD's own overlay mode).
 - **Light and dark theme** for the whole interface, built on FreeCAD's theme system. Automatic mode follows the selected FreeCAD theme; *Off* keeps the FreeCAD theme.
