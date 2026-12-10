@@ -17,8 +17,9 @@ Pure data, no Qt. The JSON structure (resources/layout/ribbon.json):
 
 "size" is "large", "medium" or "small" and inherits item <- group <- tab <-
 global setting. Pinned items are always visible in their group; the others
-are shown when there is room and are otherwise reachable through the menu
-behind the group's title. When space is short, groups with lower
+are reachable through the menu behind the group's title (and, if the setting
+"show unpinned" is on, also shown when there is room). A group without
+pinned items is shown as a single button with a menu of all its items. When space is short, groups with lower
 "priority" (default 0) are reduced first.
 """
 
@@ -219,7 +220,7 @@ def validate(data) -> dict:
 
 # Automatic tabs --------------------------------------------------------------
 
-def automatic_tab(workbench: str, title: str, toolbar_items: dict, pinned_per_group: int = 3) -> Tab:
+def automatic_tab(workbench: str, title: str, toolbar_items: dict, pinned_per_group: int = 2) -> Tab:
     """Tab built from a workbench's own toolbars, for workbenches the layout
     does not cover (e.g. add-on workbenches)."""
     groups = []

@@ -67,6 +67,17 @@ def set_show_labels(value: bool) -> None:
     _set_bool("ShowLabels", value)
 
 
+def show_unpinned() -> bool:
+    """Also show the unpinned commands of a group when there is room. Off by
+    default: groups show only their pinned commands, the rest is in the menu
+    behind the group title."""
+    return _get_bool("ShowUnpinned", False)
+
+
+def set_show_unpinned(value: bool) -> None:
+    _set_bool("ShowUnpinned", value)
+
+
 def auto_hide() -> bool:
     return _get_bool("AutoHide", False)
 

@@ -224,6 +224,10 @@
       <translation>Beschriftungen anzeigen</translation>
     </message>
     <message>
+      <source>Also show unpinned commands when there is room</source>
+      <translation>Nicht angepinnte Befehle zusätzlich anzeigen, wenn Platz ist</translation>
+    </message>
+    <message>
       <source>Auto-hide ribbon (show only the tab row)</source>
       <translation>Ribbon automatisch ausblenden (nur Tab-Zeile anzeigen)</translation>
     </message>
@@ -380,8 +384,8 @@
       <translation>angepinnt</translation>
     </message>
     <message>
-      <source>if room</source>
-      <translation>bei Platz</translation>
+      <source>in menu</source>
+      <translation>im Menü</translation>
     </message>
     <message>
       <source>Hidden</source>

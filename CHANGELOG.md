@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Ribbon: calmer default layout. Each group shows only its one or two most used commands as large buttons with labels; the others are in the menu behind the group title. *Edit Sketch* keeps its drawing and constraint tools visible as icon grids
+- Ribbon: commands that are not pinned are no longer shown automatically when there is room; new setting "Also show unpinned commands when there is room" (off by default)
+- Ribbon: a group without pinned commands is shown as one button with a menu
+- Automatic tabs pin the first two commands of each toolbar (was three)
+
 ## 1.1.0 – 2026-12-08
 
 - Ribbon: a group's title opens the menu of its hidden commands ("Modify ▾") and appears only when commands are hidden

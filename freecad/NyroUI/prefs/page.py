@@ -108,6 +108,10 @@ class NyroUIPreferencesPage:
         form.addRow(translate("Default button size:"), self.size)
         self.labels = QtWidgets.QCheckBox(translate("Show button labels"), self.form)
         form.addRow("", self.labels)
+        self.unpinned = QtWidgets.QCheckBox(
+            translate("Also show unpinned commands when there is room"), self.form
+        )
+        form.addRow("", self.unpinned)
         self.auto_hide = QtWidgets.QCheckBox(translate("Auto-hide ribbon (show only the tab row)"), self.form)
         form.addRow("", self.auto_hide)
         form.addRow(translate("Layout:"), self._buttons((
@@ -202,6 +206,7 @@ class NyroUIPreferencesPage:
         self.theme.setCurrentIndex(max(0, self.theme.findData(settings.theme())))
         self.size.setCurrentIndex(max(0, self.size.findData(settings.button_size())))
         self.labels.setChecked(settings.show_labels())
+        self.unpinned.setChecked(settings.show_unpinned())
         self.auto_hide.setChecked(settings.auto_hide())
         self.overlay.setChecked(settings.overlay_enabled())
         self.timeline.setChecked(settings.timeline_enabled())
@@ -210,6 +215,7 @@ class NyroUIPreferencesPage:
         settings.set_theme(self.theme.currentData())
         settings.set_button_size(self.size.currentData())
         settings.set_show_labels(self.labels.isChecked())
+        settings.set_show_unpinned(self.unpinned.isChecked())
         settings.set_auto_hide(self.auto_hide.isChecked())
         settings.set_overlay_enabled(self.overlay.isChecked())
         settings.set_timeline_enabled(self.timeline.isChecked())

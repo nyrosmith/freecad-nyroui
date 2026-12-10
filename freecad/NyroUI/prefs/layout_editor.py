@@ -107,7 +107,7 @@ class LayoutEditor(QtWidgets.QDialog):
 
     def _state_text(self, obj) -> str:
         if isinstance(obj, model.Item):
-            return translate("pinned") if obj.pinned else translate("if room")
+            return translate("pinned") if obj.pinned else translate("in menu")
         return translate("hidden") if obj.hidden else ""
 
     def _select(self, obj) -> None:

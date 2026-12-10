@@ -20,7 +20,8 @@ The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI resto
 - **Ribbon with task-oriented tabs** (Solid, Sketch, Primitives, Surface, Assembly, Drawing, Inspect) instead of the classic toolbars. A tab can combine commands from several workbenches; its tooltip describes what it contains.
 - **Context tab:** while a sketch is being edited, the tab *Edit Sketch* appears. The other tabs are locked until the edit is finished.
 - **Automatic tabs** for workbenches the layout does not cover (for example addons), built from their own toolbars.
-- **Fits any window width:** when a page does not fit, groups shrink step by step (large → medium → small → one button with a menu), less important groups first. Commands that do not fit into a group are available from ▾ next to the group title. Tabs that do not fit go into the » menu.
+- **Focused groups:** each group shows only its most used commands (pinned); the others are in the menu behind the group title (for example *Add ▾*). A group without pinned commands is a single button with a menu. In the preferences, the other commands can also be shown whenever there is room.
+- **Fits any window width:** when a page does not fit, groups shrink step by step (large → medium → small → one button with a menu), less important groups first. Tabs that do not fit go into the » menu.
 - **Command search** finds every FreeCAD command, including commands that are not in the ribbon, and shows the tab and group where it is located.
 - **Feature timeline** of the active PartDesign body below the 3D view. Click selects, double-click edits, right-click opens a menu. Dragging the marker moves the tip of the body.
 - **Overlay panels:** model tree, properties and tasks float over the 3D view (FreeCAD's own overlay mode).
@@ -43,8 +44,8 @@ Edit → Preferences → Nyro UI:
 
 - Turn Nyro UI on or off; shortcuts for switching and for the command search (checked for conflicts)
 - Theme: automatic, dark, light or off
-- Default button size, button labels, auto-hide
-- **Edit layout…**: order of tabs, groups and commands; hide tabs and groups; button size per tab, group and command; pin commands (always visible) or move them into the ▾ menu; custom groups with any commands
+- Default button size, button labels, unpinned commands when there is room, auto-hide
+- **Edit layout…**: order of tabs, groups and commands; hide tabs and groups; button size per tab, group and command; pin commands (always visible) or move them into the menu behind the group title; custom groups with any commands
 - Import, export and reset the layout
 - Ring menu: shortcut, mouse button, **Edit ring menus…** (commands and submenus per situation), reset
 - Overlay panels and timeline on or off

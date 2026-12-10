@@ -215,7 +215,7 @@ class Ribbon:
         self._update_workbench_button()
         if not self._bar.has_page(tab.id):
             groups = build_groups(tab, settings.button_size(), settings.show_labels(), self._colors)
-            self._bar.set_page(tab.id, RibbonPage(groups, self._colors))
+            self._bar.set_page(tab.id, RibbonPage(groups, self._colors, settings.show_unpinned()))
         self._current_tab = tab.id
         self._bar.show_tab(tab.id)
 

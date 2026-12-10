@@ -50,6 +50,9 @@ class RibbonGroup(QtWidgets.QWidget):
         self.title = title
         self.priority = priority
         self._items = items
+        # A group without pinned commands is always shown as one button with
+        # a menu of all its commands (the most reduced level of fit.py).
+        self._always_collapsed = not any(i.pinned for i in items)
         self._show_labels = show_labels
         self._colors = colors
         self._level = None  # (level, extras); None until built
@@ -76,7 +79,8 @@ class RibbonGroup(QtWidgets.QWidget):
         self._label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         title_row.addWidget(self._label)
         unpinned = [i for i in items if not i.pinned]
-        self._menu_title = self._title_menu_button(unpinned) if unpinned else None
+        has_title_menu = unpinned and not self._always_collapsed
+        self._menu_title = self._title_menu_button(unpinned) if has_title_menu else None
         if self._menu_title is not None:
             title_row.addWidget(self._menu_title)
         title_row.addStretch(1)
@@ -88,7 +92,7 @@ class RibbonGroup(QtWidgets.QWidget):
 
     @property
     def has_extras(self) -> bool:
-        """True if some commands are not pinned (shown only if there is room)."""
+        """True if some commands are not pinned (in the menu behind the title)."""
         return self._menu_title is not None
 
     def width_at(self, level: int, extras: bool = False) -> int:
@@ -102,6 +106,8 @@ class RibbonGroup(QtWidgets.QWidget):
         return self._width_cache[key]
 
     def set_level(self, level: int, extras: bool = False) -> None:
+        if self._always_collapsed:
+            level, extras = fit.MAX_LEVEL, False
         if (level, extras) == self._level:
             return
         self._level = (level, extras)
@@ -211,9 +217,10 @@ def _delete_layout(layout) -> None:
 class RibbonPage(QtWidgets.QWidget):
     """Content of one tab: its groups, fitted to the available width."""
 
-    def __init__(self, groups: list, colors: Colors, parent=None):
+    def __init__(self, groups: list, colors: Colors, show_unpinned: bool = False, parent=None):
         super().__init__(parent)
         self._groups = groups
+        self._show_unpinned = show_unpinned
         self.setObjectName("NyroUIRibbonPage")
         layout = QtWidgets.QHBoxLayout(self)
         layout.setContentsMargins(4, 0, 4, 2)
@@ -252,7 +259,7 @@ class RibbonPage(QtWidgets.QWidget):
         widths = [{level: g.width_at(level) for level in fit.LEVELS} for g in self._groups]
         extra_widths = [
             {level: g.width_at(level, True) for level in fit.LEVELS if level < fit.MAX_LEVEL}
-            if g.has_extras else None
+            if g.has_extras and self._show_unpinned else None
             for g in self._groups
         ]
         priorities = [g.priority for g in self._groups]
@@ -275,8 +282,6 @@ def build_groups(tab: Tab, default_size: str, show_labels: bool, colors: Colors)
                 size = effective_size(item, group, tab, default_size)
                 items.append(ResolvedItem(item.command, actions, size, item.pinned))
         if items:
-            if not any(i.pinned for i in items):
-                items[0].pinned = True
             title = group.title if tab.automatic else translate(group.title)
             groups.append(RibbonGroup(title, items, show_labels, colors, group.priority))
     return groups
