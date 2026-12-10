@@ -7,6 +7,7 @@ Built on FreeCAD's own theme mechanism instead of replacing it:
 - FreeCAD's parameter file of the matching theme plus Nyro UI's token values
   is written next to it and used as theme parameter file. FreeCAD replaces
   the tokens in the stylesheet and in its overlay stylesheet with these values.
+  FreeCAD's own overlay stylesheet is selected for that.
 - The remaining parameters of FreeCAD's matching preference pack (3D view,
   sketcher and editor colors) are applied, then Nyro UI's 3D view colors.
 
@@ -79,6 +80,7 @@ def _freecad_theme_is_dark():
 # uses 3940932863, the stylesheet token @BackgroundColor uses 0 (black). After
 # the parameter was set and removed again, tabs styled with that token turn
 # black. Restoring FreeCAD's 3D view default instead of removing avoids that.
+OVERLAY_STYLESHEET = "Freecad Overlay.qss"
 ABSENT_DEFAULTS = {(VIEW, "Unsigned", "BackgroundColor"): 3940932863}
 
 
@@ -105,6 +107,10 @@ class Theme:
         stylesheet = self._write_stylesheet()
         self._changes.set(MAIN_WINDOW, "String", "QtStyle", "FreeCAD")
         self._changes.set(MAIN_WINDOW, "String", "ThemeStyleParametersFile", parameters)
+        # The tokens are made for FreeCAD's own overlay stylesheet. A theme addon's
+        # overlay stylesheet may be missing (e.g. renamed by an update), which
+        # leaves the overlay panels without their transparent style.
+        self._changes.set(MAIN_WINDOW, "String", "OverlayActiveStyleSheet", OVERLAY_STYLESHEET)
         # Changing the stylesheet parameter makes FreeCAD reload stylesheet,
         # theme parameters and overlay style; it is therefore set last.
         self._changes.set(MAIN_WINDOW, "String", "StyleSheet", stylesheet)
