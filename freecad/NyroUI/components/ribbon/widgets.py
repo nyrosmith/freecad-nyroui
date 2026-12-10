@@ -10,11 +10,11 @@ from dataclasses import dataclass
 
 from PySide import QtCore, QtGui, QtWidgets
 
-from ...core import commands
+from ...core import commands, palette
 from ...core.i18n import translate
 from ...core.palette import Colors
 from . import fit
-from .buttons import BODY_HEIGHT, ICON_LARGE, ROWS, CommandButton, add_actions_to_menu
+from .buttons import BODY_HEIGHT, ICON_LARGE, ROWS, CommandButton, add_actions_to_menu, large_height
 from .model import Tab, effective_size
 
 GROUP_SPACING = 2
@@ -214,7 +214,8 @@ class RibbonGroup(QtWidgets.QWidget):
                 size = "small"
             if size == "large":
                 column = None
-                self._body_layout.addWidget(self._new_button(item, size))
+                # Top-aligned, so icons line up whether the label has one or two lines.
+                self._body_layout.addWidget(self._new_button(item, size), 0, QtCore.Qt.AlignmentFlag.AlignTop)
                 continue
             if column is None or column.count() >= ROWS:
                 column = QtWidgets.QVBoxLayout()
@@ -252,13 +253,13 @@ class RibbonGroup(QtWidgets.QWidget):
         button.setIconSize(QtCore.QSize(ICON_LARGE, ICON_LARGE))
         style = QtCore.Qt.ToolButtonStyle
         button.setToolButtonStyle(style.ToolButtonTextUnderIcon if self._show_labels else style.ToolButtonIconOnly)
-        button.setFixedHeight(BODY_HEIGHT)
+        button.setFixedHeight(large_height(button, button.text()))
         button.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QtWidgets.QMenu(button)
         self._menu_filter.watch(menu, self._items)
         button.setMenu(menu)
         self._buttons.append(button)
-        self._body_layout.addWidget(button)
+        self._body_layout.addWidget(button, 0, QtCore.Qt.AlignmentFlag.AlignTop)
 
 
 def _discard(widget) -> None:
@@ -359,10 +360,24 @@ def build_groups(tab: Tab, default_size: str, show_labels: bool, colors: Colors)
     return groups
 
 
+def _rgba(color: QtGui.QColor, opacity: float) -> str:
+    return "rgba(%d, %d, %d, %d)" % (color.red(), color.green(), color.blue(), round(opacity * 255))
+
+
 def stylesheet(colors: Colors) -> str:
+    """Same language as the model tree: quiet translucent pills, the theme
+    accent for what is checked or current, slightly smaller text."""
     base = QtWidgets.QApplication.font().pointSizeF()
+    accent = palette.strong_accent(colors)
     c = {
         "small_font": "%.1fpt" % max(7.0, base * 0.85),
+        "button_font": "%.1fpt" % max(7.5, base * 0.9),
+        "pill_hover": _rgba(colors.text, 0.08),
+        "pill_hover_edge": _rgba(colors.text, 0.18),
+        "pill_on": _rgba(accent, 0.22),
+        "pill_on_edge": _rgba(accent, 0.7),
+        "faint": _rgba(colors.text, 0.13),
+        "strong_accent": accent.name(),
         "window": colors.window.name(),
         "text": colors.text.name(),
         "muted": colors.muted_text.name(),
@@ -375,33 +390,40 @@ def stylesheet(colors: Colors) -> str:
     return """
 #NyroUIRibbon, #NyroUIRibbonBody, #NyroUIRibbonPage, #NyroUIRibbonGroup { background: %(window)s; color: %(text)s; }
 #NyroUIRibbon QToolButton, #NyroUIRibbonPopup QToolButton {
-    color: %(text)s; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 1px 3px; }
-#NyroUIRibbon QToolButton:hover, #NyroUIRibbonPopup QToolButton:hover { background: %(hover)s; border-color: %(border)s; }
+    color: %(text)s; background: transparent; border: 1px solid transparent; border-radius: 5px; padding: 1px 3px; }
+#NyroUIRibbonBody QToolButton, #NyroUIRibbonPopup QToolButton { font-size: %(button_font)s; }
+#NyroUIRibbon QToolButton:hover, #NyroUIRibbonPopup QToolButton:hover {
+    background: %(pill_hover)s; border-color: %(pill_hover_edge)s; }
 #NyroUIRibbon QToolButton:pressed, #NyroUIRibbon QToolButton:checked,
-#NyroUIRibbonPopup QToolButton:pressed, #NyroUIRibbonPopup QToolButton:checked { background: %(pressed)s; }
+#NyroUIRibbonPopup QToolButton:pressed, #NyroUIRibbonPopup QToolButton:checked {
+    background: %(pill_on)s; border-color: %(pill_on_edge)s; }
 #NyroUIRibbon QToolButton:disabled, #NyroUIRibbonPopup QToolButton:disabled { color: %(muted)s; }
 #NyroUIRibbon QToolButton::menu-button, #NyroUIRibbonPopup QToolButton::menu-button { border: none; width: 12px; }
-#NyroUIGroupTitle { color: %(muted)s; font-size: %(small_font)s; padding: 0 0 1px 0; background: transparent; }
+#NyroUIGroupTitle { color: %(muted)s; font-size: %(small_font)s; padding: 1px 10px 1px 10px; background: transparent;
+    border-top: 1px solid %(faint)s; }
+#NyroUIRibbon QToolButton[nyroSplit="true"]::menu-indicator,
+#NyroUIRibbonPopup QToolButton[nyroSplit="true"]::menu-indicator { image: none; width: 0; }
 #NyroUIRibbon QToolButton#NyroUIGroupMenu, #NyroUIRibbonPopup QToolButton#NyroUIGroupMenu {
-    color: %(text)s; font-size: %(small_font)s; padding: 0 6px 1px 6px; border: none; }
+    color: %(text)s; font-size: %(small_font)s; padding: 1px 10px 1px 10px; border: none;
+    border-top: 1px solid %(faint)s; border-radius: 0; }
 #NyroUIRibbon QToolButton#NyroUIGroupMenu:hover, #NyroUIRibbonPopup QToolButton#NyroUIGroupMenu:hover {
-    background: %(hover)s; }
+    background: %(pill_hover)s; }
 #NyroUIRibbon QToolButton#NyroUIGroupMenu::menu-indicator,
 #NyroUIRibbonPopup QToolButton#NyroUIGroupMenu::menu-indicator { image: none; width: 0; }
 #NyroUITopRow QToolButton#NyroUITab:disabled { color: %(muted)s; }
 QLineEdit#NyroUISearch { border: 1px solid %(border)s; border-radius: 4px; padding: 2px 6px; margin: 2px 4px;
     background: %(window)s; color: %(text)s; }
 QLineEdit#NyroUISearch:focus { border-color: %(accent)s; }
-#NyroUIGroupSeparator { color: %(border)s; background: %(border)s; border: none; margin: 6px 0 6px 0; }
+#NyroUIGroupSeparator { color: %(faint)s; background: %(faint)s; border: none; margin: 10px 0 10px 0; }
 #NyroUITopRow { background: %(window)s; border-bottom: 1px solid %(border)s; }
-#NyroUITopRow QToolButton#NyroUITab { border: none; border-radius: 0; padding: 4px 10px;
+#NyroUITopRow QToolButton#NyroUITab { border: none; border-radius: 0; padding: 3px 10px;
     border-bottom: 2px solid transparent; }
-#NyroUITopRow QToolButton#NyroUITab:hover { background: %(hover)s; }
-#NyroUITopRow QToolButton#NyroUITab:checked { background: transparent; border-bottom: 2px solid %(accent)s; font-weight: bold; }
-#NyroUITopRow QToolButton#NyroUIContextTab { border: none; border-radius: 0; padding: 4px 10px; font-weight: bold;
-    color: %(accent_text)s; background: %(accent)s; border-bottom: 2px solid %(accent)s; }
-#NyroUITopRow QToolButton#NyroUIContextTab:hover { background: %(accent)s; }
-#NyroUITopSeparator { background: %(border)s; border: none; margin: 5px 4px; }
+#NyroUITopRow QToolButton#NyroUITab:hover { background: %(pill_hover)s; }
+#NyroUITopRow QToolButton#NyroUITab:checked { background: transparent; border-bottom: 2px solid %(strong_accent)s; font-weight: bold; }
+#NyroUITopRow QToolButton#NyroUIContextTab { border: none; border-radius: 0; padding: 3px 10px; font-weight: bold;
+    color: %(strong_accent)s; background: %(pill_on)s; border-bottom: 2px solid %(strong_accent)s; }
+#NyroUITopRow QToolButton#NyroUIContextTab:hover { background: %(pill_on)s; }
+#NyroUITopSeparator { background: %(faint)s; border: none; margin: 6px 4px; }
 #NyroUIRibbonPopup { background: %(window)s; border: 1px solid %(border)s; }
 """ % c
 

@@ -14,6 +14,7 @@
 - Model tree: each item in a quiet frame sized to its content, hover and selection inside the frame instead of across the row; lines connect items with their parent in the Nyro UI theme. New setting on the General page
 - Model tree: the active body or part has an accent bar in FreeCAD's theme accent color, the items inside it a thin accent edge; replaces FreeCAD's green highlight while the tree style is on
 - Model tree: the object in edit has a dashed accent frame, selection uses the theme accent, the document is shown as a heading
+- Ribbon: lighter look in the style of the model tree: smaller icons and labels, no gap between icon and label, translucent hover, theme accent for checked buttons and tabs, a short rule above each group name; large buttons with a menu open it from their label ("New Sketch ▾") instead of a side arrow
 - Fixed: clicking into the search logged "Cannot find icon: Test1"
 - Fixed: overlay panels lost their transparent style when a theme addon's overlay stylesheet was missing; the Nyro UI theme now selects FreeCAD's overlay stylesheet while active
 
