@@ -46,6 +46,14 @@ def native_toolbars() -> list:
     return result
 
 
+def model_trees() -> list:
+    """FreeCAD's model tree views (Gui::TreeWidget), usually one."""
+    return [
+        w for w in main_window().findChildren(QtWidgets.QTreeWidget)
+        if w.metaObject().className() == "Gui::TreeWidget"
+    ]
+
+
 def overlay_tab_widgets() -> list:
     mw = main_window()
     widgets = []

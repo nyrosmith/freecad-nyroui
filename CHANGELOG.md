@@ -11,6 +11,7 @@
 - Settings icon is now a gear (it looked like a brightness switch)
 - Preferences split into the pages General, Ribbon and Ring menu (was one page "Nyro UI"); all shortcuts are on General. The ribbon's context menu opens the Ribbon page
 - Command search offers only commands that can run now, those of the current tab first; inactive ribbon commands follow in a short block "Not available right now" and open their tab. Commands of *Edit Sketch* appear only while sketching; inactive commands outside the ribbon are left out
+- Model tree: each item in a quiet frame sized to its content, hover and selection inside the frame instead of across the row; lines connect items with their parent in the Nyro UI theme. New setting on the General page
 - Fixed: clicking into the search logged "Cannot find icon: Test1"
 - Fixed: overlay panels lost their transparent style when a theme addon's overlay stylesheet was missing; the Nyro UI theme now selects FreeCAD's overlay stylesheet while active
 

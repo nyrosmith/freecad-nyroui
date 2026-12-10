@@ -123,6 +123,14 @@ def set_timeline_enabled(value: bool) -> None:
     _set_bool("Timeline", value)
 
 
+def tree_style_enabled() -> bool:
+    return _get_bool("TreeStyle", True)
+
+
+def set_tree_style_enabled(value: bool) -> None:
+    _set_bool("TreeStyle", value)
+
+
 def shortcut_help_shown() -> bool:
     """True once the shortcut panel was shown on first activation."""
     return _get_bool("ShortcutHelpShown", False)

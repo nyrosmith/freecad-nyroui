@@ -228,6 +228,10 @@
       <translation>Zeitleiste der Features des aktiven PartDesign-Körpers unter der 3D-Ansicht anzeigen</translation>
     </message>
     <message>
+      <source>Show each model tree item in a frame, with hover and selection inside it</source>
+      <translation>Einträge im Modellbaum mit Rahmen anzeigen, Hover und Auswahl darin</translation>
+    </message>
+    <message>
       <source>Shortcuts</source>
       <translation>Tastenkürzel</translation>
     </message>

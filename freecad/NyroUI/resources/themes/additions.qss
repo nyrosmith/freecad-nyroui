@@ -29,3 +29,15 @@ QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; border: none; 
 QScrollBar::add-page, QScrollBar::sub-page { background: none; }
 
 QToolTip { padding: 4px 6px; border-radius: 4px; }
+
+/* Model tree: lines from each item to its parent. Only FreeCAD's model tree
+   (inside Gui::TreePanel); other tree views keep FreeCAD's style. The frames
+   around the items are drawn by the tree_style component.
+   {{...}} are filled in by Nyro UI with the image paths. */
+Gui--TreePanel QTreeView::branch:has-siblings:!adjoins-item { border-image: url("{{tree_vline}}") 0; }
+Gui--TreePanel QTreeView::branch:has-siblings:adjoins-item { border-image: url("{{tree_more}}") 0; }
+Gui--TreePanel QTreeView::branch:!has-siblings:adjoins-item { border-image: url("{{tree_end}}") 0; }
+Gui--TreePanel QTreeView::branch:has-children:has-siblings:adjoins-item { border-image: url("{{tree_gap_more}}") 0; }
+Gui--TreePanel QTreeView::branch:has-children:!has-siblings:adjoins-item { border-image: url("{{tree_gap_end}}") 0; }
+Gui--TreePanel QTreeView::branch:has-children:closed { image: url("{{tree_closed}}"); }
+Gui--TreePanel QTreeView::branch:has-children:open { image: url("{{tree_open}}"); }

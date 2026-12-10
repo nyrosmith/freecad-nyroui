@@ -19,6 +19,10 @@
     "ToolbarButtonsPadding": "3px",
     "TextUrlColor": "#7ab7f0"
   },
+  "tree": {
+    "line": "#4d525a",
+    "arrow": "#a9aeb6"
+  },
   "view": {
     "Simple": ["Boolean", true],
     "Gradient": ["Boolean", false],

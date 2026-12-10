@@ -216,6 +216,10 @@ class NyroUIPrefsGeneral(_Page):
             translate("Show the feature timeline of the active PartDesign body below the 3D view")
         )
         form.addRow("", self.timeline)
+        self.tree_style = self._check(
+            translate("Show each model tree item in a frame, with hover and selection inside it")
+        )
+        form.addRow("", self.tree_style)
 
         form = self._group(translate("Shortcuts"))
         self.toggle_shortcut = ShortcutField(ids.TOGGLE, self.form)
@@ -238,6 +242,7 @@ class NyroUIPrefsGeneral(_Page):
         self.theme.setCurrentIndex(max(0, self.theme.findData(settings.theme())))
         self.overlay.setChecked(settings.overlay_enabled())
         self.timeline.setChecked(settings.timeline_enabled())
+        self.tree_style.setChecked(settings.tree_style_enabled())
         self.toggle_shortcut.load()
         self.search_shortcut.load()
         self.ring_shortcut.load()
@@ -246,6 +251,7 @@ class NyroUIPrefsGeneral(_Page):
         settings.set_theme(self.theme.currentData())
         settings.set_overlay_enabled(self.overlay.isChecked())
         settings.set_timeline_enabled(self.timeline.isChecked())
+        settings.set_tree_style_enabled(self.tree_style.isChecked())
         self.toggle_shortcut.save()
         self.search_shortcut.save()
         self.ring_shortcut.save()
