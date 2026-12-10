@@ -10,23 +10,58 @@ delegate and the tree's own stylesheet are put back.
 
 from PySide import QtCore, QtGui, QtWidgets
 
-from ..core import mainwindow, palette, settings
+from ..core import context, mainwindow, palette, settings
 
 FRAME_RADIUS = 4
 FRAME_PADDING = 8  # added to the content width
 VERTICAL_GAP = 1  # free pixels above and below each frame
 INNER_PADDING = 2  # between frame and content, top and bottom
+ACTIVE_BAR = 4  # width of the accent bar of the active body/part
+SCOPE_BAR = 2  # width of the accent edge of items inside the active body/part
+ACTIVE_KINDS = ("pdbody", "part")
 ICON_SIZE = 14
 FONT_SCALE = 0.92
 STATE = QtWidgets.QStyle.StateFlag
 # The view paints hover and selection across the whole row before the delegate
-# runs; this keeps that row band transparent so only the frame shows them.
+# runs; this keeps that row band transparent so only the frame shows them. The
+# item background also hides FreeCAD's own active-body color (see _is_active).
 NO_ROW_BAND = (
     "QTreeView::item:hover, QTreeView::item:selected,"
     " QTreeView::branch:hover, QTreeView::branch:selected"
     " { background: transparent; border: none; }"
-    " QTreeView::item { padding: 0 2px; }"
+    " QTreeView::item { padding: 0 2px; background: transparent; }"
 )
+
+
+def _active_labels(doc_label: str) -> set:
+    labels = set()
+    for kind in ACTIVE_KINDS:
+        obj = context.active_object(kind)
+        try:
+            if obj is not None and obj.Document.Label == doc_label:
+                labels.add(obj.Label)
+        except Exception:
+            continue
+    return labels
+
+
+def _active_state(index) -> tuple:
+    """(is the active body/part, is inside it) for a tree item.
+
+    Matched by label within the item's document (the top-level item). FreeCAD
+    repaints items when the active body changes, so no polling is needed.
+    """
+    if not index.parent().isValid():
+        return False, False
+    chain = []
+    node = index
+    while node.parent().isValid():
+        chain.append(node.data(QtCore.Qt.ItemDataRole.DisplayRole))
+        node = node.parent()
+    labels = _active_labels(node.data(QtCore.Qt.ItemDataRole.DisplayRole))
+    if not labels:
+        return False, False
+    return chain[0] in labels, any(label in labels for label in chain[1:])
 
 
 def _alpha(color: QtGui.QColor, opacity: float) -> QtGui.QColor:
@@ -50,6 +85,11 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         self._hover_frame = _alpha(colors.text, 0.24)
         self._selected_fill = _alpha(colors.accent, 0.3)
         self._selected_frame = colors.accent
+        strong = palette.strong_accent(colors)
+        self._active_fill = _alpha(strong, 0.16)
+        self._active_frame = _alpha(strong, 0.85)
+        self._active_bar = strong
+        self._scope_bar = _alpha(strong, 0.55)
 
     @property
     def original(self) -> QtWidgets.QAbstractItemDelegate:
@@ -72,7 +112,9 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
             self._original.paint(painter, option, index)
             return
         option = self._compact(option)
-        content = self._original.sizeHint(option, index).width() + FRAME_PADDING
+        active, inside = _active_state(index)
+        lead = ACTIVE_BAR + 2 if active else 0  # room for the accent bar
+        content = self._original.sizeHint(option, index).width() + FRAME_PADDING + lead
         frame = QtCore.QRect(option.rect)
         frame.setWidth(min(content, option.rect.width() - 2))
         frame.adjust(0, VERTICAL_GAP, 0, -VERTICAL_GAP)
@@ -83,6 +125,8 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
             fill, border = self._selected_fill, self._selected_frame
         elif hover:
             fill, border = self._hover_fill, self._hover_frame
+        elif active:
+            fill, border = self._active_fill, self._active_frame
         else:
             fill, border = self._fill, self._frame
 
@@ -91,12 +135,24 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         painter.setPen(QtGui.QPen(border, 1))
         painter.setBrush(fill)
         painter.drawRoundedRect(QtCore.QRectF(frame).adjusted(0.5, 0.5, -0.5, -0.5), FRAME_RADIUS, FRAME_RADIUS)
+        if active:
+            # The body/part new features go into: an accent bar along the pill's left edge.
+            bar = QtCore.QRectF(frame.left() + 2, frame.top() + 3, ACTIVE_BAR, frame.height() - 6)
+            painter.setPen(QtCore.Qt.PenStyle.NoPen)
+            painter.setBrush(self._active_bar)
+            painter.drawRoundedRect(bar, ACTIVE_BAR / 2, ACTIVE_BAR / 2)
+        elif inside:
+            # Items of the active body/part: a thin accent edge marks the scope.
+            edge = QtCore.QRectF(frame.left() + 1, frame.top() + 4, SCOPE_BAR, frame.height() - 8)
+            painter.setPen(QtCore.Qt.PenStyle.NoPen)
+            painter.setBrush(self._scope_bar)
+            painter.drawRoundedRect(edge, SCOPE_BAR / 2, SCOPE_BAR / 2)
         painter.restore()
 
         # FreeCAD draws icon and text, without its own full-width highlight.
         inner = QtWidgets.QStyleOptionViewItem(option)
         inner.state &= ~(STATE.State_Selected | STATE.State_MouseOver | STATE.State_HasFocus)
-        inner.rect = frame.adjusted(FRAME_PADDING // 2, 0, 0, 0)
+        inner.rect = frame.adjusted(FRAME_PADDING // 2 + lead, 0, 0, 0)
         self._original.paint(painter, inner, index)
 
     def sizeHint(self, option, index) -> QtCore.QSize:  # noqa: N802 - Qt API

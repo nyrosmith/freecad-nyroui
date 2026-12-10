@@ -19,6 +19,21 @@ def edit_type() -> str:
         return ""
 
 
+def active_object(kind: str):
+    """The active container of the active view, e.g. kind "pdbody" or "part"; None if none."""
+    doc = Gui.activeDocument()
+    view = doc.activeView() if doc else None
+    get_active = getattr(view, "getActiveObject", None)
+    if get_active is None:
+        return None
+    try:
+        found = get_active(kind)
+    except Exception:
+        return None
+    # Some FreeCAD versions return (object, parent, subname).
+    return found[0] if isinstance(found, tuple) and found else found
+
+
 def selection_kind() -> str:
     """Kind of the first selected element: face, edge, vertex, object or none."""
     try:

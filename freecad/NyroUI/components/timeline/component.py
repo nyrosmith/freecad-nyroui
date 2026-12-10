@@ -11,7 +11,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from ...core import commands, mainwindow, palette, settings
+from ...core import commands, context, mainwindow, palette, settings
 from ...core.i18n import translate
 from . import model
 from .widget import TimelineBar
@@ -170,15 +170,7 @@ class Timeline:
 
 
 def _active_body():
-    doc = Gui.activeDocument()
-    view = doc.activeView() if doc else None
-    get_active = getattr(view, "getActiveObject", None)
-    if get_active is None:
-        return None
-    try:
-        return get_active("pdbody")
-    except Exception:
-        return None
+    return context.active_object("pdbody")
 
 
 def _icon(obj) -> QtGui.QIcon:

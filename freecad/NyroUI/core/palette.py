@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from typing import Callable
 
+import FreeCAD as App
 from PySide import QtCore, QtGui
 
 from . import mainwindow
@@ -52,6 +53,19 @@ def current() -> Colors:
         accent_text=pal.color(QtGui.QPalette.ColorRole.HighlightedText),
         is_dark=is_dark,
     )
+
+
+THEMES = "User parameter:BaseApp/Preferences/Themes"
+
+
+def strong_accent(colors: Colors) -> QtGui.QColor:
+    """FreeCAD's theme accent color (Preferences > Display > Theme), for marks
+    that must stand out. The palette's Highlight is the selection background,
+    which is pale in light themes; it is the fallback."""
+    value = App.ParamGet(THEMES).GetUnsigned("ThemeAccentColor1", 0)
+    if not value:
+        return colors.accent
+    return QtGui.QColor((value >> 24) & 0xFF, (value >> 16) & 0xFF, (value >> 8) & 0xFF)
 
 
 class PaletteWatcher(QtCore.QObject):
