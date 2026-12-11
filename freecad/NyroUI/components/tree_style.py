@@ -14,7 +14,8 @@ from ..core import context, mainwindow, palette, settings
 
 class Metrics:
     """Sizes of the pills. Docked, the tree is a quiet list; in the overlay
-    the pills float over the model: same sizes, plus a translucent surface so
+    the pills float over the model: same pill size, a little more space
+    between them, and a translucent surface so
     they read over the model without hiding it (see FLOATING)."""
 
     def __init__(self, radius, padding, gap, inner, icon, font_scale, surface):
@@ -28,7 +29,7 @@ class Metrics:
 
 
 QUIET = Metrics(radius=4, padding=8, gap=1, inner=2, icon=14, font_scale=0.92, surface=0.0)
-FLOATING = Metrics(radius=4, padding=8, gap=1, inner=2, icon=14, font_scale=0.92, surface=0.6)
+FLOATING = Metrics(radius=4, padding=8, gap=2, inner=2, icon=14, font_scale=0.92, surface=0.6)
 
 ACTIVE_BAR = 4  # width of the accent bar of the active body/part
 SCOPE_BAR = 2  # width of the accent edge of items inside the active body/part
