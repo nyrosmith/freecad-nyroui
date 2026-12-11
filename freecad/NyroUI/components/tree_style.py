@@ -28,7 +28,7 @@ class Metrics:
         self.surface = surface  # opacity of the solid surface under each pill, 0 = none
 
 
-QUIET = Metrics(radius=4, padding=8, gap=1, inner=2, icon=14, font_scale=0.92, surface=0.0)
+QUIET = Metrics(radius=4, padding=8, gap=2, inner=2, icon=14, font_scale=0.92, surface=0.0)
 FLOATING = Metrics(radius=4, padding=8, gap=2, inner=2, icon=14, font_scale=0.92, surface=0.6)
 
 ACTIVE_BAR = 4  # width of the accent bar of the active body/part
