@@ -144,10 +144,6 @@
       <translation>Untermenü umbenennen</translation>
     </message>
     <message>
-      <source>Editing: %s</source>
-      <translation>Bearbeitung: %s</translation>
-    </message>
-    <message>
       <source>Element</source>
       <translation>Element</translation>
     </message>
@@ -160,8 +156,40 @@
       <translation>Ein Ring enthält höchstens 8 Einträge.</translation>
     </message>
     <message>
+      <source>Editing: %s</source>
+      <translation>Bearbeitung: %s</translation>
+    </message>
+    <message>
+      <source>Type: %s</source>
+      <translation>Typ: %s</translation>
+    </message>
+    <message>
+      <source>Exactly %d selected</source>
+      <translation>Genau %d ausgewählt</translation>
+    </message>
+    <message>
+      <source>Body active</source>
+      <translation>Körper aktiv</translation>
+    </message>
+    <message>
+      <source>No active body</source>
+      <translation>Kein aktiver Körper</translation>
+    </message>
+    <message>
       <source>Saving failed</source>
       <translation>Speichern fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>%d to %d selected</source>
+      <translation>%d bis %d ausgewählt</translation>
+    </message>
+    <message>
+      <source>At least %d selected</source>
+      <translation>Mindestens %d ausgewählt</translation>
+    </message>
+    <message>
+      <source>At most %d selected</source>
+      <translation>Höchstens %d ausgewählt</translation>
     </message>
     <message>
       <source>General</source>
@@ -710,6 +738,22 @@
     <message>
       <source>Constraints</source>
       <translation>Beziehungen</translation>
+    </message>
+    <message>
+      <source>Sketches</source>
+      <translation>Skizzen</translation>
+    </message>
+    <message>
+      <source>Body</source>
+      <translation>Körper</translation>
+    </message>
+    <message>
+      <source>Feature</source>
+      <translation>Feature</translation>
+    </message>
+    <message>
+      <source>Patterns</source>
+      <translation>Muster</translation>
     </message>
     <message>
       <source>Face</source>

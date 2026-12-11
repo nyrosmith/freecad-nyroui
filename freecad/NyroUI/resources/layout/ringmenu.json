@@ -63,6 +63,166 @@
       ]
     },
     {
+      "id": "sketches",
+      "title": "Sketches",
+      "selection": "object",
+      "object_types": [
+        "Sketcher::SketchObject"
+      ],
+      "min_count": 2,
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "PartDesign_AdditiveLoft"
+        },
+        {
+          "command": "PartDesign_AdditivePipe"
+        },
+        {
+          "command": "PartDesign_SubtractiveLoft"
+        },
+        {
+          "command": "PartDesign_SubtractivePipe"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        },
+        {
+          "command": "Std_ViewFitSelection"
+        },
+        {
+          "command": "Std_Delete"
+        }
+      ]
+    },
+    {
+      "id": "sketch",
+      "title": "Sketch",
+      "selection": "object",
+      "object_types": [
+        "Sketcher::SketchObject"
+      ],
+      "max_count": 1,
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Sketcher_EditSketch"
+        },
+        {
+          "command": "PartDesign_Pad"
+        },
+        {
+          "command": "PartDesign_Pocket"
+        },
+        {
+          "command": "PartDesign_Revolution"
+        },
+        {
+          "command": "PartDesign_Groove"
+        },
+        {
+          "command": "Sketcher_MapSketch"
+        },
+        {
+          "command": "Sketcher_ValidateSketch"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "title": "Body",
+      "selection": "object",
+      "object_types": [
+        "PartDesign::Body"
+      ],
+      "max_count": 1,
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "PartDesign_NewSketch"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        },
+        {
+          "command": "Std_ViewFitSelection"
+        },
+        {
+          "command": "Std_Placement"
+        },
+        {
+          "command": "Std_SetAppearance"
+        },
+        {
+          "command": "Std_ToggleTransparency"
+        },
+        {
+          "command": "Std_Delete"
+        }
+      ]
+    },
+    {
+      "id": "feature",
+      "title": "Feature",
+      "selection": "object",
+      "object_types": [
+        "PartDesign::Feature"
+      ],
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Std_Edit"
+        },
+        {
+          "command": "PartDesign_MoveTip"
+        },
+        {
+          "title": "Patterns",
+          "items": [
+            {
+              "command": "PartDesign_Mirrored"
+            },
+            {
+              "command": "PartDesign_LinearPattern"
+            },
+            {
+              "command": "PartDesign_PolarPattern"
+            },
+            {
+              "command": "PartDesign_MultiTransform"
+            }
+          ]
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        },
+        {
+          "command": "Std_ViewFitSelection"
+        },
+        {
+          "command": "Std_SetAppearance"
+        },
+        {
+          "command": "Std_Delete"
+        }
+      ]
+    },
+    {
       "id": "face",
       "title": "Face",
       "selection": "face",
@@ -179,6 +339,64 @@
       ]
     },
     {
+      "id": "general_body",
+      "title": "General",
+      "active_body": true,
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "PartDesign_NewSketch"
+        },
+        {
+          "command": "Std_ViewFitAll"
+        },
+        {
+          "command": "PartDesign_CompPrimitiveAdditive"
+        },
+        {
+          "command": "Std_Measure"
+        },
+        {
+          "title": "Views",
+          "items": [
+            {
+              "command": "Std_ViewIsometric"
+            },
+            {
+              "command": "Std_ViewFront"
+            },
+            {
+              "command": "Std_ViewTop"
+            },
+            {
+              "command": "Std_ViewRight"
+            },
+            {
+              "command": "Std_ViewRear"
+            },
+            {
+              "command": "Std_ViewBottom"
+            },
+            {
+              "command": "Std_ViewLeft"
+            }
+          ]
+        },
+        {
+          "command": "Std_DrawStyle"
+        },
+        {
+          "command": "PartDesign_CompDatums"
+        },
+        {
+          "command": "Part_SelectFilter"
+        }
+      ]
+    },
+    {
       "id": "general",
       "title": "General",
       "load": [
@@ -187,10 +405,10 @@
       ],
       "items": [
         {
-          "command": "Std_ViewFitAll"
+          "command": "PartDesign_Body"
         },
         {
-          "command": "PartDesign_Body"
+          "command": "Std_ViewFitAll"
         },
         {
           "command": "PartDesign_NewSketch"

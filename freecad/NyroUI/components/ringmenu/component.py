@@ -53,7 +53,7 @@ class RingMenuComponent(QtCore.QObject):
     def open(self, from_shortcut: bool = False) -> None:
         if self._layout is None or self._menu is not None:
             return
-        ring = self._layout.context_for(context.edit_type(), context.selection_kind())
+        ring = self._layout.context_for(context.situation())
         if ring is None:
             return
         commands.ensure_loaded(ring.load)

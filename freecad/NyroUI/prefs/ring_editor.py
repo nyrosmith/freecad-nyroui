@@ -191,8 +191,9 @@ class RingEditor(QtWidgets.QDialog):
 
 
 def _condition_text(ring: model.RingContext) -> str:
+    parts = []
     if ring.edit_types:
-        return translate("Editing: %s") % ", ".join(ring.edit_types)
+        parts.append(translate("Editing: %s") % ", ".join(ring.edit_types))
     labels = {
         "face": translate("Face selected"),
         "edge": translate("Edge selected"),
@@ -200,4 +201,20 @@ def _condition_text(ring: model.RingContext) -> str:
         "object": translate("Object selected"),
         "none": translate("Nothing selected"),
     }
-    return labels.get(ring.selection, translate("Otherwise"))
+    # "Type: Body" already says that an object is selected.
+    if ring.selection in labels and not (ring.object_types and ring.selection == "object"):
+        parts.append(labels[ring.selection])
+    if ring.object_types:
+        parts.append(translate("Type: %s") % ", ".join(t.rsplit("::", 1)[-1] for t in ring.object_types))
+    low, high = ring.min_count, ring.max_count
+    if low is not None and low == high:
+        parts.append(translate("Exactly %d selected") % low)
+    elif low is not None and high is not None:
+        parts.append(translate("%d to %d selected") % (low, high))
+    elif low is not None:
+        parts.append(translate("At least %d selected") % low)
+    elif high is not None:
+        parts.append(translate("At most %d selected") % high)
+    if ring.active_body is not None:
+        parts.append(translate("Body active") if ring.active_body else translate("No active body"))
+    return ", ".join(parts) or translate("Otherwise")

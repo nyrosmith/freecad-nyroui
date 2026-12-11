@@ -4,6 +4,8 @@
 Used by all components that adapt to context (ribbon context tabs, ring menu).
 """
 
+from dataclasses import dataclass, field
+
 import FreeCADGui as Gui
 
 SELECTION_KINDS = ("face", "edge", "vertex", "object", "none")
@@ -42,6 +44,51 @@ def active_object(kind: str):
         return None
     # Some FreeCAD versions return (object, parent, subname).
     return found[0] if isinstance(found, tuple) and found else found
+
+
+@dataclass
+class Situation:
+    """Snapshot of what the user works on, taken when a context menu opens."""
+
+    edit_type: str = ""
+    selection: str = "none"
+    count: int = 0
+    objects: list = field(default_factory=list)
+    active_body: bool = False
+
+    def objects_derive_from(self, types) -> bool:
+        """True if there is a selection and every selected object derives from one of types."""
+        if not self.objects:
+            return False
+        for obj in self.objects:
+            try:
+                if not any(obj.isDerivedFrom(t) for t in types):
+                    return False
+            except Exception:
+                return False
+        return True
+
+
+def situation() -> Situation:
+    """Edit mode, selection (kind, count, resolved objects) and active body in one call."""
+    try:
+        # resolve=1: the object that owns the picked element, e.g. the Pad of a face
+        # picked through its Body, instead of the top-level container.
+        selection = Gui.Selection.getSelectionEx("", 1)
+    except Exception:
+        selection = []
+    count = 0
+    objects = []
+    for entry in selection:
+        count += len(entry.SubElementNames) or 1
+        objects.append(entry.Object)
+    return Situation(
+        edit_type=edit_type(),
+        selection=selection_kind(),
+        count=count,
+        objects=objects,
+        active_body=active_object("pdbody") is not None,
+    )
 
 
 def selection_kind() -> str:

@@ -87,7 +87,7 @@ Buttons use the original QActions of the commands, so enabled and checked states
 ## Ring menu flow
 
 1. Trigger: command `NyroUI_RingMenu` (shortcut managed by FreeCAD; only enabled while Nyro UI is active) or the chosen mouse side button.
-2. `core/context.py` provides edit type and kind of selection; the first matching context of `ringmenu.json` is used. Contexts without `edit_types` apply only outside edit mode.
+2. `core/context.py` takes one snapshot (`situation()`): edit type, kind and number of selected elements, the selected objects (resolved to the owner of a picked element, e.g. the Pad of a face) and whether a body is active. The first context of `ringmenu.json` whose conditions all hold is used (`selection`, `object_types` via `isDerivedFrom`, `min_count`/`max_count`, `active_body`). Contexts without `edit_types` apply only outside edit mode. Order in the file is the priority, so specific contexts (sketch, feature, body) come before the general ones.
 3. Required workbenches are loaded on demand as in the ribbon; entries use the original QActions. Group commands (several variants) become a submenu automatically.
 4. A chosen command runs only after the menu has closed, so dialogs of the command get the focus.
 
