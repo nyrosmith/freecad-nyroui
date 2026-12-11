@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 – 2026-12-11
 
 - Double-click on a face of a PartDesign body in the 3D view edits the feature that created it (Pad, Pocket, Fillet, ...)
 - Fixed: after switching overlay panels in the preferences a few times, the model tree was empty, also with Nyro UI off; FreeCAD's own preferences page stored the panel mode Nyro UI had changed. Nyro UI no longer changes FreeCAD's tree mode parameters (if your FreeCAD now shows tree and properties as separate panels, set *Preferences → General → Tree view mode* back to *Combo View*)
@@ -22,6 +22,7 @@
 - Settings: short option names with the details in tooltips, overlay in its own group, "Edit ribbon..." as the main button of the ribbon page
 - Model tree: wider indentation per level and more space between the chevron and the item, so levels are easier to tell apart and clicks hit the right target
 - Ribbon: lighter look in the style of the model tree: smaller icons and labels, no gap between icon and label, translucent hover, theme accent for checked buttons and tabs, a short rule above each group name; large buttons with a menu open it from their label ("New Sketch ▾") instead of a side arrow
+- Fixed: the command search's result list could appear at the top left of the screen on the first keystroke
 - Fixed: clicking into the search logged "Cannot find icon: Test1"
 - Fixed: overlay panels lost their transparent style when a theme addon's overlay stylesheet was missing; the Nyro UI theme now selects FreeCAD's overlay stylesheet while active
 - Overlay: the model tree gets the full height on the left and stays transparent when the mouse is over it; FreeCAD's title bar with panel name and buttons no longer appears

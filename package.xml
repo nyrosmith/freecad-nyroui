@@ -3,8 +3,8 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>NyroUI</name>
   <description>Modern, switchable user interface for FreeCAD: task-oriented ribbon, command search, ring menu, rollback in the model tree, overlay panels and a light and dark theme. One shortcut switches back to the original interface at any time, without a restart.</description>
-  <version>1.1.0</version>
-  <date>2026-12-08</date>
+  <version>1.2.0</version>
+  <date>2026-12-11</date>
   <maintainer email="Martin.Schmid@live.com">Martin Schmid</maintainer>
   <author email="Martin.Schmid@live.com">Martin Schmid</author>
   <license file="LICENSE">MIT</license>
