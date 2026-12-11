@@ -38,7 +38,12 @@ FreeCAD is powerful, but its interface is dense: dozens of toolbars spread over 
 
 Requires **FreeCAD 26.3 or newer**; no additional Python packages.
 
-1. **Install:** in FreeCAD, open Tools → Addon Manager, search for *Nyro UI*, click Install and restart FreeCAD. If the addon isn't listed yet, clone this repository into FreeCAD's `Mod` folder (the Python console shows its parent folder with `App.getUserAppDataDir()`):
+1. **Install:** Nyro UI is not in the Addon Manager's index yet. Add this repository to the Addon Manager once:
+   1. Edit → Preferences → Addon Manager, under *Custom repositories* click **+**
+   2. *Repository URL:* `https://github.com/nyrosmith/freecad-nyroui`, *Branch:* `main`, then OK and OK
+   3. Tools → Addon Manager, search for *Nyro UI*, click Install and restart FreeCAD
+
+   Updates then arrive through the Addon Manager like for any other addon. Alternatively, clone the repository into FreeCAD's `Mod` folder (the Python console shows its parent folder with `App.getUserAppDataDir()`):
    ```
    cd <UserAppData>/Mod
    git clone https://github.com/nyrosmith/freecad-nyroui.git FreeCAD-NyroUI
