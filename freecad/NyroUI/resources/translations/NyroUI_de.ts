@@ -760,6 +760,14 @@
       <translation>Konstruktion</translation>
     </message>
     <message>
+      <source>Parameters</source>
+      <translation>Parameter</translation>
+    </message>
+    <message>
+      <source>Export</source>
+      <translation>Exportieren</translation>
+    </message>
+    <message>
       <source>Create, attach and check sketches (Sketcher)</source>
       <translation>Skizzen erstellen, befestigen und prüfen (Sketcher)</translation>
     </message>
@@ -778,14 +786,6 @@
     <message>
       <source>Boolean</source>
       <translation>Boolesch</translation>
-    </message>
-    <message>
-      <source>Surface</source>
-      <translation>Oberfläche</translation>
-    </message>
-    <message>
-      <source>Surfaces from curves, edges and faces (Surface)</source>
-      <translation>Oberflächen aus Kurven, Kanten und Flächen (Surface)</translation>
     </message>
     <message>
       <source>Assembly</source>
@@ -824,10 +824,6 @@
       <translation>Beschriftung</translation>
     </message>
     <message>
-      <source>Export</source>
-      <translation>Exportieren</translation>
-    </message>
-    <message>
       <source>Inspect</source>
       <translation>Analyse</translation>
     </message>
@@ -842,6 +838,14 @@
     <message>
       <source>Check</source>
       <translation>Prüfen</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>Oberfläche</translation>
+    </message>
+    <message>
+      <source>Surfaces from curves, edges and faces (Surface)</source>
+      <translation>Oberflächen aus Kurven, Kanten und Flächen (Surface)</translation>
     </message>
     <message>
       <source>Edit Sketch</source>
