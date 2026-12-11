@@ -285,6 +285,8 @@ class _ClickMapper(QtCore.QObject):
         if not shift:
             return False
         rect = self._tree.visualRect(index)
+        if pos.x() < rect.left():
+            return False  # chevron and branch lines: FreeCAD's own handling
         if pos.x() - rect.left() >= shift:
             x = pos.x() - shift
         else:
