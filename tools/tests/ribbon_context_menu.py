@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Ribbon context menu: unpin by right click on a button, pin again from the
 # group menu (the command must not run), disabled button, empty area,
-# "Customize ribbon..." opens the layout editor. Run with an English UI and
+# "Customize ribbon..." starts the edit mode. Run with an English UI and
 # the default layout. Env: TAG (default "ctx"), NYROUI_TEST_OUT.
 import os, json, FreeCAD as App, FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
@@ -102,12 +102,14 @@ def a6():
     QtCore.QTimer.singleShot(600, choose(None, "6_empty"))
     rclick(page, QtCore.QPoint(page.width()-50, 40))
 s.append(a6)
-# 7. Customize ribbon... opens editor
+# 7. Customize ribbon... starts the edit mode
 def a7():
     def ed():
-        w=app.activeModalWidget(); log("modal: %s" % (w.windowTitle() if w else None)); shot("7_editor", 700)
-        if w is None: log("ERR layout editor not open")
-        if w: w.reject()
+        from freecad.NyroUI import mode
+        ribbon=mode.instance().active_component("ribbon"); shot("7_edit_mode", 700)
+        log("edit mode: %s" % ribbon.is_editing)
+        if not ribbon.is_editing: log("ERR edit mode not started")
+        else: ribbon._edit.finish(False)
     QtCore.QTimer.singleShot(2000, ed)
     QtCore.QTimer.singleShot(600, choose("Customize ribbon...", "7_ctx"))
     rclick(bar().body.currentWidget(), QtCore.QPoint(bar().body.currentWidget().width()-50, 40))

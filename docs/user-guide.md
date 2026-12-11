@@ -56,7 +56,12 @@ Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon) ha
 **Ribbon**
 
 - Default button size, button labels, unpinned commands when there is room, auto-hide
-- **Edit layout…** (also *Customize ribbon…* in the ribbon's context menu and the Tools menu): order of tabs, groups and commands; hide tabs and groups; button size per tab, group and command; pin commands (always visible) or move them into the menu behind the group title; custom groups with any commands
+- **Edit ribbon…** (also *Customize ribbon…* in the ribbon's context menu and the Tools menu) switches the ribbon itself into edit mode:
+  - a bar above the ribbon offers *Add commands…*, *Undo*, *Reset to default*, *Cancel* and *Done*; nothing is saved before *Done*
+  - every group shows all its commands; the ones only in the group menu are dimmed behind a dashed line. Drag commands to reorder them, move them to another group or across the line to pin or unpin them; drag a group by its title to move it
+  - click a command for size, pinned and remove; a group for name, size, hide and delete (own groups); the current tab for size, hide and order
+  - **+** at the end of a group opens the command library: drag commands into any group or double-click to add them; **+ Group** adds a group
+  - hidden tabs and groups stay visible (dimmed) while editing, context tabs such as *Edit Sketch* appear as tabs
 - Reset the layout
 
 **Ring menu**

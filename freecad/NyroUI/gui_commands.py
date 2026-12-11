@@ -100,17 +100,16 @@ class CustomizeRibbonCommand:
     def GetResources(self):  # noqa: N802 - FreeCAD API
         return {
             "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Customize ribbon..."),
-            "ToolTip": QT_TRANSLATE_NOOP("NyroUI", "Edits the tabs, groups and commands of the ribbon"),
+            "ToolTip": QT_TRANSLATE_NOOP("NyroUI", "Edit the tabs, groups and commands directly in the ribbon"),
         }
 
     def IsActive(self):  # noqa: N802 - FreeCAD API
-        return True
+        return mode.instance().active_component("ribbon") is not None
 
     def Activated(self):  # noqa: N802 - FreeCAD API
-        from .prefs.layout_editor import LayoutEditor
-
-        if LayoutEditor(Gui.getMainWindow()).exec():
-            mode.instance().reload()
+        ribbon = mode.instance().active_component("ribbon")
+        if ribbon is not None:
+            ribbon.start_edit()
 
 
 class MenuManipulator:

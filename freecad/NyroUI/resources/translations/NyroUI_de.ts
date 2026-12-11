@@ -48,8 +48,8 @@
       <translation>Ribbon anpassen...</translation>
     </message>
     <message>
-      <source>Edits the tabs, groups and commands of the ribbon</source>
-      <translation>Bearbeitet Tabs, Gruppen und Befehle des Ribbons</translation>
+      <source>Edit the tabs, groups and commands directly in the ribbon</source>
+      <translation>Tabs, Gruppen und Befehle direkt im Ribbon bearbeiten</translation>
     </message>
     <message>
       <source>Add command</source>
@@ -392,8 +392,12 @@
       <translation>Falls die Oberfläche unbenutzbar ist: schaltet Nyro UI aus und zeigt Menüleiste und alle Standard-Werkzeugleisten wieder an.</translation>
     </message>
     <message>
-      <source>Order and contents of tabs, groups and commands. Tip: right-click a group or command in the ribbon to edit it directly.</source>
-      <translation>Reihenfolge und Inhalt von Tabs, Gruppen und Befehlen. Tipp: Rechtsklick auf eine Gruppe oder einen Befehl im Ribbon bearbeitet sie direkt.</translation>
+      <source>Tabs, groups and commands are edited directly in the ribbon; this closes the settings. Also available as “Customize ribbon...” in the ribbon's context menu.</source>
+      <translation>Tabs, Gruppen und Befehle werden direkt im Ribbon bearbeitet; die Einstellungen werden dabei geschlossen. Auch über „Ribbon anpassen...“ im Kontextmenü des Ribbons.</translation>
+    </message>
+    <message>
+      <source>Turn on Nyro UI to edit the ribbon</source>
+      <translation>Nyro UI einschalten, um den Ribbon zu bearbeiten</translation>
     </message>
     <message>
       <source>Already used by: %s. The shortcut will not be changed.</source>
@@ -416,6 +420,10 @@
       <translation>Diese Tastenkürzel wurden nicht geändert, weil andere Befehle sie verwenden: %s</translation>
     </message>
     <message>
+      <source>Edit ribbon...</source>
+      <translation>Ribbon bearbeiten...</translation>
+    </message>
+    <message>
       <source>change under General</source>
       <translation>änderbar unter Allgemein</translation>
     </message>
@@ -432,92 +440,12 @@
       <translation>Alles zurücksetzen...</translation>
     </message>
     <message>
-      <source>Edit layout...</source>
-      <translation>Layout bearbeiten...</translation>
-    </message>
-    <message>
       <source>Reset layout to default</source>
       <translation>Layout zurücksetzen</translation>
     </message>
     <message>
       <source>Edit ring menus...</source>
       <translation>Ringmenüs bearbeiten...</translation>
-    </message>
-    <message>
-      <source>Inherit</source>
-      <translation>Übernehmen</translation>
-    </message>
-    <message>
-      <source>New group...</source>
-      <translation>Neue Gruppe...</translation>
-    </message>
-    <message>
-      <source>Rename group...</source>
-      <translation>Gruppe umbenennen...</translation>
-    </message>
-    <message>
-      <source>Delete group</source>
-      <translation>Gruppe löschen</translation>
-    </message>
-    <message>
-      <source>Remove command</source>
-      <translation>Befehl entfernen</translation>
-    </message>
-    <message>
-      <source>Edit ribbon layout</source>
-      <translation>Ribbon-Layout bearbeiten</translation>
-    </message>
-    <message>
-      <source>Preview of the selected tab. Click a group or command to edit it, drag it to move it.</source>
-      <translation>Vorschau des gewählten Tabs. Klick auf eine Gruppe oder einen Befehl bearbeitet sie, Ziehen verschiebt sie.</translation>
-    </message>
-    <message>
-      <source>hidden</source>
-      <translation>ausgeblendet</translation>
-    </message>
-    <message>
-      <source>New group</source>
-      <translation>Neue Gruppe</translation>
-    </message>
-    <message>
-      <source>Group name:</source>
-      <translation>Gruppenname:</translation>
-    </message>
-    <message>
-      <source>Rename group</source>
-      <translation>Gruppe umbenennen</translation>
-    </message>
-    <message>
-      <source>Size</source>
-      <translation>Größe</translation>
-    </message>
-    <message>
-      <source>State</source>
-      <translation>Status</translation>
-    </message>
-    <message>
-      <source>Button size:</source>
-      <translation>Buttongröße:</translation>
-    </message>
-    <message>
-      <source>pinned</source>
-      <translation>angepinnt</translation>
-    </message>
-    <message>
-      <source>in menu</source>
-      <translation>im Menü</translation>
-    </message>
-    <message>
-      <source>Hidden</source>
-      <translation>Ausgeblendet</translation>
-    </message>
-    <message>
-      <source>Always visible (pinned)</source>
-      <translation>Immer sichtbar (angepinnt)</translation>
-    </message>
-    <message>
-      <source>context tab</source>
-      <translation>Kontext-Tab</translation>
     </message>
     <message>
       <source>Switch between Nyro UI and the original FreeCAD interface</source>
@@ -574,6 +502,158 @@
     <message>
       <source>Timeline</source>
       <translation>Zeitleiste</translation>
+    </message>
+    <message>
+      <source>Inherit</source>
+      <translation>Übernehmen</translation>
+    </message>
+    <message>
+      <source>+ Group</source>
+      <translation>+ Gruppe</translation>
+    </message>
+    <message>
+      <source>Add a group to this tab</source>
+      <translation>Diesem Tab eine Gruppe hinzufügen</translation>
+    </message>
+    <message>
+      <source>Add commands to this group</source>
+      <translation>Dieser Gruppe Befehle hinzufügen</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>Größe:</translation>
+    </message>
+    <message>
+      <source>Add commands</source>
+      <translation>Befehle hinzufügen</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Schließen</translation>
+    </message>
+    <message>
+      <source>Editing the ribbon</source>
+      <translation>Ribbon bearbeiten</translation>
+    </message>
+    <message>
+      <source>Click: options · Drag: move · +: add · Click the current tab: tab options</source>
+      <translation>Klick: Optionen · Ziehen: verschieben · +: hinzufügen · Klick auf den aktiven Tab: Tab-Optionen</translation>
+    </message>
+    <message>
+      <source>Add commands...</source>
+      <translation>Befehle hinzufügen...</translation>
+    </message>
+    <message>
+      <source>Undo</source>
+      <translation>Rückgängig</translation>
+    </message>
+    <message>
+      <source>Reset to default</source>
+      <translation>Standard wiederherstellen</translation>
+    </message>
+    <message>
+      <source>Use the default ribbon layout</source>
+      <translation>Das Standard-Layout des Ribbons verwenden</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Discard all changes</source>
+      <translation>Alle Änderungen verwerfen</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>Fertig</translation>
+    </message>
+    <message>
+      <source>Save the changes</source>
+      <translation>Änderungen speichern</translation>
+    </message>
+    <message>
+      <source>Show in the ribbon</source>
+      <translation>Im Ribbon anzeigen</translation>
+    </message>
+    <message>
+      <source>Otherwise the command is only in the menu behind the group title</source>
+      <translation>Sonst ist der Befehl nur im Menü hinter dem Gruppentitel</translation>
+    </message>
+    <message>
+      <source>Remove from group</source>
+      <translation>Aus der Gruppe entfernen</translation>
+    </message>
+    <message>
+      <source>Hide group</source>
+      <translation>Gruppe ausblenden</translation>
+    </message>
+    <message>
+      <source>Delete group</source>
+      <translation>Gruppe löschen</translation>
+    </message>
+    <message>
+      <source>Hide tab</source>
+      <translation>Tab ausblenden</translation>
+    </message>
+    <message>
+      <source>◀ Move left</source>
+      <translation>◀ Nach links</translation>
+    </message>
+    <message>
+      <source>Move right ▶</source>
+      <translation>Nach rechts ▶</translation>
+    </message>
+    <message>
+      <source>Replace all ribbon changes with the default layout? You can still cancel the edit afterwards.</source>
+      <translation>Alle Ribbon-Änderungen durch das Standard-Layout ersetzen? Die Bearbeitung kann danach noch abgebrochen werden.</translation>
+    </message>
+    <message>
+      <source>Commands right of this line are only in the group menu</source>
+      <translation>Befehle rechts dieser Linie sind nur im Gruppenmenü</translation>
+    </message>
+    <message>
+      <source>Drag a command into any group, or double-click to add it to “%s”.</source>
+      <translation>Einen Befehl in eine beliebige Gruppe ziehen oder doppelklicken, um ihn zu „%s“ hinzuzufügen.</translation>
+    </message>
+    <message>
+      <source>Context tab: shown while such an object is being edited</source>
+      <translation>Kontext-Tab: erscheint, während ein passendes Objekt bearbeitet wird</translation>
+    </message>
+    <message>
+      <source>Group “%s”</source>
+      <translation>Gruppe „%s“</translation>
+    </message>
+    <message>
+      <source>Only groups you added can be deleted; hide this one instead</source>
+      <translation>Nur selbst angelegte Gruppen lassen sich löschen; diese stattdessen ausblenden</translation>
+    </message>
+    <message>
+      <source>New group</source>
+      <translation>Neue Gruppe</translation>
+    </message>
+    <message>
+      <source>Tab “%s”</source>
+      <translation>Tab „%s“</translation>
+    </message>
+    <message>
+      <source>%s (hidden)</source>
+      <translation>%s (ausgeblendet)</translation>
+    </message>
+    <message>
+      <source>Command not available: %s</source>
+      <translation>Befehl nicht verfügbar: %s</translation>
+    </message>
+    <message>
+      <source>Click for options, drag to move</source>
+      <translation>Klick für Optionen, Ziehen zum Verschieben</translation>
+    </message>
+    <message>
+      <source>Hidden tab</source>
+      <translation>Ausgeblendeter Tab</translation>
+    </message>
+    <message>
+      <source>%s (in the group menu)</source>
+      <translation>%s (im Gruppenmenü)</translation>
     </message>
     <message>
       <source>Not in the ribbon</source>

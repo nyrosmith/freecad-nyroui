@@ -14,10 +14,9 @@
 - Model tree: each item in a quiet frame sized to its content, hover and selection inside the frame instead of across the row; lines connect items with their parent in the Nyro UI theme. New setting on the General page
 - Model tree: the active body or part has an accent bar in FreeCAD's theme accent color, the items inside it a thin accent edge; replaces FreeCAD's green highlight while the tree style is on
 - Model tree: the object in edit has a dashed accent frame, selection uses the theme accent, the document is shown as a heading
+- Ribbon edit mode replaces the layout editor: "Customize ribbon..." turns the ribbon itself into an editor with drag and drop, options at the clicked element, a command library, undo, cancel and done; from the context menu it starts at the right-clicked group or command
 - Profile: export and import the whole setup (settings, ribbon layout, ring menus, shortcuts) as one file, choosing which parts to import; "Reset everything" on the General page. Replaces the ribbon-only import/export
-- Layout editor: live preview of the selected tab above the list; clicking a group or command in it selects it for editing, dragging moves it
-- Settings: short option names with the details in tooltips, overlay and timeline in their own group, "Edit layout..." as the main button of the ribbon page
-- "Customize ribbon..." from the ribbon's context menu opens the layout editor at the right-clicked group or command
+- Settings: short option names with the details in tooltips, overlay and timeline in their own group, "Edit ribbon..." as the main button of the ribbon page
 - Model tree: wider indentation per level and more space between the chevron and the item, so levels are easier to tell apart and clicks hit the right target
 - Ribbon: lighter look in the style of the model tree: smaller icons and labels, no gap between icon and label, translucent hover, theme accent for checked buttons and tabs, a short rule above each group name; large buttons with a menu open it from their label ("New Sketch ▾") instead of a side arrow
 - Fixed: clicking into the search logged "Cannot find icon: Test1"

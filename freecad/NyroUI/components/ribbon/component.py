@@ -9,6 +9,8 @@ Decides which tabs exist and which one is shown:
   automatic tab built from their own toolbars.
 - While an object is in edit mode (e.g. a sketch), the matching context tab
   is shown and selected.
+- "Customize ribbon..." starts the edit mode (edit_mode.py); meanwhile tab
+  clicks, workbench and edit changes only concern the edit session.
 """
 
 import FreeCAD as App
@@ -20,6 +22,7 @@ from ...command_ids import CUSTOMIZE_RIBBON, PREFS_GROUP, PREFS_PAGE_GENERAL, PR
 from ...core.i18n import translate
 from . import model
 from .buttons import CommandButton
+from .edit_mode import EditSession
 from .. import shortcut_help
 from .search import SearchEntry, SearchField
 from .widgets import RibbonBar, RibbonPage, build_groups
@@ -30,15 +33,6 @@ CONTAINER_NAME = "NyroUIRibbonBar"
 def store() -> config.Store:
     return config.Store("ribbon", model.validate)
 
-
-
-# (tab id, group id, command id) the layout editor opens at; set only while
-# "Customize ribbon..." runs from the ribbon's context menu.
-_customize_focus = None
-
-
-def customize_focus():
-    return _customize_focus
 
 class _EditObserver:
     """FreeCAD document observer forwarding edit-mode changes."""
@@ -87,6 +81,7 @@ class Ribbon:
         self._search = None
         self._wb_button = None
         self._search_loaded = False
+        self._edit = None
 
     # Lifecycle ----------------------------------------------------------------
 
@@ -125,6 +120,9 @@ class Ribbon:
         self._watcher = palette.PaletteWatcher(self._restyle)
 
     def deactivate(self) -> None:
+        if self._edit is not None:
+            self._edit.dispose()  # an unfinished edit is discarded
+            self._edit = None
         if self._watcher is not None:
             self._watcher.stop()
             self._watcher = None
@@ -200,6 +198,9 @@ class Ribbon:
             self._bar.show_tab(self._current_tab)
 
     def select_tab(self, tab_id: str) -> None:
+        if self._edit is not None:
+            self._edit.tab_clicked(tab_id)
+            return
         tab = self._tab_by_id(tab_id)
         if tab is None:
             return
@@ -274,6 +275,8 @@ class Ribbon:
     def _sync_with_active_workbench(self) -> None:
         if self._bar is None or self._context_tab is not None or commands.is_loading_workbenches():
             return
+        if self._edit is not None:
+            return
         workbench = commands.active_workbench()
         if workbench == self._known_workbench:
             return  # e.g. a background load that ended on the same workbench
@@ -285,7 +288,7 @@ class Ribbon:
         QtCore.QTimer.singleShot(0, self._apply_edit_state)
 
     def _apply_edit_state(self) -> None:
-        if self._bar is None:
+        if self._bar is None or self._edit is not None:
             return
         edit_type = context.edit_type()
         tab = self._layout.context_tab_for(edit_type) if edit_type else None
@@ -305,6 +308,8 @@ class Ribbon:
     def _show_context_menu(self, tab_id: str, group_id: str, command_id: str, pos) -> None:
         """Right click in the ribbon: pin or unpin the command under the mouse,
         open the layout editor or the settings."""
+        if self._edit is not None:
+            return
         menu = QtWidgets.QMenu(self._bar)
         group, item = self._layout_item(tab_id, group_id, command_id)
         if item is not None:
@@ -315,21 +320,46 @@ class Ribbon:
             action.triggered.connect(lambda: self._set_pinned(group, item, not item.pinned))
             menu.addSeparator()
         menu.addAction(translate("Customize ribbon...")).triggered.connect(
-            lambda: self._customize(tab_id, group_id, command_id)
+            lambda: self.start_edit(tab_id, group_id, command_id)
         )
         menu.addAction(translate("Ribbon settings...")).triggered.connect(
             lambda: Gui.showPreferences(PREFS_GROUP, PREFS_PAGE_RIBBON)
         )
         menu.exec(pos)
 
-    def _customize(self, tab_id: str, group_id: str, command_id: str) -> None:
-        """Open the layout editor at the group or command that was right-clicked."""
-        global _customize_focus
-        _customize_focus = (tab_id, group_id, command_id)
-        try:
-            Gui.runCommand(CUSTOMIZE_RIBBON)
-        finally:
-            _customize_focus = None
+    # Edit mode -------------------------------------------------------------------
+
+    def start_edit(self, tab_id: str = "", group_id: str = "", command_id: str = "") -> None:
+        """Edit the layout in the ribbon itself, starting at the given element
+        (default: the current tab, if it is part of the layout)."""
+        if self._bar is None or self._edit is not None:
+            return
+        layout_store = store()
+        self._edit = EditSession(self._bar, self._colors, layout_store.load(), layout_store.load_default(),
+                                 self._finish_edit)
+        self._edit.start(tab_id or self._current_tab, group_id, command_id)
+
+    @property
+    def is_editing(self) -> bool:
+        return self._edit is not None
+
+    def _finish_edit(self, data) -> None:
+        self._edit = None
+        if data is not None:
+            layout_store = store()
+            try:
+                if data == layout_store.load_default():
+                    layout_store.reset()  # keeps following updates of the default
+                else:
+                    layout_store.save(data)
+            except (OSError, ValueError) as exc:
+                App.Console.PrintError("Nyro UI: saving the ribbon layout failed: %s\n" % exc)
+        self._layout = model.parse(store().load())
+        self._bar.clear_pages()
+        self._context_tab = None
+        self._auto_tab = None
+        self._refresh_tab_buttons()
+        self._show_initial_tab()
 
     def _layout_item(self, tab_id: str, group_id: str, command_id: str) -> tuple:
         """Group and item of the layout for a command; (None, None) for automatic

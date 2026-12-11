@@ -425,6 +425,15 @@ QLineEdit#NyroUISearch:focus { border-color: %(accent)s; }
 #NyroUITopRow QToolButton#NyroUIContextTab:hover { background: %(pill_on)s; }
 #NyroUITopSeparator { background: %(faint)s; border: none; margin: 6px 4px; }
 #NyroUIRibbonPopup { background: %(window)s; border: 1px solid %(border)s; }
+#NyroUIRibbon[editing="true"] #NyroUIRibbonBody { border: 2px solid %(strong_accent)s; border-radius: 6px; }
+#NyroUIEditBanner { background: %(pill_on)s; border-bottom: 1px solid %(pill_on_edge)s; }
+#NyroUIEditBannerTitle { font-weight: bold; color: %(text)s; background: transparent; }
+#NyroUIEditBannerHint { color: %(muted)s; background: transparent; }
+#NyroUIRibbon QToolButton#NyroUIEditAdd { color: %(muted)s; border: 1px dashed %(faint)s; border-radius: 5px;
+    padding: 2px 6px; }
+#NyroUIEditMenuDivider { border: none; border-left: 1px dashed %(faint)s; margin: 4px 0 4px 3px; background: transparent; }
+#NyroUIEditPopover, #NyroUIEditLibrary { background: %(window)s; color: %(text)s; border: 1px solid %(border)s;
+    border-radius: 6px; }
 """ % c
 
 
@@ -540,6 +549,8 @@ class RibbonBar(QtWidgets.QWidget):
         """
         for button in self._tab_buttons.values():
             self._tab_group.removeButton(button)
+            self._tabs_layout.removeWidget(button)
+            button.hide()
             button.deleteLater()
         self._tab_buttons.clear()
         entries = list(tabs) + ([context_tab] if context_tab else [])
@@ -633,6 +644,32 @@ class RibbonBar(QtWidgets.QWidget):
 
     def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
         self.context_requested.emit("", "", "", event.globalPos())
+
+    def tab_button(self, tab_id: str):
+        return self._tab_buttons.get(tab_id)
+
+    def set_banner(self, banner) -> None:
+        """Widget above the top row (the edit mode banner), or None to remove it."""
+        old = getattr(self, "_banner", None)
+        if old is not None:
+            self.layout().removeWidget(old)
+            old.hide()
+            old.deleteLater()
+        self._banner = banner
+        if banner is not None:
+            self.layout().insertWidget(0, banner)
+            banner.show()
+
+    def set_editing(self, editing: bool) -> None:
+        """Edit mode: accent frame around the page, never auto-hidden."""
+        if editing:
+            self._collapsed_before_edit = self._collapsed
+            self.set_collapsed(False)
+        else:
+            self.set_collapsed(getattr(self, "_collapsed_before_edit", self._collapsed))
+        self.setProperty("editing", editing)
+        self.style().unpolish(self.body)
+        self.style().polish(self.body)
 
     def has_page(self, tab_id: str) -> bool:
         return tab_id in self._pages

@@ -402,18 +402,23 @@ class NyroUIPrefsRibbon(_Page):
         form.addRow(translate("Behavior:"), self.auto_hide)
 
         form = self._group(translate("Layout"))
-        form.addRow("", self._buttons((
-            (QT_TRANSLATE_NOOP("NyroUI", "Edit layout..."), self._edit_layout),
-        ), primary=True))
+        edit_row = self._buttons((
+            (QT_TRANSLATE_NOOP("NyroUI", "Edit ribbon..."), self._edit_layout),
+        ), primary=True)
+        self.edit_button = edit_row.itemAt(0).widget()
+        form.addRow("", edit_row)
         form.addRow("", self._note(
-            translate("Order and contents of tabs, groups and commands. Tip: right-click a group "
-                      "or command in the ribbon to edit it directly.")
+            translate("Tabs, groups and commands are edited directly in the ribbon; this closes the "
+                      "settings. Also available as \u201cCustomize ribbon...\u201d in the ribbon's context menu.")
         ))
         form.addRow("", self._buttons((
             (QT_TRANSLATE_NOOP("NyroUI", "Reset layout to default"), self._reset_layout),
         )))
 
     def loadSettings(self):  # noqa: N802 - FreeCAD API
+        ribbon_on = mode.instance().active_component("ribbon") is not None
+        self.edit_button.setEnabled(ribbon_on)
+        self.edit_button.setToolTip("" if ribbon_on else translate("Turn on Nyro UI to edit the ribbon"))
         self.size.setCurrentIndex(max(0, self.size.findData(settings.button_size())))
         self.labels.setChecked(settings.show_labels())
         self.unpinned.setChecked(settings.show_unpinned())
@@ -427,10 +432,11 @@ class NyroUIPrefsRibbon(_Page):
         _apply_later()
 
     def _edit_layout(self) -> None:
-        from .layout_editor import LayoutEditor
-
-        if LayoutEditor(self.form).exec():
-            mode.instance().reload()
+        """Closes the preferences (saving them, as OK does) and starts the edit mode."""
+        dialog = self.form.window()
+        QtCore.QTimer.singleShot(0, lambda: Gui.runCommand(ids.CUSTOMIZE_RIBBON))
+        if isinstance(dialog, QtWidgets.QDialog):
+            dialog.accept()
 
     def _reset_layout(self) -> None:
         if self._confirm(translate("Reset ribbon layout"),

@@ -37,6 +37,7 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 | `components/ribbon/buttons.py` | Buttons that mirror the state of a FreeCAD action (enabled, checked, tooltip, icon override). |
 | `components/ribbon/widgets.py` | Qt widgets: group, page, ribbon bar, tab overflow, auto-hide popup, stylesheet. Draws only, decides nothing. |
 | `components/ribbon/search.py` | Search field with result list. Ranking: start of text, start of a word, anywhere in the text, name part of the command ID, tooltip (3+ characters); within the weaker matches commands of the current tab, then of the ribbon come first. Only enabled commands are results; up to three inactive ribbon commands follow as "Not available right now" and open their tab; context-tab commands appear only in their context. Keyboard operation. The ribbon component provides the entries. |
+| `components/ribbon/edit_mode.py` | Edit mode: the layout is changed in the ribbon itself. Banner (Undo, Reset, Cancel, Done), edit page with all commands (group-menu ones dimmed behind a divider, hidden elements dimmed, no collapsing), shield that turns clicks into popovers and drags into moves, command library to drag commands in. Works on a copy; the component saves it on Done. |
 | `components/ribbon/component.py` | Controls the ribbon: which tabs exist, which one is shown, reaction to workbench changes and edit mode. |
 | `components/shortcut_help.py` | Non-modal overview of the Nyro UI shortcuts (reads the shortcuts actually configured); shown once on first activation, otherwise through ?. |
 | `components/ringmenu/model.py` | Data model and validation of the ring menus (no Qt): contexts with conditions (edit mode, kind of selection), entries, second level. |
@@ -47,8 +48,8 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 | `components/timeline/widget.py` | Paints the strip with icons and the movable tip marker; reports click, double-click, context menu and marker moves through signals. |
 | `components/timeline/component.py` | Toolbar at the bottom of the main window, only visible with an active PartDesign body. Updated by document, GUI document and selection observers and window changes; several notifications are combined into one repaint. Moves the tip with FreeCAD's command `PartDesign_MoveTip` (visibility and undo as in FreeCAD). |
 | `prefs/page.py` | Preferences pages *General*, *Ribbon* and *Ring menu* in the group "Nyro UI" (order in `PAGES`, indices in `command_ids.PREFS_PAGE_*` for `Gui.showPreferences`). FreeCAD calls `saveSettings()` of every page; `_apply_later()` then switches the mode or reloads exactly once. |
-| `prefs/layout_editor.py`, `prefs/ring_editor.py`, `prefs/command_picker.py` | Editors for ribbon and ring menus, shared command picker. |
-| `prefs/ribbon_preview.py` | Live preview of a tab in the layout editor: real ribbon widgets under a shield that turns clicks into selection and drags into moves. |
+| `prefs/ring_editor.py`, `prefs/command_picker.py` | Ring menu editor and its command picker. |
+| `prefs/profile.py` | Export, import and reset of the whole setup. |
 | `core/mainwindow.py` | The **only** place that accesses FreeCAD-internal widgets and signals (object names, `workbenchActivated`, `mainWindowClosed`, overlay widgets). |
 | `core/commands.py` | Resolves command IDs to QActions, loads workbenches on demand, fallback actions, shortcut conflicts. |
 | `core/config.py` | Central loading, validation and saving of layout files. |
