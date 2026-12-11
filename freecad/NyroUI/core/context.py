@@ -31,6 +31,14 @@ def edit_type() -> str:
         return ""
 
 
+def active_workbench() -> str:
+    """Name of the active workbench, e.g. "PartDesignWorkbench", or ""."""
+    try:
+        return Gui.activeWorkbench().name()
+    except Exception:
+        return ""
+
+
 def active_object(kind: str):
     """The active container of the active view, e.g. kind "pdbody" or "part"; None if none."""
     doc = Gui.activeDocument()
@@ -51,6 +59,7 @@ class Situation:
     """Snapshot of what the user works on, taken when a context menu opens."""
 
     edit_type: str = ""
+    workbench: str = ""
     selection: str = "none"
     count: int = 0
     objects: list = field(default_factory=list)
@@ -70,7 +79,7 @@ class Situation:
 
 
 def situation() -> Situation:
-    """Edit mode, selection (kind, count, resolved objects) and active body in one call."""
+    """Edit mode, workbench, selection (kind, count, resolved objects) and active body in one call."""
     try:
         # resolve=1: the object that owns the picked element, e.g. the Pad of a face
         # picked through its Body, instead of the top-level container.
@@ -84,6 +93,7 @@ def situation() -> Situation:
         objects.append(entry.Object)
     return Situation(
         edit_type=edit_type(),
+        workbench=active_workbench(),
         selection=selection_kind(),
         count=count,
         objects=objects,

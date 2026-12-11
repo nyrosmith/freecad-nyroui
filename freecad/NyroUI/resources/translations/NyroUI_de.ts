@@ -764,20 +764,40 @@
       <translation>Kante</translation>
     </message>
     <message>
-      <source>Vertex</source>
-      <translation>Punkt</translation>
-    </message>
-    <message>
-      <source>Object</source>
-      <translation>Objekt</translation>
-    </message>
-    <message>
       <source>Views</source>
       <translation>Ansichten</translation>
     </message>
     <message>
       <source>Datums</source>
       <translation>Bezugselemente</translation>
+    </message>
+    <message>
+      <source>Objects</source>
+      <translation>Objekte</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>Objekt</translation>
+    </message>
+    <message>
+      <source>Primitives</source>
+      <translation>Grundkörper</translation>
+    </message>
+    <message>
+      <source>Snap</source>
+      <translation>Fangen</translation>
+    </message>
+    <message>
+      <source>Joints</source>
+      <translation>Gelenke</translation>
+    </message>
+    <message>
+      <source>More joints</source>
+      <translation>Weitere Gelenke</translation>
+    </message>
+    <message>
+      <source>Vertex</source>
+      <translation>Punkt</translation>
     </message>
     <message>
       <source>Solid</source>
@@ -812,10 +832,6 @@
       <translation>Skizzen erstellen, befestigen und prüfen (Sketcher)</translation>
     </message>
     <message>
-      <source>Primitives</source>
-      <translation>Grundkörper</translation>
-    </message>
-    <message>
       <source>Primitive shapes, extrusions and Boolean operations on independent shapes (Part)</source>
       <translation>Grundkörper, Extrusionen und boolesche Operationen mit unabhängigen Formen (Part)</translation>
     </message>
@@ -842,10 +858,6 @@
     <message>
       <source>Combine parts into assemblies with joints (Assembly)</source>
       <translation>Teile mit Gelenken zu Baugruppen zusammenfügen (Assembly)</translation>
-    </message>
-    <message>
-      <source>Joints</source>
-      <translation>Gelenke</translation>
     </message>
     <message>
       <source>Output</source>

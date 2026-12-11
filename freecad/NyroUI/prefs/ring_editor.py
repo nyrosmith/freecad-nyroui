@@ -8,6 +8,7 @@ defined in the JSON file and are shown here read-only.
 
 import copy
 
+import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
 from ..components.ringmenu import component as ringmenu_component
@@ -192,6 +193,8 @@ class RingEditor(QtWidgets.QDialog):
 
 def _condition_text(ring: model.RingContext) -> str:
     parts = []
+    if ring.workbenches:
+        parts.append(", ".join(_workbench_title(w) for w in ring.workbenches))
     if ring.edit_types:
         parts.append(translate("Editing: %s") % ", ".join(ring.edit_types))
     labels = {
@@ -218,3 +221,8 @@ def _condition_text(ring: model.RingContext) -> str:
     if ring.active_body is not None:
         parts.append(translate("Body active") if ring.active_body else translate("No active body"))
     return ", ".join(parts) or translate("Otherwise")
+
+
+def _workbench_title(name: str) -> str:
+    handler = Gui.listWorkbenches().get(name)
+    return (getattr(handler, "MenuText", "") or name) if handler else name

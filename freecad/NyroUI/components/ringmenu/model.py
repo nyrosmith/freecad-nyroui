@@ -3,10 +3,11 @@
 
 JSON structure (resources/layout/ringmenu.json):
 
-    {"contexts": [ CONTEXT, ... ]}       # first matching context wins
+    {"contexts": [ CONTEXT, ... ]}
 
     CONTEXT = {"id", "title", "load"?: [workbench, ...],
                "edit_types"?: [TypeId, ...],      # matches while such an object is edited
+               "workbenches"?: [name, ...],       # only while one of them is active
                "selection"?: "face"|"edge"|"vertex"|"object"|"none",
                "object_types"?: [TypeId, ...],    # every selected object derives from one
                "min_count"?: int, "max_count"?: int,  # number of selected elements
@@ -14,6 +15,10 @@ JSON structure (resources/layout/ringmenu.json):
                "items": [ ITEM, ... ]}
     ITEM    = {"command": id}                      # a FreeCAD command
             | {"title", "items": [ {"command"}, ... ]}   # second level
+
+Which context is used: edit-mode contexts come first, then those of the
+active workbench, then those without "workbenches" (global). Within each of
+these tiers the first matching context in file order wins.
 
 A context without "edit_types" matches outside edit mode only; every other
 condition that is left out matches anything. All given conditions must hold.
@@ -50,6 +55,7 @@ class RingContext:
     load: list = field(default_factory=list)
     edit_types: list = field(default_factory=list)
     selection: Optional[str] = None
+    workbenches: list = field(default_factory=list)
     object_types: list = field(default_factory=list)
     min_count: Optional[int] = None
     max_count: Optional[int] = None
@@ -60,6 +66,8 @@ class RingContext:
             if now.edit_type not in self.edit_types:
                 return False
         elif now.edit_type:
+            return False
+        if self.workbenches and now.workbench not in self.workbenches:
             return False
         if self.selection is not None and self.selection != now.selection:
             return False
@@ -77,10 +85,23 @@ class RingLayout:
     contexts: list = field(default_factory=list)
 
     def context_for(self, now: Situation) -> Optional[RingContext]:
-        for ring in self.contexts:
+        for ring in sorted(self.contexts, key=_tier):  # stable: file order within a tier
             if ring.matches(now):
                 return ring
         return None
+
+
+def _tier(ring: RingContext) -> int:
+    if ring.edit_types:
+        return 0
+    return 1 if ring.workbenches else 2
+
+
+def _strings(data, key: str, where: str) -> list:
+    values = list(optional(data, key, list, [], where))
+    if not all(isinstance(v, str) and v for v in values):
+        raise ConfigError("%s: '%s' must hold non-empty strings" % (where, key))
+    return values
 
 
 def _parse_item(data, where: str, depth: int) -> RingItem:
@@ -106,9 +127,7 @@ def _parse_context(data, where: str) -> RingContext:
     selection = optional(data, "selection", str, None, where)
     if selection is not None and selection not in SELECTION_KINDS:
         raise ConfigError("%s: invalid selection '%s'" % (where, selection))
-    object_types = list(optional(data, "object_types", list, [], where))
-    if not all(isinstance(t, str) and t for t in object_types):
-        raise ConfigError("%s: object types must be non-empty strings" % where)
+    object_types = _strings(data, "object_types", where)
     min_count = _count(data, "min_count", where)
     max_count = _count(data, "max_count", where)
     if min_count is not None and max_count is not None and min_count > max_count:
@@ -118,8 +137,9 @@ def _parse_context(data, where: str) -> RingContext:
         title=require(data, "title", str, where),
         items=[_parse_item(i, "%s/item %d" % (where, n), 0) for n, i in enumerate(items)],
         load=list(optional(data, "load", list, [], where)),
-        edit_types=list(optional(data, "edit_types", list, [], where)),
+        edit_types=_strings(data, "edit_types", where),
         selection=selection,
+        workbenches=_strings(data, "workbenches", where),
         object_types=object_types,
         min_count=min_count,
         max_count=max_count,
@@ -166,6 +186,8 @@ def to_dict(layout: RingLayout) -> dict:
             data["load"] = list(ring.load)
         if ring.edit_types:
             data["edit_types"] = list(ring.edit_types)
+        if ring.workbenches:
+            data["workbenches"] = list(ring.workbenches)
         if ring.selection is not None:
             data["selection"] = ring.selection
         if ring.object_types:

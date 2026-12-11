@@ -35,7 +35,7 @@ The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI resto
 
 ## Ring menu
 
-The ring menu opens at the mouse position with the commands that fit the situation: sketch editing, a selected face, edge, vertex or object, or general commands.
+The ring menu opens at the mouse position with the commands that fit the situation: sketch editing, what is selected (sketch, body, feature, face, edge, vertex, object) and the active workbench. Part Design, Part, Draft and Assembly have rings of their own; other workbenches get general rings.
 
 - The commands are round icon buttons close to the mouse; the center shows the name of the button under the mouse.
 - Click a button to run it. Faster: hold the shortcut, point at a button and release the key. Released anywhere else, the menu stays open.

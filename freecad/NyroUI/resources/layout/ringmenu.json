@@ -65,6 +65,9 @@
     {
       "id": "sketches",
       "title": "Sketches",
+      "workbenches": [
+        "PartDesignWorkbench"
+      ],
       "selection": "object",
       "object_types": [
         "Sketcher::SketchObject"
@@ -101,6 +104,10 @@
     {
       "id": "sketch",
       "title": "Sketch",
+      "workbenches": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
       "selection": "object",
       "object_types": [
         "Sketcher::SketchObject"
@@ -140,6 +147,9 @@
     {
       "id": "body",
       "title": "Body",
+      "workbenches": [
+        "PartDesignWorkbench"
+      ],
       "selection": "object",
       "object_types": [
         "PartDesign::Body"
@@ -176,6 +186,9 @@
     {
       "id": "feature",
       "title": "Feature",
+      "workbenches": [
+        "PartDesignWorkbench"
+      ],
       "selection": "object",
       "object_types": [
         "PartDesign::Feature"
@@ -223,8 +236,11 @@
       ]
     },
     {
-      "id": "face",
+      "id": "pd_face",
       "title": "Face",
+      "workbenches": [
+        "PartDesignWorkbench"
+      ],
       "selection": "face",
       "load": [
         "PartDesignWorkbench",
@@ -258,8 +274,11 @@
       ]
     },
     {
-      "id": "edge",
+      "id": "pd_edge",
       "title": "Edge",
+      "workbenches": [
+        "PartDesignWorkbench"
+      ],
       "selection": "edge",
       "load": [
         "PartDesignWorkbench",
@@ -284,64 +303,13 @@
       ]
     },
     {
-      "id": "vertex",
-      "title": "Vertex",
-      "selection": "vertex",
-      "load": [
-        "PartDesignWorkbench",
-        "SketcherWorkbench"
-      ],
-      "items": [
-        {
-          "command": "Std_Measure"
-        },
-        {
-          "command": "Std_ViewFitSelection"
-        },
-        {
-          "command": "Std_ToggleVisibility"
-        }
-      ]
-    },
-    {
-      "id": "object",
-      "title": "Object",
-      "selection": "object",
-      "load": [
-        "PartDesignWorkbench",
-        "SketcherWorkbench"
-      ],
-      "items": [
-        {
-          "command": "Std_ToggleVisibility"
-        },
-        {
-          "command": "Std_ViewFitSelection"
-        },
-        {
-          "command": "Std_Placement"
-        },
-        {
-          "command": "Std_SetAppearance"
-        },
-        {
-          "command": "Std_ToggleTransparency"
-        },
-        {
-          "command": "Std_Measure"
-        },
-        {
-          "command": "Std_Delete"
-        },
-        {
-          "command": "PartDesign_NewSketch"
-        }
-      ]
-    },
-    {
-      "id": "general_body",
+      "id": "pd_general_body",
       "title": "General",
+      "workbenches": [
+        "PartDesignWorkbench"
+      ],
       "active_body": true,
+      "selection": "none",
       "load": [
         "PartDesignWorkbench",
         "SketcherWorkbench"
@@ -411,8 +379,12 @@
       ]
     },
     {
-      "id": "general",
+      "id": "pd_general",
       "title": "General",
+      "workbenches": [
+        "PartDesignWorkbench"
+      ],
+      "selection": "none",
       "load": [
         "PartDesignWorkbench",
         "SketcherWorkbench"
@@ -422,10 +394,633 @@
           "command": "PartDesign_Body"
         },
         {
+          "command": "PartDesign_NewSketch"
+        },
+        {
           "command": "Std_ViewFitAll"
         },
         {
-          "command": "PartDesign_NewSketch"
+          "command": "Std_Measure"
+        },
+        {
+          "title": "Views",
+          "items": [
+            {
+              "command": "Std_ViewIsometric"
+            },
+            {
+              "command": "Std_ViewFront"
+            },
+            {
+              "command": "Std_ViewTop"
+            },
+            {
+              "command": "Std_ViewRight"
+            },
+            {
+              "command": "Std_ViewRear"
+            },
+            {
+              "command": "Std_ViewBottom"
+            },
+            {
+              "command": "Std_ViewLeft"
+            }
+          ]
+        },
+        {
+          "command": "Std_DrawStyle"
+        },
+        {
+          "command": "Part_SelectFilter"
+        }
+      ]
+    },
+    {
+      "id": "part_profile",
+      "title": "Profile",
+      "workbenches": [
+        "PartWorkbench"
+      ],
+      "selection": "object",
+      "object_types": [
+        "Part::Part2DObject"
+      ],
+      "max_count": 1,
+      "load": [
+        "PartWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Part_Extrude"
+        },
+        {
+          "command": "Part_Revolve"
+        },
+        {
+          "command": "Part_MakeFace"
+        },
+        {
+          "command": "Sketcher_EditSketch"
+        },
+        {
+          "command": "Sketcher_MapSketch"
+        },
+        {
+          "command": "Part_Mirror"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        },
+        {
+          "command": "Std_Delete"
+        }
+      ]
+    },
+    {
+      "id": "part_objects",
+      "title": "Objects",
+      "workbenches": [
+        "PartWorkbench"
+      ],
+      "selection": "object",
+      "min_count": 2,
+      "load": [
+        "PartWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Part_Cut"
+        },
+        {
+          "command": "Part_Fuse"
+        },
+        {
+          "command": "Part_Common"
+        },
+        {
+          "command": "Part_Section"
+        },
+        {
+          "command": "Part_Loft"
+        },
+        {
+          "command": "Part_CompCompoundTools"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        },
+        {
+          "command": "Std_Delete"
+        }
+      ]
+    },
+    {
+      "id": "part_face",
+      "title": "Face",
+      "workbenches": [
+        "PartWorkbench"
+      ],
+      "selection": "face",
+      "load": [
+        "PartWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Sketcher_NewSketch"
+        },
+        {
+          "command": "Part_Extrude"
+        },
+        {
+          "command": "Part_CompOffset"
+        },
+        {
+          "command": "Part_Thickness"
+        },
+        {
+          "command": "Std_AlignToSelection"
+        },
+        {
+          "command": "Std_Measure"
+        }
+      ]
+    },
+    {
+      "id": "part_edge",
+      "title": "Edge",
+      "workbenches": [
+        "PartWorkbench"
+      ],
+      "selection": "edge",
+      "load": [
+        "PartWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Part_Fillet"
+        },
+        {
+          "command": "Part_Chamfer"
+        },
+        {
+          "command": "Std_Measure"
+        },
+        {
+          "command": "Std_ViewFitSelection"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        }
+      ]
+    },
+    {
+      "id": "part_object",
+      "title": "Object",
+      "workbenches": [
+        "PartWorkbench"
+      ],
+      "selection": "object",
+      "load": [
+        "PartWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Std_Placement"
+        },
+        {
+          "command": "Part_Mirror"
+        },
+        {
+          "command": "Part_Scale"
+        },
+        {
+          "command": "Part_Fillet"
+        },
+        {
+          "command": "Part_Chamfer"
+        },
+        {
+          "command": "Std_SetAppearance"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        },
+        {
+          "command": "Std_Delete"
+        }
+      ]
+    },
+    {
+      "id": "part_general",
+      "title": "General",
+      "workbenches": [
+        "PartWorkbench"
+      ],
+      "selection": "none",
+      "load": [
+        "PartWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "title": "Primitives",
+          "items": [
+            {
+              "command": "Part_Box"
+            },
+            {
+              "command": "Part_Cylinder"
+            },
+            {
+              "command": "Part_Sphere"
+            },
+            {
+              "command": "Part_Cone"
+            },
+            {
+              "command": "Part_Torus"
+            },
+            {
+              "command": "Part_Tube"
+            },
+            {
+              "command": "Part_Primitives"
+            }
+          ]
+        },
+        {
+          "command": "Sketcher_NewSketch"
+        },
+        {
+          "command": "Std_ViewFitAll"
+        },
+        {
+          "command": "Std_Measure"
+        },
+        {
+          "title": "Views",
+          "items": [
+            {
+              "command": "Std_ViewIsometric"
+            },
+            {
+              "command": "Std_ViewFront"
+            },
+            {
+              "command": "Std_ViewTop"
+            },
+            {
+              "command": "Std_ViewRight"
+            },
+            {
+              "command": "Std_ViewRear"
+            },
+            {
+              "command": "Std_ViewBottom"
+            },
+            {
+              "command": "Std_ViewLeft"
+            }
+          ]
+        },
+        {
+          "command": "Std_DrawStyle"
+        },
+        {
+          "command": "Part_Builder"
+        },
+        {
+          "command": "Part_SelectFilter"
+        }
+      ]
+    },
+    {
+      "id": "draft_object",
+      "title": "Object",
+      "workbenches": [
+        "DraftWorkbench"
+      ],
+      "selection": "object",
+      "load": [
+        "DraftWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Draft_Move"
+        },
+        {
+          "command": "Draft_Rotate"
+        },
+        {
+          "command": "Draft_Scale"
+        },
+        {
+          "command": "Draft_Offset"
+        },
+        {
+          "command": "Draft_Mirror"
+        },
+        {
+          "command": "Draft_ArrayTools"
+        },
+        {
+          "command": "Draft_Edit"
+        },
+        {
+          "command": "Std_Delete"
+        }
+      ]
+    },
+    {
+      "id": "draft_general",
+      "title": "General",
+      "workbenches": [
+        "DraftWorkbench"
+      ],
+      "selection": "none",
+      "load": [
+        "DraftWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Draft_Line"
+        },
+        {
+          "command": "Draft_Wire"
+        },
+        {
+          "command": "Draft_ArcTools"
+        },
+        {
+          "command": "Draft_Circle"
+        },
+        {
+          "command": "Draft_Rectangle"
+        },
+        {
+          "command": "Draft_Text"
+        },
+        {
+          "command": "Draft_Dimension"
+        },
+        {
+          "title": "Snap",
+          "items": [
+            {
+              "command": "Draft_Snap_Lock"
+            },
+            {
+              "command": "Draft_Snap_Endpoint"
+            },
+            {
+              "command": "Draft_Snap_Midpoint"
+            },
+            {
+              "command": "Draft_Snap_Center"
+            },
+            {
+              "command": "Draft_Snap_Intersection"
+            },
+            {
+              "command": "Draft_Snap_Perpendicular"
+            },
+            {
+              "command": "Draft_Snap_Ortho"
+            },
+            {
+              "command": "Draft_Snap_Grid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assembly_selection",
+      "title": "Joints",
+      "workbenches": [
+        "AssemblyWorkbench"
+      ],
+      "min_count": 1,
+      "load": [
+        "AssemblyWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Assembly_CreateJointFixed"
+        },
+        {
+          "command": "Assembly_CreateJointRevolute"
+        },
+        {
+          "command": "Assembly_CreateJointCylindrical"
+        },
+        {
+          "command": "Assembly_CreateJointSlider"
+        },
+        {
+          "command": "Assembly_CreateJointBall"
+        },
+        {
+          "command": "Assembly_CreateJointDistance"
+        },
+        {
+          "title": "More joints",
+          "items": [
+            {
+              "command": "Assembly_CreateJointParallel"
+            },
+            {
+              "command": "Assembly_CreateJointPerpendicular"
+            },
+            {
+              "command": "Assembly_CreateJointAngle"
+            },
+            {
+              "command": "Assembly_CreateJointRigidGroup"
+            },
+            {
+              "command": "Assembly_CreateJointRackPinion"
+            },
+            {
+              "command": "Assembly_CreateJointScrew"
+            },
+            {
+              "command": "Assembly_CreateJointGearBelt"
+            }
+          ]
+        },
+        {
+          "command": "Assembly_ToggleGrounded"
+        }
+      ]
+    },
+    {
+      "id": "assembly_general",
+      "title": "General",
+      "workbenches": [
+        "AssemblyWorkbench"
+      ],
+      "selection": "none",
+      "load": [
+        "AssemblyWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Assembly_Insert"
+        },
+        {
+          "command": "Assembly_CreateAssembly"
+        },
+        {
+          "command": "Assembly_SolveAssembly"
+        },
+        {
+          "command": "Std_ViewFitAll"
+        },
+        {
+          "title": "Views",
+          "items": [
+            {
+              "command": "Std_ViewIsometric"
+            },
+            {
+              "command": "Std_ViewFront"
+            },
+            {
+              "command": "Std_ViewTop"
+            },
+            {
+              "command": "Std_ViewRight"
+            },
+            {
+              "command": "Std_ViewRear"
+            },
+            {
+              "command": "Std_ViewBottom"
+            },
+            {
+              "command": "Std_ViewLeft"
+            }
+          ]
+        },
+        {
+          "command": "Assembly_CreateView"
+        },
+        {
+          "command": "Assembly_CreateBom"
+        },
+        {
+          "command": "Assembly_CreateSimulation"
+        }
+      ]
+    },
+    {
+      "id": "face",
+      "title": "Face",
+      "selection": "face",
+      "load": [
+        "PartWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Std_Measure"
+        },
+        {
+          "command": "Std_AlignToSelection"
+        },
+        {
+          "command": "Std_ViewFitSelection"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        }
+      ]
+    },
+    {
+      "id": "edge",
+      "title": "Edge",
+      "selection": "edge",
+      "load": [
+        "PartWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Std_Measure"
+        },
+        {
+          "command": "Std_ViewFitSelection"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        }
+      ]
+    },
+    {
+      "id": "vertex",
+      "title": "Vertex",
+      "selection": "vertex",
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Std_Measure"
+        },
+        {
+          "command": "Std_ViewFitSelection"
+        },
+        {
+          "command": "Std_ToggleVisibility"
+        }
+      ]
+    },
+    {
+      "id": "object",
+      "title": "Object",
+      "selection": "object",
+      "load": [
+        "PartWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Std_ToggleVisibility"
+        },
+        {
+          "command": "Std_ViewFitSelection"
+        },
+        {
+          "command": "Std_Placement"
+        },
+        {
+          "command": "Std_SetAppearance"
+        },
+        {
+          "command": "Std_ToggleTransparency"
+        },
+        {
+          "command": "Std_Measure"
+        },
+        {
+          "command": "Std_Delete"
+        }
+      ]
+    },
+    {
+      "id": "general",
+      "title": "General",
+      "load": [
+        "PartWorkbench"
+      ],
+      "items": [
+        {
+          "command": "Std_ViewFitAll"
         },
         {
           "command": "Std_Measure"
