@@ -12,6 +12,7 @@ init_gui.py ──► gui_commands.py (commands, menu entries)
             ──► mode.py ──► components/chrome.py
                          ├► components/theme/component.py
                          ├► components/overlay.py
+                         ├► components/tree_style.py (+ tree_rollback.py)
                          ├► components/ribbon/component.py
                          ├► components/ringmenu/component.py
                          └► components/face_edit.py

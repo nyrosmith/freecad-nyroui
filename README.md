@@ -53,7 +53,7 @@ Requires **FreeCAD 26.3 or newer**; no additional Python packages.
 
 ## Status
 
-Version 1.0, tested on Linux. Windows and macOS have not been tested yet. Bug reports and feedback are welcome in [Issues](https://github.com/nyrosmith/freecad-nyroui/issues).
+Version 1.1, tested on Linux. Windows and macOS have not been tested yet. Bug reports and feedback are welcome in [Issues](https://github.com/nyrosmith/freecad-nyroui/issues).
 
 ## Related projects
 
