@@ -37,9 +37,10 @@ The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI resto
 
 The ring menu opens at the mouse position with the commands that fit the situation: sketch editing, a selected face, edge, vertex or object, or general commands.
 
-- Click an entry to run it. The direction from the center counts, so the entry does not have to be hit exactly.
-- Faster: hold the shortcut, move the mouse towards the entry and release the key.
-- Entries with › open a second level. The center goes back or closes the menu; `Esc` or a right click also closes it.
+- The commands are round icon buttons close to the mouse; the center shows the name of the button under the mouse.
+- Click a button to run it. Faster: hold the shortcut, point at a button and release the key. Released anywhere else, the menu stays open.
+- Buttons with three dots on their outer side have a second level: a click opens it as a fan on an outer circle. A click on the center or on empty space, `Esc` or `Backspace` close the fan, or the menu if no fan is open; a right click or a click outside closes the whole menu.
+- Near a screen edge the menu moves inwards, so every fan fits on the screen.
 - Only the side buttons (back/forward) can be used as mouse button: depending on the navigation style, the right and middle buttons already rotate, pan or open the context menu.
 
 ## Configuration

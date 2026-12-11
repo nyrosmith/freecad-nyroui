@@ -1,10 +1,16 @@
 # SPDX-License-Identifier: MIT
 """The radial menu widget.
 
-Items are arranged clockwise starting at the top. The item in the direction
-of the mouse is highlighted, so a quick flick plus click (or releasing the
-trigger key) selects it. The center closes the menu or, in a submenu, goes
-back one level.
+Round icon buttons are arranged clockwise starting at the top, close to the
+mouse. The center shows the name of the button under the mouse, or the
+title of the ring. Only a click on a button (or releasing the trigger key
+over one) runs it.
+
+A button with a second level carries three small dots on its outer side. A
+click on it opens its entries as a fan on an outer circle, centered on the
+button's direction; the inner ring stays visible. A click on the center or on
+empty space, Esc or Backspace close the fan, or the menu if no fan is open.
+A right click or a click outside closes the whole menu.
 """
 
 import math
@@ -13,18 +19,22 @@ from typing import Optional
 
 from PySide import QtCore, QtGui, QtWidgets
 
-from ...core.palette import Colors
+from ...core.palette import Colors, elevated, mix
 
-ITEM_RADIUS = 108
-CENTER_RADIUS = 28
-CHIP_HEIGHT = 30
-CHIP_MAX_WIDTH = 180
-ICON_SIZE = 20
-MARGIN = 12
-FLICK_DISTANCE = 12
-CHIP_PAD_LEFT = 10
-CHIP_GAP = 6
-CHIP_PAD_RIGHT = 12
+RING_RADIUS = 68      # from the center to the middle of a button
+FAN_RADIUS = 116      # the same for the buttons of an open fan
+BUTTON_RADIUS = 20
+BUTTON_GAP = 8        # between neighbouring buttons of a fan
+FAN_MAX_SPREAD = 300  # degrees; larger fans move outwards instead
+ICON_SIZE = 22
+CENTER_RADIUS = 40    # disc behind the name in the center
+HIT_SLACK = 3         # a click this close to a button still hits it
+DOT_RADIUS = 2
+DOT_DISTANCE = BUTTON_RADIUS + 6   # from the middle of the button
+DOT_SPACING = 16      # degrees between the three dots, seen from the button
+MARGIN = 4
+LABEL_LINES = 3
+DIMMED_OPACITY = 0.3  # icons of the other ring buttons while a fan is open
 
 
 @dataclass
@@ -53,13 +63,19 @@ class RingMenu(QtWidgets.QWidget):
         self.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setMouseTracking(True)
         self._colors = colors
+        self._surface = elevated(colors)
         self._trigger_key = trigger_key
-        self._stack = [(title, entries)]
-        self._hover = -1
-        self._origin = QtCore.QPoint()
-        self._moved = False
-        self._font = QtGui.QFont(self.font())
-        half = ITEM_RADIUS + CHIP_MAX_WIDTH + MARGIN
+        self._title = title
+        self._entries = entries
+        self._open = -1             # index of the ring button whose fan is open
+        self._hover = None          # ("ring", index), ("fan", index) or None
+        # Room for the widest fan, so it never ends up off screen: near a
+        # screen edge the whole menu moves inwards instead.
+        reach = RING_RADIUS + BUTTON_RADIUS
+        for entry in entries:
+            if entry.children:
+                reach = max(reach, _fan_layout(len(_fan_entries(entry)))[0] + BUTTON_RADIUS)
+        half = reach + MARGIN
         self.setFixedSize(2 * half, 2 * half)
 
     # Showing --------------------------------------------------------------
@@ -72,72 +88,76 @@ class RingMenu(QtWidgets.QWidget):
         top_left.setY(max(area.top(), min(top_left.y(), area.bottom() - self.height())))
         self.move(top_left)
         self._update_mask()
-        self._origin = global_pos - top_left
         self.show()
         self.activateWindow()
         self.setFocus()
 
     def _update_mask(self) -> None:
-        """Restricts the window to the ring and the chips.
+        """Restricts the window to what is drawn.
 
         Without a compositing window manager, translucent windows are drawn
-        with a black background; the mask keeps the corners transparent there.
+        with a black background; the mask keeps everything else transparent.
         """
-        center = self._center()
-        radius = ITEM_RADIUS + 9
-        region = QtGui.QRegion(int(center.x() - radius), int(center.y() - radius),
-                               2 * radius, 2 * radius, QtGui.QRegion.RegionType.Ellipse)
-        for index in range(len(self._entries)):
-            path = QtGui.QPainterPath()
-            path.addRoundedRect(self._chip_rect(index).adjusted(-1, -1, 1, 1), CHIP_HEIGHT / 2 + 1, CHIP_HEIGHT / 2 + 1)
-            region = region.united(QtGui.QRegion(path.toFillPolygon().toPolygon()))
+        region = _disc(self._center(), CENTER_RADIUS + 1)
+        for index, entry in enumerate(self._entries):
+            region = region.united(_disc(self._ring_center(index), BUTTON_RADIUS + 1))
+            if entry.children and self._open < 0:
+                for dot in self._dots(index):
+                    region = region.united(_disc(dot, DOT_RADIUS + 1))
+        for index in range(len(self._fan())):
+            region = region.united(_disc(self._fan_center(index), BUTTON_RADIUS + 1))
         self.setMask(region)
 
     # Geometry ---------------------------------------------------------------
 
-    @property
-    def _entries(self) -> list:
-        return self._stack[-1][1]
-
-    @property
-    def _title(self) -> str:
-        return self._stack[-1][0]
-
     def _center(self) -> QtCore.QPointF:
         return QtCore.QPointF(self.width() / 2, self.height() / 2)
 
-    def _angle(self, index: int) -> float:
+    def _ring_angle(self, index: int) -> float:
         return -math.pi / 2 + 2 * math.pi * index / max(1, len(self._entries))
 
-    def _chip_rect(self, index: int) -> QtCore.QRectF:
-        entry = self._entries[index]
-        metrics = QtGui.QFontMetrics(self._font)
-        suffix = " \u203a" if entry.children else ""
-        padding = CHIP_PAD_LEFT + ICON_SIZE + CHIP_GAP + CHIP_PAD_RIGHT
-        text_width = min(metrics.horizontalAdvance(entry.text + suffix) + 2, CHIP_MAX_WIDTH - padding)
-        width = padding + text_width
+    def _point(self, angle: float, radius: float) -> QtCore.QPointF:
         center = self._center()
-        angle = self._angle(index)
-        ax = center.x() + ITEM_RADIUS * math.cos(angle)
-        ay = center.y() + ITEM_RADIUS * math.sin(angle)
-        # Chips on the sides grow outwards from the ring, so they never overlap.
-        if math.cos(angle) > 0.35:
-            left = ax - CHIP_HEIGHT / 2
-        elif math.cos(angle) < -0.35:
-            left = ax + CHIP_HEIGHT / 2 - width
-        else:
-            left = ax - width / 2
-        return QtCore.QRectF(left, ay - CHIP_HEIGHT / 2, width, CHIP_HEIGHT)
+        return QtCore.QPointF(center.x() + radius * math.cos(angle), center.y() + radius * math.sin(angle))
 
-    def _index_at(self, pos: QtCore.QPointF) -> int:
-        """Item in the direction of pos; -1 inside the center circle."""
-        center = self._center()
-        dx, dy = pos.x() - center.x(), pos.y() - center.y()
-        if math.hypot(dx, dy) <= CENTER_RADIUS or not self._entries:
-            return -1
-        count = len(self._entries)
-        angle = (math.atan2(dy, dx) + math.pi / 2) % (2 * math.pi)
-        return int(round(angle / (2 * math.pi / count))) % count
+    def _ring_center(self, index: int) -> QtCore.QPointF:
+        return self._point(self._ring_angle(index), RING_RADIUS)
+
+    def _fan(self) -> list:
+        return _fan_entries(self._entries[self._open]) if self._open >= 0 else []
+
+    def _fan_center(self, index: int) -> QtCore.QPointF:
+        count = len(self._fan())
+        radius, step = _fan_layout(count)
+        angle = self._ring_angle(self._open) + (index - (count - 1) / 2) * step
+        return self._point(angle, radius)
+
+    def _dots(self, index: int) -> list:
+        """Three dots on the outer side of a ring button with a second level."""
+        button = self._ring_center(index)
+        angle = self._ring_angle(index)
+        dots = []
+        for k in (-1, 0, 1):
+            a = angle + math.radians(k * DOT_SPACING)
+            dots.append(QtCore.QPointF(button.x() + DOT_DISTANCE * math.cos(a),
+                                       button.y() + DOT_DISTANCE * math.sin(a)))
+        return dots
+
+    def _hit(self, pos: QtCore.QPointF):
+        """("fan", index) or ("ring", index) of the button under pos, else None."""
+        for index in range(len(self._fan())):
+            if _distance(pos, self._fan_center(index)) <= BUTTON_RADIUS + HIT_SLACK:
+                return ("fan", index)
+        for index in range(len(self._entries)):
+            if _distance(pos, self._ring_center(index)) <= BUTTON_RADIUS + HIT_SLACK:
+                return ("ring", index)
+        return None
+
+    def _entry(self, target) -> Optional[Entry]:
+        if target is None:
+            return None
+        kind, index = target
+        return self._fan()[index] if kind == "fan" else self._entries[index]
 
     # Painting -----------------------------------------------------------------
 
@@ -145,67 +165,71 @@ class RingMenu(QtWidgets.QWidget):
         c = self._colors
         painter = QtGui.QPainter(self)
         painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
-        painter.setFont(self._font)
         center = self._center()
 
-        ring = QtGui.QColor(c.window)
-        ring.setAlpha(215)
         painter.setPen(QtGui.QPen(c.border, 1))
-        painter.setBrush(ring)
-        painter.drawEllipse(center, ITEM_RADIUS + 8, ITEM_RADIUS + 8)
-
-        if self._hover >= 0:
-            pen = QtGui.QPen(c.accent, 3)
-            pen.setCapStyle(QtCore.Qt.PenCapStyle.RoundCap)
-            painter.setPen(pen)
-            target = self._chip_rect(self._hover).center()
-            direction = target - center
-            length = math.hypot(direction.x(), direction.y()) or 1
-            start = center + direction * (CENTER_RADIUS / length)
-            painter.drawLine(start, center + direction * ((length - CHIP_HEIGHT / 2) / length))
-
-        for index, entry in enumerate(self._entries):
-            self._paint_chip(painter, index, entry)
-
-        painter.setPen(QtGui.QPen(c.border, 1))
-        painter.setBrush(c.window)
+        painter.setBrush(self._surface)
         painter.drawEllipse(center, CENTER_RADIUS, CENTER_RADIUS)
-        painter.setPen(c.muted_text)
-        label = "←" if len(self._stack) > 1 else "✕"
-        painter.drawText(QtCore.QRectF(center.x() - CENTER_RADIUS, center.y() - CENTER_RADIUS,
-                                       2 * CENTER_RADIUS, 2 * CENTER_RADIUS),
-                         QtCore.Qt.AlignmentFlag.AlignCenter, label)
-        title_rect = QtCore.QRectF(0, center.y() + CENTER_RADIUS + 2, self.width(), 18)
-        painter.drawText(title_rect, QtCore.Qt.AlignmentFlag.AlignHCenter, self._title)
+        for index, entry in enumerate(self._entries):
+            hovered = self._hover == ("ring", index)
+            # With a fan open, the other ring buttons step back (still clickable).
+            dimmed = self._open >= 0 and index != self._open and not hovered
+            self._paint_button(painter, self._ring_center(index), entry, hovered, index == self._open, dimmed)
+            if entry.children and self._open < 0:
+                painter.setPen(QtCore.Qt.PenStyle.NoPen)
+                painter.setBrush(c.accent if hovered and entry.enabled else c.muted_text)
+                for dot in self._dots(index):
+                    painter.drawEllipse(dot, DOT_RADIUS, DOT_RADIUS)
+        for index, entry in enumerate(self._fan()):
+            self._paint_button(painter, self._fan_center(index), entry, self._hover == ("fan", index), False)
+        self._paint_label(painter, center)
 
-    def _paint_chip(self, painter, index: int, entry: Entry) -> None:
+    def _paint_button(self, painter, center: QtCore.QPointF, entry: Entry, hovered: bool, is_open: bool,
+                      dimmed: bool = False) -> None:
         c = self._colors
-        rect = self._chip_rect(index)
-        hovered = index == self._hover and entry.enabled
-        painter.setPen(QtGui.QPen(c.accent if hovered else c.border, 1.5 if hovered else 1))
-        painter.setBrush(c.hover if hovered else c.window)
-        painter.drawRoundedRect(rect, CHIP_HEIGHT / 2, CHIP_HEIGHT / 2)
+        active = (hovered or is_open) and entry.enabled
+        border = mix(c.border, self._surface, 0.6) if dimmed else c.border
+        painter.setPen(QtGui.QPen(c.accent if active else border, 1.5 if active else 1))
+        painter.setBrush(mix(self._surface, c.accent, 0.22) if active else self._surface)
+        painter.drawEllipse(center, BUTTON_RADIUS, BUTTON_RADIUS)
         mode = QtGui.QIcon.Mode.Normal if entry.enabled else QtGui.QIcon.Mode.Disabled
-        icon_rect = QtCore.QRect(int(rect.left() + CHIP_PAD_LEFT), int(rect.center().y() - ICON_SIZE / 2),
+        icon_rect = QtCore.QRect(int(center.x() - ICON_SIZE / 2), int(center.y() - ICON_SIZE / 2),
                                  ICON_SIZE, ICON_SIZE)
+        # Only the icon fades: a translucent button would show black on
+        # desktops without compositing.
+        painter.setOpacity(DIMMED_OPACITY if dimmed else 1.0)
         entry.icon.paint(painter, icon_rect, QtCore.Qt.AlignmentFlag.AlignCenter, mode)
-        text_rect = rect.adjusted(ICON_SIZE + 16, 0, -10, 0)
-        metrics = QtGui.QFontMetrics(self._font)
-        text = metrics.elidedText(entry.text, QtCore.Qt.TextElideMode.ElideRight, int(text_rect.width()))
-        if entry.children:
-            text += " ›"
-        painter.setPen(c.text if entry.enabled else c.muted_text)
-        painter.drawText(text_rect, QtCore.Qt.AlignmentFlag.AlignVCenter | QtCore.Qt.AlignmentFlag.AlignLeft, text)
+        painter.setOpacity(1.0)
+
+    def _paint_label(self, painter, center: QtCore.QPointF) -> None:
+        c = self._colors
+        entry = self._entry(self._hover)
+        if entry is None and self._open >= 0:
+            entry = self._entries[self._open]
+        if entry is not None:
+            text = entry.text
+            painter.setPen(c.text if entry.enabled else c.muted_text)
+        else:
+            text = self._title
+            painter.setPen(c.muted_text)
+        font = QtGui.QFont(self.font())
+        painter.setFont(font)
+        side = CENTER_RADIUS * 2 * 0.78  # largest square-ish text box inside the disc
+        rect = QtCore.QRectF(center.x() - side / 2, center.y() - side / 2, side, side)
+        painter.drawText(rect, QtCore.Qt.AlignmentFlag.AlignCenter | QtCore.Qt.TextFlag.TextWordWrap,
+                         _fit_lines(text, QtGui.QFontMetrics(font), int(side)))
 
     # Interaction ---------------------------------------------------------------------
 
     def mouseMoveEvent(self, event) -> None:  # noqa: N802 - Qt API
-        pos = event.position()
-        if (pos - QtCore.QPointF(self._origin)).manhattanLength() > FLICK_DISTANCE:
-            self._moved = True
-        index = self._index_at(pos)
-        if index != self._hover:
-            self._hover = index
+        self._set_hover(self._hit(event.position()))
+
+    def leaveEvent(self, _event) -> None:  # noqa: N802 - Qt API
+        self._set_hover(None)
+
+    def _set_hover(self, target) -> None:
+        if target != self._hover:
+            self._hover = target
             self.update()
 
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802 - Qt API
@@ -215,42 +239,48 @@ class RingMenu(QtWidgets.QWidget):
         if event.button() != QtCore.Qt.MouseButton.LeftButton:
             return
         if not self.rect().contains(event.position().toPoint()):
-            self.close()
+            self.close()  # click outside the popup
             return
-        self._choose(self._index_at(event.position()))
+        target = self._hit(event.position())
+        if target is not None:
+            self._choose(target)
+        else:
+            self._back()  # center or empty space
 
     def keyPressEvent(self, event) -> None:  # noqa: N802 - Qt API
-        if event.key() == QtCore.Qt.Key.Key_Escape:
-            self.close()
-        elif event.key() in (QtCore.Qt.Key.Key_Return, QtCore.Qt.Key.Key_Enter):
+        # Esc and Backspace close an open fan first, then the menu.
+        if event.key() in (QtCore.Qt.Key.Key_Escape, QtCore.Qt.Key.Key_Backspace):
+            self._back()
+        elif event.key() in (QtCore.Qt.Key.Key_Return, QtCore.Qt.Key.Key_Enter) and self._hover is not None:
             self._choose(self._hover)
 
     def keyReleaseEvent(self, event) -> None:  # noqa: N802 - Qt API
-        # Marking-menu behaviour: hold the trigger key, point, release.
+        # Hold the trigger key, point at a button, release: runs it (or opens
+        # its fan). Released anywhere else, the ring stays open for a click.
         if event.isAutoRepeat() or event.key() != self._trigger_key:
             return
-        if self._moved and self._hover >= 0:
+        if self._hover is not None:
             self._choose(self._hover)
 
-    def _choose(self, index: int) -> None:
-        if index < 0:
-            if len(self._stack) > 1:
-                self._stack.pop()
-                self._hover = -1
-                self._update_mask()
-                self.update()
-            else:
-                self.close()
+    def _back(self) -> None:
+        if self._open >= 0:
+            self._set_open(-1)
+        else:
+            self.close()
+
+    def _set_open(self, index: int) -> None:
+        self._open = index
+        self._hover = self._hit(QtCore.QPointF(self.mapFromGlobal(QtGui.QCursor.pos())))
+        self._update_mask()
+        self.update()
+
+    def _choose(self, target) -> None:
+        entry = self._entry(target)
+        if entry is None or not entry.enabled:
             return
-        entry = self._entries[index]
-        if not entry.enabled:
-            return
-        if entry.children:
-            self._stack.append((entry.text, entry.children))
-            self._hover = -1
-            self._moved = False
-            self._update_mask()
-            self.update()
+        kind, index = target
+        if kind == "ring" and entry.children:
+            self._set_open(-1 if index == self._open else index)
             return
         action = entry.action
         self.close()
@@ -260,3 +290,49 @@ class RingMenu(QtWidgets.QWidget):
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt API
         self.closed.emit()
         super().closeEvent(event)
+
+
+def _fan_entries(entry: Entry) -> list:
+    """Entries of a fan. A group command inside a submenu has variants of its
+    own; only two levels are shown, so they take its place in the fan."""
+    result = []
+    for child in entry.children:
+        result.extend(child.children or [child])
+    return result
+
+
+def _fan_layout(count: int):
+    """(radius, angular step) of a fan with count buttons."""
+    step = 2 * math.asin((BUTTON_RADIUS + BUTTON_GAP / 2) / FAN_RADIUS)
+    max_step = math.radians(FAN_MAX_SPREAD) / max(1, count - 1)
+    if step <= max_step:
+        return FAN_RADIUS, step
+    # Too many entries for the spread: a larger circle keeps the buttons apart.
+    return (BUTTON_RADIUS + BUTTON_GAP / 2) / math.sin(max_step / 2), max_step
+
+
+def _distance(a: QtCore.QPointF, b: QtCore.QPointF) -> float:
+    return math.hypot(a.x() - b.x(), a.y() - b.y())
+
+
+def _disc(center: QtCore.QPointF, radius: float) -> QtGui.QRegion:
+    r = int(math.ceil(radius))
+    return QtGui.QRegion(int(center.x()) - r, int(center.y()) - r, 2 * r, 2 * r,
+                         QtGui.QRegion.RegionType.Ellipse)
+
+
+def _fit_lines(text: str, metrics: QtGui.QFontMetrics, width: int) -> str:
+    """Word-wraps text into at most LABEL_LINES lines of width; the last one is elided."""
+    lines, current = [], ""
+    for word in text.split():
+        candidate = (current + " " + word).strip()
+        if current and metrics.horizontalAdvance(candidate) > width:
+            lines.append(current)
+            current = word
+        else:
+            current = candidate
+    lines.append(current)
+    if len(lines) > LABEL_LINES:
+        lines = lines[:LABEL_LINES - 1] + [" ".join(lines[LABEL_LINES - 1:])]
+    lines = [metrics.elidedText(line, QtCore.Qt.TextElideMode.ElideRight, width) for line in lines]
+    return "\n".join(lines)
