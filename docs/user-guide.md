@@ -10,7 +10,9 @@
 | Search a command | `Ctrl+F` or the search field at the top right |
 | Open the ring menu | `Shift+Space` (optionally also a mouse side button) |
 | Show the shortcuts | ? at the top right (also shown when Nyro UI is turned on for the first time) |
-| Settings | gear icon at the top right, Tools → Nyro UI settings… or Edit → Preferences → Nyro UI |
+| Pin a command to the ribbon or move it into the group menu | right click on the command, also in the menu behind the group title |
+| Customize the ribbon | right click in the ribbon → Customize ribbon…, or Tools → Customize ribbon… |
+| Settings | gear icon at the top right, Tools → Nyro UI settings… or Edit → Preferences → Nyro UI; right click in the ribbon → Ribbon settings… opens the ribbon page directly |
 | Recovery | Tools → Restore original interface |
 
 The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI restores the original interface, so FreeCAD never stores a Nyro UI layout as its own.
@@ -20,10 +22,13 @@ The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI resto
 - **Ribbon with task-oriented tabs** (Solid, Sketch, Primitives, Surface, Assembly, Drawing, Inspect) instead of the classic toolbars. A tab can combine commands from several workbenches; its tooltip describes what it contains.
 - **Context tab:** while a sketch is being edited, the tab *Edit Sketch* appears. The other tabs are locked until the edit is finished.
 - **Automatic tabs** for workbenches the layout does not cover (for example addons), built from their own toolbars.
-- **Fits any window width:** when a page does not fit, groups shrink step by step (large → medium → small → one button with a menu), less important groups first. Commands that do not fit into a group are available from ▾ next to the group title. Tabs that do not fit go into the » menu.
-- **Command search** finds every FreeCAD command, including commands that are not in the ribbon, and shows the tab and group where it is located.
-- **Feature timeline** of the active PartDesign body below the 3D view. Click selects, double-click edits, right-click opens a menu. Dragging the marker moves the tip of the body.
-- **Overlay panels:** model tree, properties and tasks float over the 3D view (FreeCAD's own overlay mode).
+- **Focused groups:** each group shows only its most used commands (pinned); the others are in the menu behind the group title (for example *Add ▾*). A group without pinned commands is a single button with a menu. In the preferences, the other commands can also be shown whenever there is room.
+- **Fits any window width:** when a page does not fit, groups shrink step by step (large → medium → small → one button with a menu), less important groups first. Tabs that do not fit go into the » menu.
+- **Context menu:** a right click on a command pins it to the ribbon or moves it into the group menu; this also works in the group menus. The context menu also opens *Customize ribbon…* (the layout editor) and *Ribbon settings…*.
+- **Command search** finds every FreeCAD command, including commands that are not in the ribbon, and shows the tab and group where it is located. Commands that can run now come first, those of the current tab at the top; commands that are not available right now are listed below them and open their tab when clicked.
+- **Double-click on a face** of a PartDesign body in the 3D view opens the feature that created it, e.g. the Pocket for the wall of a hole or the Fillet for a rounded edge.
+- **Rollback in the model tree**: a line below a PartDesign body's tip feature marks the end of its history. Drag the handle at its left end (below the body's chevron) to another gap to move the tip there (undo as usual); features after the tip are shown faded.
+- **Overlay panels** (FreeCAD's own overlay mode): the model tree floats over the 3D view on the left; on the right, one card shows **Data**, **View** (the two pages of the property view) or **Tasks**. When a task starts (for example Pad), the card switches to Tasks and back when it ends. With nothing selected, the card shrinks to its buttons and a short hint, so the model stays visible. Drag the card's left edge to change its width; Nyro UI keeps it. The tree is at most 300 px wide (narrower if you made it so); its scroll bar appears while it scrolls.
 - **Light and dark theme** for the whole interface, built on FreeCAD's theme system. Automatic mode follows the selected FreeCAD theme; *Off* keeps the FreeCAD theme.
 - **Quick access** (new, open, save, undo, redo), **main menu** (☰, contains FreeCAD's original menus), **selection filter**, **workbench selector** and a **shortcut overview** (?).
 - **Auto-hide:** the ribbon can collapse to its tab row; a click on a tab opens the page as a popup.
@@ -39,15 +44,30 @@ The ring menu opens at the mouse position with the commands that fit the situati
 
 ## Configuration
 
-Edit → Preferences → Nyro UI:
+Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon) has three pages:
 
-- Turn Nyro UI on or off; shortcuts for switching and for the command search (checked for conflicts)
-- Theme: automatic, dark, light or off
-- Default button size, button labels, auto-hide
-- **Edit layout…**: order of tabs, groups and commands; hide tabs and groups; button size per tab, group and command; pin commands (always visible) or move them into the ▾ menu; custom groups with any commands
-- Import, export and reset the layout
-- Ring menu: shortcut, mouse button, **Edit ring menus…** (commands and submenus per situation), reset
-- Overlay panels and timeline on or off
+**General**
+
+- Turn Nyro UI on or off
+- Theme: automatic, dark, light or off; overlay panels on or off
+- All shortcuts: switching interfaces, command search, ring menu (checked for conflicts)
+- Profile: export and import the whole setup (settings, ribbon layout, ring menus, shortcuts) as one `.nyroui` file, e.g. for another computer; on import you choose which parts to take over. *Reset everything…* returns all of it to the defaults
+- Recovery: restore the original interface
+
+**Ribbon**
+
+- Default button size, button labels, unpinned commands when there is room, auto-hide
+- **Edit ribbon…** (also *Customize ribbon…* in the ribbon's context menu and the Tools menu) switches the ribbon itself into edit mode:
+  - a bar above the ribbon offers *Add commands…*, *Undo*, *Reset to default*, *Cancel* and *Done*; nothing is saved before *Done*
+  - every group shows all its commands; the ones only in the group menu are dimmed behind a dashed line. Drag commands to reorder them, move them to another group or across the line to pin or unpin them; drag a group by its title to move it
+  - click a command for size, pinned and remove; a group for name, size, hide and delete (own groups); the current tab for size, hide and order
+  - **+** at the end of a group opens the command library: drag commands into any group or double-click to add them; **+ Group** adds a group
+  - hidden tabs and groups stay visible (dimmed) while editing, context tabs such as *Edit Sketch* appear as tabs
+- Reset the layout
+
+**Ring menu**
+
+- Mouse button, **Edit ring menus…** (commands and submenus per situation), reset. The shortcut is shown here and changed on the General page.
 
 The ribbon and the ring menus are JSON files. The default files are in `freecad/NyroUI/resources/layout/` (`ribbon.json`, `ringmenu.json`) and are never changed. Your changes are stored under the same name in the folder `NyroUI` of FreeCAD's user data folder.
 
@@ -58,6 +78,7 @@ An SVG file named after a command ID (for example `PartDesign_Pad.svg`) in the f
 ## Known limitations
 
 - Toolbars that addons add to workbenches with a fixed tab (for example PartDesign) do not appear in the ribbon automatically. They are available through the main menu and can be added with the layout editor.
+- Commands on automatic tabs cannot be pinned by right click: these tabs are built from the workbench's toolbars and are not part of the layout.
 - Dialogs of other addons with hard-coded colors can look out of place in the dark theme.
 - Third-party addons such as SheetMetal or Fasteners are not tested yet; automatic tabs are tested with Draft and Mesh.
 - Tested on Linux. Windows and macOS are not tested yet.

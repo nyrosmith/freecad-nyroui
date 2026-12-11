@@ -10,11 +10,11 @@ from dataclasses import dataclass
 
 from PySide import QtCore, QtGui, QtWidgets
 
-from ...core import commands
+from ...core import commands, palette
 from ...core.i18n import translate
 from ...core.palette import Colors
 from . import fit
-from .buttons import BODY_HEIGHT, ICON_LARGE, ROWS, CommandButton, add_actions_to_menu
+from .buttons import BODY_HEIGHT, ICON_LARGE, ROWS, CommandButton, add_actions_to_menu, large_height
 from .model import Tab, effective_size
 
 GROUP_SPACING = 2
@@ -41,20 +41,71 @@ def _reduced_size(size: str, level: int) -> str:
     return size
 
 
-class RibbonGroup(QtWidgets.QWidget):
-    """One labeled group. Can redraw itself at the reduction levels of fit.py."""
+class _MenuContextFilter(QtCore.QObject):
+    """Right click on a command in a group menu: closes the menus and reports
+    the command. Without it, QMenu would run the command on a right click."""
 
-    def __init__(self, title: str, items: list, show_labels: bool, colors: Colors,
+    def __init__(self, on_request, parent=None):
+        super().__init__(parent)
+        self._on_request = on_request
+        self._commands = {}  # menu entry (QAction) -> command id
+
+    def watch(self, menu: QtWidgets.QMenu, items: list) -> None:
+        for item in items:
+            sub = add_actions_to_menu(menu, item.command_id, item.actions)
+            entries = sub.actions() + [sub.menuAction()] if sub is not None else item.actions
+            for entry in entries:
+                self._commands[entry] = item.command_id
+            if sub is not None:
+                sub.installEventFilter(self)
+        menu.installEventFilter(self)
+
+    def watch_variants(self, menu: QtWidgets.QMenu, command_id: str) -> None:
+        """Dropdown of a group command: all its variants belong to one command."""
+        for entry in menu.actions():
+            self._commands[entry] = command_id
+        menu.installEventFilter(self)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        types = (QtCore.QEvent.Type.MouseButtonPress, QtCore.QEvent.Type.MouseButtonRelease)
+        if event.type() not in types or event.button() != QtCore.Qt.MouseButton.RightButton:
+            return False
+        if event.type() == QtCore.QEvent.Type.MouseButtonRelease:
+            command_id = self._commands.get(watched.actionAt(event.position().toPoint()))
+            if command_id:
+                pos = event.globalPosition().toPoint()
+                while isinstance(QtWidgets.QApplication.activePopupWidget(), QtWidgets.QMenu):
+                    QtWidgets.QApplication.activePopupWidget().close()
+                # After the event: the request may rebuild the group with this menu.
+                QtCore.QTimer.singleShot(0, lambda: self._on_request(command_id, pos))
+        return True
+
+
+class RibbonGroup(QtWidgets.QWidget):
+    """One labeled group. Can redraw itself at the reduction levels of fit.py.
+
+    Right clicks on the group, its buttons and its menu entries are reported
+    through context_requested(group id, command id or "", global position).
+    """
+
+    context_requested = QtCore.Signal(str, str, QtCore.QPoint)
+
+    def __init__(self, group_id: str, title: str, items: list, show_labels: bool, colors: Colors,
                  priority: int = 0, parent=None):
         super().__init__(parent)
+        self.group_id = group_id
         self.title = title
         self.priority = priority
         self._items = items
+        # A group without pinned commands is always shown as one button with
+        # a menu of all its commands (the most reduced level of fit.py).
+        self._always_collapsed = not any(i.pinned for i in items)
         self._show_labels = show_labels
         self._colors = colors
         self._level = None  # (level, extras); None until built
         self._width_cache = {}
         self._buttons = []
+        self._menu_filter = _MenuContextFilter(self._request_context, self)
         self.setObjectName("NyroUIRibbonGroup")
         outer = QtWidgets.QVBoxLayout(self)
         outer.setContentsMargins(4, 2, 4, 0)
@@ -76,7 +127,8 @@ class RibbonGroup(QtWidgets.QWidget):
         self._label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         title_row.addWidget(self._label)
         unpinned = [i for i in items if not i.pinned]
-        self._menu_title = self._title_menu_button(unpinned) if unpinned else None
+        has_title_menu = unpinned and not self._always_collapsed
+        self._menu_title = self._title_menu_button(unpinned) if has_title_menu else None
         if self._menu_title is not None:
             title_row.addWidget(self._menu_title)
         title_row.addStretch(1)
@@ -88,7 +140,7 @@ class RibbonGroup(QtWidgets.QWidget):
 
     @property
     def has_extras(self) -> bool:
-        """True if some commands are not pinned (shown only if there is room)."""
+        """True if some commands are not pinned (in the menu behind the title)."""
         return self._menu_title is not None
 
     def width_at(self, level: int, extras: bool = False) -> int:
@@ -102,6 +154,8 @@ class RibbonGroup(QtWidgets.QWidget):
         return self._width_cache[key]
 
     def set_level(self, level: int, extras: bool = False) -> None:
+        if self._always_collapsed:
+            level, extras = fit.MAX_LEVEL, False
         if (level, extras) == self._level:
             return
         self._level = (level, extras)
@@ -129,8 +183,26 @@ class RibbonGroup(QtWidgets.QWidget):
             elif item.layout() is not None:
                 _delete_layout(item.layout())
 
+    def _request_context(self, command_id: str, pos: QtCore.QPoint) -> None:
+        self.context_requested.emit(self.group_id, command_id, pos)
+
+    def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
+        # Disabled buttons get no context menu events of their own; find the
+        # command under the mouse so it can be pinned or unpinned anyway.
+        widget = self.childAt(event.pos())
+        while widget is not None and widget is not self and not isinstance(widget, CommandButton):
+            widget = widget.parentWidget()
+        command_id = widget.command_id if isinstance(widget, CommandButton) else ""
+        self._request_context(command_id, event.globalPos())
+
     def _new_button(self, item: ResolvedItem, size: str) -> CommandButton:
         button = CommandButton(item.command_id, item.actions, size, self._show_labels, self._colors, self._body)
+        button.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
+        button.customContextMenuRequested.connect(
+            lambda pos, b=button: self._request_context(b.command_id, b.mapToGlobal(pos))
+        )
+        if button.menu() is not None:
+            self._menu_filter.watch_variants(button.menu(), button.command_id)
         self._buttons.append(button)
         return button
 
@@ -142,7 +214,8 @@ class RibbonGroup(QtWidgets.QWidget):
                 size = "small"
             if size == "large":
                 column = None
-                self._body_layout.addWidget(self._new_button(item, size))
+                # Top-aligned, so icons line up whether the label has one or two lines.
+                self._body_layout.addWidget(self._new_button(item, size), 0, QtCore.Qt.AlignmentFlag.AlignTop)
                 continue
             if column is None or column.count() >= ROWS:
                 column = QtWidgets.QVBoxLayout()
@@ -162,8 +235,7 @@ class RibbonGroup(QtWidgets.QWidget):
         button.hide()
         button.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QtWidgets.QMenu(button)
-        for item in items:
-            add_actions_to_menu(menu, item.command_id, item.actions)
+        self._menu_filter.watch(menu, items)
         button.setMenu(menu)
         return button
 
@@ -181,14 +253,13 @@ class RibbonGroup(QtWidgets.QWidget):
         button.setIconSize(QtCore.QSize(ICON_LARGE, ICON_LARGE))
         style = QtCore.Qt.ToolButtonStyle
         button.setToolButtonStyle(style.ToolButtonTextUnderIcon if self._show_labels else style.ToolButtonIconOnly)
-        button.setFixedHeight(BODY_HEIGHT)
+        button.setFixedHeight(large_height(button, button.text()))
         button.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QtWidgets.QMenu(button)
-        for item in self._items:
-            add_actions_to_menu(menu, item.command_id, item.actions)
+        self._menu_filter.watch(menu, self._items)
         button.setMenu(menu)
         self._buttons.append(button)
-        self._body_layout.addWidget(button)
+        self._body_layout.addWidget(button, 0, QtCore.Qt.AlignmentFlag.AlignTop)
 
 
 def _discard(widget) -> None:
@@ -209,11 +280,17 @@ def _delete_layout(layout) -> None:
 
 
 class RibbonPage(QtWidgets.QWidget):
-    """Content of one tab: its groups, fitted to the available width."""
+    """Content of one tab: its groups, fitted to the available width.
+    Forwards right clicks as context_requested(group id, command id, position)."""
 
-    def __init__(self, groups: list, colors: Colors, parent=None):
+    context_requested = QtCore.Signal(str, str, QtCore.QPoint)
+
+    def __init__(self, groups: list, colors: Colors, show_unpinned: bool = False, parent=None):
         super().__init__(parent)
         self._groups = groups
+        for group in groups:
+            group.context_requested.connect(self.context_requested)
+        self._show_unpinned = show_unpinned
         self.setObjectName("NyroUIRibbonPage")
         layout = QtWidgets.QHBoxLayout(self)
         layout.setContentsMargins(4, 0, 4, 2)
@@ -231,6 +308,9 @@ class RibbonPage(QtWidgets.QWidget):
             empty = QtWidgets.QLabel(translate("No commands available for this tab."), self)
             empty.setObjectName("NyroUIGroupTitle")
             layout.insertWidget(0, empty)
+
+    def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
+        self.context_requested.emit("", "", event.globalPos())
 
     def sizeHint(self) -> QtCore.QSize:  # noqa: N802 - Qt API
         # The page takes the width it is given and fits its groups into it.
@@ -252,7 +332,7 @@ class RibbonPage(QtWidgets.QWidget):
         widths = [{level: g.width_at(level) for level in fit.LEVELS} for g in self._groups]
         extra_widths = [
             {level: g.width_at(level, True) for level in fit.LEVELS if level < fit.MAX_LEVEL}
-            if g.has_extras else None
+            if g.has_extras and self._show_unpinned else None
             for g in self._groups
         ]
         priorities = [g.priority for g in self._groups]
@@ -275,17 +355,29 @@ def build_groups(tab: Tab, default_size: str, show_labels: bool, colors: Colors)
                 size = effective_size(item, group, tab, default_size)
                 items.append(ResolvedItem(item.command, actions, size, item.pinned))
         if items:
-            if not any(i.pinned for i in items):
-                items[0].pinned = True
             title = group.title if tab.automatic else translate(group.title)
-            groups.append(RibbonGroup(title, items, show_labels, colors, group.priority))
+            groups.append(RibbonGroup(group.id, title, items, show_labels, colors, group.priority))
     return groups
 
 
+def _rgba(color: QtGui.QColor, opacity: float) -> str:
+    return "rgba(%d, %d, %d, %d)" % (color.red(), color.green(), color.blue(), round(opacity * 255))
+
+
 def stylesheet(colors: Colors) -> str:
+    """Same language as the model tree: quiet translucent pills, the theme
+    accent for what is checked or current, slightly smaller text."""
     base = QtWidgets.QApplication.font().pointSizeF()
+    accent = palette.strong_accent(colors)
     c = {
         "small_font": "%.1fpt" % max(7.0, base * 0.85),
+        "button_font": "%.1fpt" % max(7.5, base * 0.9),
+        "pill_hover": _rgba(colors.text, 0.08),
+        "pill_hover_edge": _rgba(colors.text, 0.18),
+        "pill_on": _rgba(accent, 0.22),
+        "pill_on_edge": _rgba(accent, 0.7),
+        "faint": _rgba(colors.text, 0.13),
+        "strong_accent": accent.name(),
         "window": colors.window.name(),
         "text": colors.text.name(),
         "muted": colors.muted_text.name(),
@@ -298,34 +390,50 @@ def stylesheet(colors: Colors) -> str:
     return """
 #NyroUIRibbon, #NyroUIRibbonBody, #NyroUIRibbonPage, #NyroUIRibbonGroup { background: %(window)s; color: %(text)s; }
 #NyroUIRibbon QToolButton, #NyroUIRibbonPopup QToolButton {
-    color: %(text)s; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 1px 3px; }
-#NyroUIRibbon QToolButton:hover, #NyroUIRibbonPopup QToolButton:hover { background: %(hover)s; border-color: %(border)s; }
+    color: %(text)s; background: transparent; border: 1px solid transparent; border-radius: 5px; padding: 1px 3px; }
+#NyroUIRibbonBody QToolButton, #NyroUIRibbonPopup QToolButton { font-size: %(button_font)s; }
+#NyroUIRibbon QToolButton:hover, #NyroUIRibbonPopup QToolButton:hover {
+    background: %(pill_hover)s; border-color: %(pill_hover_edge)s; }
 #NyroUIRibbon QToolButton:pressed, #NyroUIRibbon QToolButton:checked,
-#NyroUIRibbonPopup QToolButton:pressed, #NyroUIRibbonPopup QToolButton:checked { background: %(pressed)s; }
+#NyroUIRibbonPopup QToolButton:pressed, #NyroUIRibbonPopup QToolButton:checked {
+    background: %(pill_on)s; border-color: %(pill_on_edge)s; }
 #NyroUIRibbon QToolButton:disabled, #NyroUIRibbonPopup QToolButton:disabled { color: %(muted)s; }
 #NyroUIRibbon QToolButton::menu-button, #NyroUIRibbonPopup QToolButton::menu-button { border: none; width: 12px; }
-#NyroUIGroupTitle { color: %(muted)s; font-size: %(small_font)s; padding: 0 0 1px 0; background: transparent; }
+#NyroUIGroupTitle { color: %(muted)s; font-size: %(small_font)s; padding: 1px 10px 1px 10px; background: transparent;
+    border-top: 1px solid %(faint)s; }
+#NyroUIRibbon QToolButton[nyroSplit="true"]::menu-indicator,
+#NyroUIRibbonPopup QToolButton[nyroSplit="true"]::menu-indicator { image: none; width: 0; }
 #NyroUIRibbon QToolButton#NyroUIGroupMenu, #NyroUIRibbonPopup QToolButton#NyroUIGroupMenu {
-    color: %(text)s; font-size: %(small_font)s; padding: 0 6px 1px 6px; border: none; }
+    color: %(text)s; font-size: %(small_font)s; padding: 1px 10px 1px 10px; border: none;
+    border-top: 1px solid %(faint)s; border-radius: 0; }
 #NyroUIRibbon QToolButton#NyroUIGroupMenu:hover, #NyroUIRibbonPopup QToolButton#NyroUIGroupMenu:hover {
-    background: %(hover)s; }
+    background: %(pill_hover)s; }
 #NyroUIRibbon QToolButton#NyroUIGroupMenu::menu-indicator,
 #NyroUIRibbonPopup QToolButton#NyroUIGroupMenu::menu-indicator { image: none; width: 0; }
 #NyroUITopRow QToolButton#NyroUITab:disabled { color: %(muted)s; }
 QLineEdit#NyroUISearch { border: 1px solid %(border)s; border-radius: 4px; padding: 2px 6px; margin: 2px 4px;
     background: %(window)s; color: %(text)s; }
 QLineEdit#NyroUISearch:focus { border-color: %(accent)s; }
-#NyroUIGroupSeparator { color: %(border)s; background: %(border)s; border: none; margin: 6px 0 6px 0; }
+#NyroUIGroupSeparator { color: %(faint)s; background: %(faint)s; border: none; margin: 10px 0 10px 0; }
 #NyroUITopRow { background: %(window)s; border-bottom: 1px solid %(border)s; }
-#NyroUITopRow QToolButton#NyroUITab { border: none; border-radius: 0; padding: 4px 10px;
+#NyroUITopRow QToolButton#NyroUITab { border: none; border-radius: 0; padding: 3px 10px;
     border-bottom: 2px solid transparent; }
-#NyroUITopRow QToolButton#NyroUITab:hover { background: %(hover)s; }
-#NyroUITopRow QToolButton#NyroUITab:checked { background: transparent; border-bottom: 2px solid %(accent)s; font-weight: bold; }
-#NyroUITopRow QToolButton#NyroUIContextTab { border: none; border-radius: 0; padding: 4px 10px; font-weight: bold;
-    color: %(accent_text)s; background: %(accent)s; border-bottom: 2px solid %(accent)s; }
-#NyroUITopRow QToolButton#NyroUIContextTab:hover { background: %(accent)s; }
-#NyroUITopSeparator { background: %(border)s; border: none; margin: 5px 4px; }
+#NyroUITopRow QToolButton#NyroUITab:hover { background: %(pill_hover)s; }
+#NyroUITopRow QToolButton#NyroUITab:checked { background: transparent; border-bottom: 2px solid %(strong_accent)s; font-weight: bold; }
+#NyroUITopRow QToolButton#NyroUIContextTab { border: none; border-radius: 0; padding: 3px 10px; font-weight: bold;
+    color: %(strong_accent)s; background: %(pill_on)s; border-bottom: 2px solid %(strong_accent)s; }
+#NyroUITopRow QToolButton#NyroUIContextTab:hover { background: %(pill_on)s; }
+#NyroUITopSeparator { background: %(faint)s; border: none; margin: 6px 4px; }
 #NyroUIRibbonPopup { background: %(window)s; border: 1px solid %(border)s; }
+#NyroUIRibbon[editing="true"] #NyroUIRibbonBody { border: 2px solid %(strong_accent)s; border-radius: 6px; }
+#NyroUIEditBanner { background: %(pill_on)s; border-bottom: 1px solid %(pill_on_edge)s; }
+#NyroUIEditBannerTitle { font-weight: bold; color: %(text)s; background: transparent; }
+#NyroUIEditBannerHint { color: %(muted)s; background: transparent; }
+#NyroUIRibbon QToolButton#NyroUIEditAdd { color: %(muted)s; border: 1px dashed %(faint)s; border-radius: 5px;
+    padding: 2px 6px; }
+#NyroUIEditMenuDivider { border: none; border-left: 1px dashed %(faint)s; margin: 4px 0 4px 3px; background: transparent; }
+#NyroUIEditPopover, #NyroUIEditLibrary { background: %(window)s; color: %(text)s; border: 1px solid %(border)s;
+    border-radius: 6px; }
 """ % c
 
 
@@ -341,6 +449,9 @@ class RibbonBar(QtWidgets.QWidget):
 
     tab_clicked = QtCore.Signal(str)
     collapse_toggled = QtCore.Signal(bool)
+    # Right click anywhere in the ribbon: tab id, group id, command id (each
+    # "" if not applicable) and global position.
+    context_requested = QtCore.Signal(str, str, str, QtCore.QPoint)
 
     def __init__(self, colors: Colors, parent=None):
         super().__init__(parent)
@@ -438,6 +549,8 @@ class RibbonBar(QtWidgets.QWidget):
         """
         for button in self._tab_buttons.values():
             self._tab_group.removeButton(button)
+            self._tabs_layout.removeWidget(button)
+            button.hide()
             button.deleteLater()
         self._tab_buttons.clear()
         entries = list(tabs) + ([context_tab] if context_tab else [])
@@ -529,6 +642,35 @@ class RibbonBar(QtWidgets.QWidget):
         if self._collapsed:
             self._show_popup()
 
+    def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
+        self.context_requested.emit("", "", "", event.globalPos())
+
+    def tab_button(self, tab_id: str):
+        return self._tab_buttons.get(tab_id)
+
+    def set_banner(self, banner) -> None:
+        """Widget above the top row (the edit mode banner), or None to remove it."""
+        old = getattr(self, "_banner", None)
+        if old is not None:
+            self.layout().removeWidget(old)
+            old.hide()
+            old.deleteLater()
+        self._banner = banner
+        if banner is not None:
+            self.layout().insertWidget(0, banner)
+            banner.show()
+
+    def set_editing(self, editing: bool) -> None:
+        """Edit mode: accent frame around the page, never auto-hidden."""
+        if editing:
+            self._collapsed_before_edit = self._collapsed
+            self.set_collapsed(False)
+        else:
+            self.set_collapsed(getattr(self, "_collapsed_before_edit", self._collapsed))
+        self.setProperty("editing", editing)
+        self.style().unpolish(self.body)
+        self.style().polish(self.body)
+
     def has_page(self, tab_id: str) -> bool:
         return tab_id in self._pages
 
@@ -539,6 +681,9 @@ class RibbonBar(QtWidgets.QWidget):
             old.deleteLater()
         self._pages[tab_id] = page
         self.body.addWidget(page)
+        page.context_requested.connect(
+            lambda group_id, command_id, pos, t=tab_id: self.context_requested.emit(t, group_id, command_id, pos)
+        )
         for button in page.findChildren(QtWidgets.QToolButton):
             button.clicked.connect(self._close_popup_after_command)
 

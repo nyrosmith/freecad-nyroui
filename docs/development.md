@@ -4,7 +4,7 @@
 
 - **Architecture:** [Architecture.md](Architecture.md)
 - **Integration tests:** [tools/tests/README.md](../tools/tests/README.md)
-- **README screenshots:** `tools/screenshots.py`
+- **README screenshots and demo:** `tools/screenshots.py`, `tools/demo_gif.py`
 
 ## Translations
 

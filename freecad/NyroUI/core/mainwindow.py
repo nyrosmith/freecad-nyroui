@@ -46,6 +46,25 @@ def native_toolbars() -> list:
     return result
 
 
+def model_trees() -> list:
+    """FreeCAD's model tree views (Gui::TreeWidget), usually one."""
+    return [
+        w for w in main_window().findChildren(QtWidgets.QTreeWidget)
+        if w.metaObject().className() == "Gui::TreeWidget"
+    ]
+
+
+def view3d_mouse_widgets() -> list:
+    """The widgets of FreeCAD's 3D views that receive the mouse (the OpenGL
+    widget inside each Gui::View3DInventorViewer)."""
+    return [
+        w for w in main_window().findChildren(QtWidgets.QWidget)
+        if w.parentWidget() is not None
+        and w.parentWidget().metaObject().className() == "Gui::View3DInventorViewer"
+        and w.metaObject().className() == "QOpenGLWidget"
+    ]
+
+
 def overlay_tab_widgets() -> list:
     mw = main_window()
     widgets = []
@@ -84,6 +103,96 @@ def connect_view_activated(slot: Callable[..., None]):
     return mdi.subWindowActivated.connect(slot) if mdi is not None else None
 
 
+def connect_task_view_updated(slot: Callable[[], None]):
+    """FreeCAD's task panel changed (a task dialog opened or closed)."""
+    views = [w for w in main_window().findChildren(QtWidgets.QWidget)
+             if w.metaObject().className() == "Gui::TaskView::TaskView"]
+    if not views:
+        return None
+    return QtCore.QObject.connect(views[0], QtCore.SIGNAL("taskUpdate()"), slot)
+
+
+def overlay_title_bars() -> list:
+    """The title bars (panel name and buttons) of FreeCAD's overlay areas."""
+    bars = []
+    for tab in overlay_tab_widgets():
+        bars.extend(tab.findChildren(QtWidgets.QWidget, "OverlayTitle"))
+    return [b for b in bars if b.metaObject().className() == "Gui::OverlayTitleBar"]
+
+
+def reset_overlay_slide(overlay_name: str) -> None:
+    """Shows an overlay area fully again. When its last panel leaves (Nyro UI
+    switched off), FreeCAD slides the area out (property "animation" = 1) and
+    does not slide it back in when panels return, so the tree would stay
+    outside the window after switching on again."""
+    tab = main_window().findChild(QtWidgets.QTabWidget, overlay_name)
+    if tab is not None and tab.property("animation"):
+        tab.setProperty("animation", 0.0)
+
+
+def take_embedded_property_view(dock_name: str, target: QtWidgets.QDockWidget):
+    """Moves the property view out of FreeCAD's combined panel (tree above,
+    properties below in a splitter) into `target`. Returns a function that
+    puts it back at its place, or None if the panel has no property view."""
+    dock = main_window().findChild(QtWidgets.QDockWidget, dock_name)
+    if dock is None:
+        return None
+    view = next((w for w in dock.findChildren(QtWidgets.QWidget)
+                 if w.metaObject().className() == "Gui::PropertyView"
+                 and isinstance(w.parentWidget(), QtWidgets.QSplitter)), None)
+    if view is None:
+        return None
+    splitter = view.parentWidget()
+    index = splitter.indexOf(view)
+    sizes = splitter.sizes()
+    target.setWidget(view)
+
+    def put_back() -> None:
+        try:
+            splitter.insertWidget(index, view)
+            view.show()
+            splitter.setSizes(sizes)
+        except RuntimeError:
+            pass  # FreeCAD rebuilt the panel meanwhile
+    return put_back
+
+
+def overlay_splitter(overlay_name: str):
+    """The splitter that stacks the panels of one overlay area, or None."""
+    tab = main_window().findChild(QtWidgets.QTabWidget, overlay_name)
+    if tab is None:
+        return None
+    return next((s for s in tab.findChildren(QtWidgets.QSplitter)
+                 if s.metaObject().className() == "Gui::OverlaySplitter"), None)
+
+
 def disconnect(connection) -> None:
     if connection is not None:
         QtCore.QObject.disconnect(connection)
+
+
+class PanelWatcher(QtCore.QObject):
+    """Calls back (once per event loop pass) when FreeCAD adds widgets to the
+    main window, e.g. panels it rebuilds after the tree mode changed."""
+
+    def __init__(self, callback):
+        super().__init__()
+        self._callback = callback
+        self._pending = False
+        self._window = main_window()
+        self._window.installEventFilter(self)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        if event.type() == QtCore.QEvent.Type.ChildAdded and not self._pending:
+            self._pending = True
+            QtCore.QTimer.singleShot(0, self._run)
+        return False
+
+    def _run(self) -> None:
+        self._pending = False
+        if self._callback is not None:
+            self._callback()
+
+    def stop(self) -> None:
+        self._callback = None
+        self._window.removeEventFilter(self)

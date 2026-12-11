@@ -7,6 +7,7 @@ Built on FreeCAD's own theme mechanism instead of replacing it:
 - FreeCAD's parameter file of the matching theme plus Nyro UI's token values
   is written next to it and used as theme parameter file. FreeCAD replaces
   the tokens in the stylesheet and in its overlay stylesheet with these values.
+  FreeCAD's own overlay stylesheet is selected for that.
 - The remaining parameters of FreeCAD's matching preference pack (3D view,
   sketcher and editor colors) are applied, then Nyro UI's 3D view colors.
 
@@ -14,6 +15,7 @@ Every parameter change goes through ParamChanges and is undone exactly on
 deactivation, which also makes FreeCAD reload the original theme.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -26,6 +28,7 @@ from ...core import palette, paths, settings
 from ...core.params import ParamChanges
 
 MAIN_WINDOW = "User parameter:BaseApp/Preferences/MainWindow"
+OVERLAY_STYLESHEET = "Freecad Overlay.qss"
 VIEW = "User parameter:BaseApp/Preferences/View"
 PACK_TYPES = {"FCBool": "Boolean", "FCInt": "Integer", "FCUInt": "Unsigned",
               "FCFloat": "Float", "FCText": "String"}
@@ -102,9 +105,13 @@ class Theme:
             else:
                 self._changes.set(VIEW, kind, name, value)
         parameters = self._write_parameters(base, definition.get("tokens", {}), variant)
-        stylesheet = self._write_stylesheet()
+        stylesheet = self._write_stylesheet(definition.get("tree", {}))
         self._changes.set(MAIN_WINDOW, "String", "QtStyle", "FreeCAD")
         self._changes.set(MAIN_WINDOW, "String", "ThemeStyleParametersFile", parameters)
+        # The tokens are made for FreeCAD's own overlay stylesheet. A theme addon's
+        # overlay stylesheet may be missing (e.g. renamed by an update), which
+        # leaves the overlay panels without their transparent style.
+        self._changes.set(MAIN_WINDOW, "String", "OverlayActiveStyleSheet", OVERLAY_STYLESHEET)
         # Changing the stylesheet parameter makes FreeCAD reload stylesheet,
         # theme parameters and overlay style; it is therefore set last.
         self._changes.set(MAIN_WINDOW, "String", "StyleSheet", stylesheet)
@@ -134,15 +141,25 @@ class Theme:
             f.write("\n".join(lines) + "\n")
         return path
 
-    def _write_stylesheet(self) -> str:
+    def _write_stylesheet(self, tree: dict) -> str:
         """FreeCAD's stylesheet of the running version plus Nyro UI's additions."""
         with open(_freecad_gui_dir("Stylesheets", "FreeCAD.qss"), encoding="utf-8") as f:
             content = f.read()
         with open(paths.resource("themes", "additions.qss"), encoding="utf-8") as f:
-            content += "\n\n" + f.read()
+            additions = f.read()
         target = paths.user_dir("theme")
         os.makedirs(target, exist_ok=True)
-        path = os.path.join(target, "NyroUI.qss")
+        # Placeholders FreeCAD does not know: the model tree's line images.
+        for key, value in _write_tree_images(target, tree).items():
+            additions = additions.replace("{{%s}}" % key, value)
+        content += "\n\n" + additions
+        # The name changes with the content: FreeCAD reloads the stylesheet only
+        # when the parameter changes, and loads it before Nyro UI runs at startup.
+        digest = hashlib.sha256(content.encode("utf-8")).hexdigest()[:10]
+        path = os.path.join(target, "NyroUI-%s.qss" % digest)
+        for name in os.listdir(target):
+            if name.startswith("NyroUI") and name.endswith(".qss") and name != os.path.basename(path):
+                os.remove(os.path.join(target, name))
         with open(path, "w", encoding="utf-8") as f:
             f.write(content)
         return path
@@ -196,3 +213,44 @@ def _pack_value(kind: str, element):
         return raw
     except (TypeError, ValueError):
         return None
+
+
+# Model tree lines: drawn by the stylesheet with border images (stretched to the
+# branch cell) and arrows (centered). One unit = 1/20 of the cell.
+# In rows with children the line pauses around a small chevron.
+_TREE_SVG = {
+    "vline": '<path d="M10 0V20"/>',
+    "more": '<path d="M10 0V20M10 10H19"/>',
+    "end": '<path d="M10 0V10H19"/>',
+    "gap_more": '<path d="M10 0V4M10 16V20"/>',
+    "gap_end": '<path d="M10 0V4"/>',
+}
+_ARROW_SVG = {
+    "closed": '<path d="M5.5 4L8.5 7L5.5 10" fill="none"/>',
+    "open": '<path d="M4 5.5L7 8.5L10 5.5" fill="none"/>',
+}
+
+
+def _write_tree_images(target: str, tree: dict) -> dict:
+    folder = os.path.join(target, "tree")
+    os.makedirs(folder, exist_ok=True)
+    line, arrow = tree.get("line", "#808080"), tree.get("arrow", "#808080")
+    paths_ = {}
+    for name, body in _TREE_SVG.items():
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" '
+               'preserveAspectRatio="none" fill="none" stroke="%s" stroke-width="1.5">%s</svg>'
+               % (line, body))
+        paths_["tree_" + name] = _write_svg(folder, name, svg)
+    for name, body in _ARROW_SVG.items():
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" '
+               'stroke="%s" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">%s</svg>'
+               % (arrow, body))
+        paths_["tree_" + name] = _write_svg(folder, name, svg)
+    return paths_
+
+
+def _write_svg(folder: str, name: str, svg: str) -> str:
+    path = os.path.join(folder, name + ".svg")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(svg)
+    return path.replace(os.sep, "/")

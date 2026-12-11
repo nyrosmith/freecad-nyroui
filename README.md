@@ -4,7 +4,7 @@
 </h1>
 
 <p align="center"><b>A modern, switchable interface for FreeCAD.</b><br>
-Ribbon, command search, ring menu and feature timeline. One shortcut takes you back to classic FreeCAD.</p>
+Ribbon, command search, ring menu and a model tree with rollback. One shortcut takes you back to classic FreeCAD.</p>
 
 <p align="center">
   <a href="https://github.com/nyrosmith/freecad-nyroui/releases"><img src="https://img.shields.io/github/v/release/nyrosmith/freecad-nyroui" alt="Release"></a>
@@ -12,7 +12,7 @@ Ribbon, command search, ring menu and feature timeline. One shortcut takes you b
   <a href="LICENSE"><img src="https://img.shields.io/github/license/nyrosmith/freecad-nyroui" alt="License: MIT"></a>
 </p>
 
-![Nyro UI, dark theme](docs/images/dark_overview.png)
+![FreeCAD's classic interface, then Nyro UI switched on: ribbon, command search, ring menu, rollback in the model tree, double-click on a face](docs/images/demo.gif)
 
 ## What is it?
 
@@ -22,12 +22,13 @@ FreeCAD is powerful, but its interface is dense: dozens of toolbars spread over 
 
 ## Highlights
 
-- **Ribbon with task tabs** (Solid, Sketch, Assembly, Drawing…) instead of toolbars sorted by workbench. It adapts to any window width.
+- **Ribbon with task tabs** (Solid, Sketch, Assembly, Drawing…) instead of toolbars sorted by workbench. Each group shows only its most used commands; the rest is one click away in the group menu. It adapts to any window width.
 - **Command search** (`Ctrl+F`) finds every FreeCAD command, even ones that aren't in the ribbon.
 - **Ring menu** at the mouse cursor offers the commands that fit what you have selected.
-- **Feature timeline** of the active body: click to select, double-click to edit, drag to roll back.
+- **Double-click a face** to edit the feature that made it.
+- **Rollback in the model tree**: a line below the tip of each body; drag its handle to roll back.
 - **Light and dark theme** for the whole interface, plus floating overlay panels for the model tree and properties.
-- **Fully customizable:** a layout editor for tabs, groups, commands and ring menus.
+- **Fully customizable:** right-click a command to pin it to the ribbon or move it into the group menu; a layout editor for tabs, groups, commands and ring menus.
 
 | Ring menu | Command search | Sketch editing |
 |---|---|---|
@@ -37,7 +38,12 @@ FreeCAD is powerful, but its interface is dense: dozens of toolbars spread over 
 
 Requires **FreeCAD 26.3 or newer**; no additional Python packages.
 
-1. **Install:** in FreeCAD, open Tools → Addon Manager, search for *Nyro UI*, click Install and restart FreeCAD. If the addon isn't listed yet, clone this repository into FreeCAD's `Mod` folder (the Python console shows its parent folder with `App.getUserAppDataDir()`):
+1. **Install:** Nyro UI is not in the Addon Manager's index yet. Add this repository to the Addon Manager once:
+   1. Edit → Preferences → Addon Manager, under *Custom repositories* click **+**
+   2. *Repository URL:* `https://github.com/nyrosmith/freecad-nyroui`, *Branch:* `main`, then OK and OK
+   3. Tools → Addon Manager, search for *Nyro UI*, click Install and restart FreeCAD
+
+   Updates then arrive through the Addon Manager like for any other addon. Alternatively, clone the repository into FreeCAD's `Mod` folder (the Python console shows its parent folder with `App.getUserAppDataDir()`):
    ```
    cd <UserAppData>/Mod
    git clone https://github.com/nyrosmith/freecad-nyroui.git FreeCAD-NyroUI
@@ -52,7 +58,7 @@ Requires **FreeCAD 26.3 or newer**; no additional Python packages.
 
 ## Status
 
-Version 1.0, tested on Linux. Windows and macOS have not been tested yet. Bug reports and feedback are welcome in [Issues](https://github.com/nyrosmith/freecad-nyroui/issues).
+Version 1.2, tested on Linux. Windows and macOS have not been tested yet. Bug reports and feedback are welcome in [Issues](https://github.com/nyrosmith/freecad-nyroui/issues).
 
 ## Related projects
 

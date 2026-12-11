@@ -67,6 +67,17 @@ def set_show_labels(value: bool) -> None:
     _set_bool("ShowLabels", value)
 
 
+def show_unpinned() -> bool:
+    """Also show the unpinned commands of a group when there is room. Off by
+    default: groups show only their pinned commands, the rest is in the menu
+    behind the group title."""
+    return _get_bool("ShowUnpinned", False)
+
+
+def set_show_unpinned(value: bool) -> None:
+    _set_bool("ShowUnpinned", value)
+
+
 def auto_hide() -> bool:
     return _get_bool("AutoHide", False)
 
@@ -104,12 +115,12 @@ def set_theme(value: str) -> None:
         _set_str("Theme", value)
 
 
-def timeline_enabled() -> bool:
-    return _get_bool("Timeline", True)
+def tree_style_enabled() -> bool:
+    return _get_bool("TreeStyle", True)
 
 
-def set_timeline_enabled(value: bool) -> None:
-    _set_bool("Timeline", value)
+def set_tree_style_enabled(value: bool) -> None:
+    _set_bool("TreeStyle", value)
 
 
 def shortcut_help_shown() -> bool:
@@ -119,3 +130,69 @@ def shortcut_help_shown() -> bool:
 
 def set_shortcut_help_shown(value: bool) -> None:
     _set_bool("ShortcutHelpShown", value)
+
+
+# Width of the card on the right (overlay area incl. its margin), set by dragging its edge.
+CARD_WIDTH_DEFAULT = 320
+CARD_WIDTH_MIN = 240
+CARD_WIDTH_MAX = 720
+
+
+def card_width() -> int:
+    width = _group().GetInt("CardWidth", CARD_WIDTH_DEFAULT)
+    return max(CARD_WIDTH_MIN, min(CARD_WIDTH_MAX, width))
+
+
+def set_card_width(value: int) -> None:
+    _group().SetInt("CardWidth", max(CARD_WIDTH_MIN, min(CARD_WIDTH_MAX, int(value))))
+
+
+# Profile (export/import between computers) -----------------------------------------
+
+# Options that describe how the user wants the interface. Not included: whether
+# Nyro UI is on (Enabled) and one-time state such as ShortcutHelpShown.
+PROFILE_OPTIONS = {
+    "AutoHide": bool,
+    "ButtonSize": str,
+    "Overlay": bool,
+    "RingMouseButton": str,
+    "ShowLabels": bool,
+    "ShowUnpinned": bool,
+    "Theme": str,
+    "TreeStyle": bool,
+}
+
+
+def profile_values() -> dict:
+    """The profile options the user has set (unset ones keep their default)."""
+    group = _group()
+    values = {}
+    for name, kind in PROFILE_OPTIONS.items():
+        if kind is bool and name in group.GetBools():
+            values[name] = group.GetBool(name)
+        elif kind is str and name in group.GetStrings():
+            values[name] = group.GetString(name)
+    return values
+
+
+def validate_profile_values(values) -> dict:
+    """Known options with the right type; anything else is dropped."""
+    if not isinstance(values, dict):
+        raise ValueError("settings must be an object")
+    return {k: v for k, v in values.items() if k in PROFILE_OPTIONS and type(v) is PROFILE_OPTIONS[k]}
+
+
+def set_profile_values(values: dict) -> None:
+    """Replaces all profile options: given ones are set, the others reset."""
+    reset_profile_values()
+    for name, value in validate_profile_values(values).items():
+        (_set_bool if PROFILE_OPTIONS[name] is bool else _set_str)(name, value)
+
+
+def reset_profile_values() -> None:
+    group = _group()
+    for name, kind in PROFILE_OPTIONS.items():
+        if kind is bool:
+            group.RemBool(name)
+        else:
+            group.RemString(name)

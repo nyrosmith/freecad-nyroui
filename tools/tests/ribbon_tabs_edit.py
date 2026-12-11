@@ -26,7 +26,8 @@ def s1():
     mode.instance().activate(); shot("03_on_again")
 def s2():
     bar=mw.findChild(QtWidgets.QWidget,"NyroUIRibbon")
-    names=[b.text() for b in bar.findChildren(QtWidgets.QToolButton) if b.objectName()=="NyroUITab"]
+    # skip the overflow button "»": its menu would block the event loop
+    names=[b.text() for b in bar.findChildren(QtWidgets.QToolButton) if b.objectName()=="NyroUITab" and b.text()!="\u00bb"]
     log("tabs %s" % names)
     for n in names:
         b=[b for b in bar.findChildren(QtWidgets.QToolButton) if b.objectName()=="NyroUITab" and b.text()==n][0]

@@ -62,14 +62,9 @@ class Store:
         if self.has_user_changes():
             os.remove(self.user_path)
 
-    def export_to(self, path: str, data: dict) -> None:
-        _write_json(path, data)
-
-    def import_from(self, path: str) -> None:
-        """Validates the file first; an invalid file leaves the current config untouched."""
-        data = _read_json(path)
-        self._validate(data)
-        _write_json(self.user_path, data)
+    def validate(self, data):
+        """Raises ConfigError/ValueError if data is not a valid configuration."""
+        return self._validate(data)
 
 
 def _read_json(path: str):

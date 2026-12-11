@@ -6,4 +6,10 @@ RESTORE = "NyroUI_RestoreOriginal"
 SETTINGS = "NyroUI_Settings"
 RING_MENU = "NyroUI_RingMenu"
 SEARCH = "NyroUI_Search"
+CUSTOMIZE_RIBBON = "NyroUI_CustomizeRibbon"
+# Preferences: group name and page indices (order of prefs.page.PAGES).
+PREFS_GROUP = "Nyro UI"
+PREFS_PAGE_GENERAL = 0
+PREFS_PAGE_RIBBON = 1
+PREFS_PAGE_RING_MENU = 2
 DEFAULT_SHORTCUTS = {TOGGLE: "Ctrl+Shift+U", RING_MENU: "Shift+Space", SEARCH: "Ctrl+F"}

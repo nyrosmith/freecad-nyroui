@@ -37,15 +37,20 @@ tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
 | `setup_no_notifications.py` | Helper: turns off FreeCAD's notification area | – |
 | `ribbon_tabs_edit.py` | Toggle on and off (toolbars come back), all tabs, workbench per tab, context tab while sketching | `log.txt` |
 | `visual_tabs.py` | Screenshots of several tabs and sketch editing; overlay state. `TAG` names the set | `<TAG>_log.txt` |
-| `toggle_autohide_prefs.py` | Start in Nyro UI mode, toggle by shortcut, auto-hide, preferences page, layout editor | `t3_log.txt` |
+| `toggle_autohide_prefs.py` | Start in Nyro UI mode, toggle by shortcut, auto-hide, preferences pages, layout editor | `t3_log.txt` |
+| `preferences_pages.py` | Preferences dialog: pages General, Ribbon, Ring menu in this order; the gear opens General, the context menu opens Ribbon; OK applies the settings exactly once | `<TAG>_log.txt` |
 | `autohide_popup.py` | Popup of the collapsed ribbon | `t4_log.txt` |
-| `overlay_roundtrip.py` | Model panel in the overlay and docked again | `t5_log.txt` |
+| `overlay_panels.py` | Overlay layout: property view moved out of the Model panel into a panel of its own without title bar, tree keeps the open document across every switch, tree overlay at most 300 px, card compact without selection (mouse passes below it), card follows a task dialog, original interface restores FreeCAD's combined Model panel and all parameters, switching back and reload keep the card intact | `<TAG>_log.txt` |
+| `overlay_roundtrip.py` | On: Model panel and property view in the overlay; off: FreeCAD's combined Model panel docked again | `t5_log.txt` |
 | `restart_part1_quit_active.py`, `restart_part2_check.py` | Quit with Nyro UI active, restart, original state afterwards (run one after the other) | `t6_log.txt` |
 | `ring_menu.py` | Ring menu in all contexts, submenu, selection by release, side button, editor | `<TAG>_log.txt` |
 | `theme_roundtrip.py` | Theme on and off, all parameters unchanged afterwards (`param diff`), property editor without theme leftovers. `VARIANT` = `auto`/`dark`/`light`, `OVERLAY` = `1`/`0` | `<TAG>_log.txt` |
-| `timeline.py` | Timeline: visible only with a body, selection, dragging the tip, double-click edits. `VARIANT` as above | `<TAG>_log.txt` |
+| `tree_rollback.py` | Rollback line below the tip of a body that is not active, dragging it moves the tip, faded features after the tip. `VARIANT` as above | `<TAG>_log.txt`, `<TAG>_before/dragging/after.png` |
+| `face_edit.py` | Double-click on a face edits the feature that created it: pad top → Pad, pocket floor → Pocket, fillet face → Fillet | `<TAG>_log.txt`, `<TAG>_<target>.png` |
+| `ribbon_context_menu.py` | Right click in the ribbon: unpin a command, pin it again from the group menu without running it, disabled button, empty area, *Customize ribbon…* starts the edit mode | `<TAG>_log.txt` |
+| `ribbon_edit_mode.py` | Edit mode: move a command and a group by drag, unpin by dragging across the divider, add a command, undo, cancel (nothing saved), done (saved; a layout equal to the default is stored as no change) | `<TAG>_log.txt`, `<TAG>_enter.png`, `<TAG>_edited.png` |
 | `auto_tabs.py` | Automatic tabs for workbenches not in the layout (Draft, Mesh) and return | `t11_log.txt` |
-| `ux_features.py` | Shortcut overview on first activation, command search (`QUERY`, default "fill"), timeline detail text, locked tabs while sketching, Sketch tab, preferences page | `<TAG>_log.txt` |
+| `ux_features.py` | Shortcut overview on first activation, command search (`QUERY`, default "fill"), locked tabs while sketching, Sketch tab, preferences pages | `<TAG>_log.txt` |
 
 Expected results are noted as comments or log lines in each script; deviations appear as `ERR` in the log.
 
@@ -59,3 +64,15 @@ NYROUI_SHOT_THEME=light tools/tests/run.sh tools/screenshots.py 1600x1000
 ```
 
 The images are written to `docs/images`.
+
+## README demo
+
+Needs `xdotool` (real mouse buttons) and ImageMagick (`convert`). Records in a fresh profile, so FreeCAD starts with its first start dialog and the classic interface:
+
+```
+tools/tests/reset_profile.sh
+tools/tests/run.sh tools/tests/setup_no_notifications.py
+tools/tests/run.sh tools/demo_gif.py 1280x800
+```
+
+The GIF is written to `docs/images/demo.gif`.

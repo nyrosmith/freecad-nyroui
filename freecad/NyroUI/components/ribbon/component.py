@@ -9,15 +9,20 @@ Decides which tabs exist and which one is shown:
   automatic tab built from their own toolbars.
 - While an object is in edit mode (e.g. a sketch), the matching context tab
   is shown and selected.
+- "Customize ribbon..." starts the edit mode (edit_mode.py); meanwhile tab
+  clicks, workbench and edit changes only concern the edit session.
 """
 
+import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
 from ...core import commands, config, context, icons, mainwindow, palette, settings
+from ...command_ids import CUSTOMIZE_RIBBON, PREFS_GROUP, PREFS_PAGE_GENERAL, PREFS_PAGE_RIBBON
 from ...core.i18n import translate
 from . import model
 from .buttons import CommandButton
+from .edit_mode import EditSession
 from .. import shortcut_help
 from .search import SearchEntry, SearchField
 from .widgets import RibbonBar, RibbonPage, build_groups
@@ -76,6 +81,7 @@ class Ribbon:
         self._search = None
         self._wb_button = None
         self._search_loaded = False
+        self._edit = None
 
     # Lifecycle ----------------------------------------------------------------
 
@@ -86,6 +92,7 @@ class Ribbon:
 
         self._bar = RibbonBar(self._colors)
         self._bar.tab_clicked.connect(self.select_tab)
+        self._bar.context_requested.connect(self._show_context_menu)
         self._build_tools()
 
         self._container = QtWidgets.QToolBar(translate("Ribbon"), mw)
@@ -113,6 +120,9 @@ class Ribbon:
         self._watcher = palette.PaletteWatcher(self._restyle)
 
     def deactivate(self) -> None:
+        if self._edit is not None:
+            self._edit.dispose()  # an unfinished edit is discarded
+            self._edit = None
         if self._watcher is not None:
             self._watcher.stop()
             self._watcher = None
@@ -188,6 +198,9 @@ class Ribbon:
             self._bar.show_tab(self._current_tab)
 
     def select_tab(self, tab_id: str) -> None:
+        if self._edit is not None:
+            self._edit.tab_clicked(tab_id)
+            return
         tab = self._tab_by_id(tab_id)
         if tab is None:
             return
@@ -215,7 +228,7 @@ class Ribbon:
         self._update_workbench_button()
         if not self._bar.has_page(tab.id):
             groups = build_groups(tab, settings.button_size(), settings.show_labels(), self._colors)
-            self._bar.set_page(tab.id, RibbonPage(groups, self._colors))
+            self._bar.set_page(tab.id, RibbonPage(groups, self._colors, settings.show_unpinned()))
         self._current_tab = tab.id
         self._bar.show_tab(tab.id)
 
@@ -262,6 +275,8 @@ class Ribbon:
     def _sync_with_active_workbench(self) -> None:
         if self._bar is None or self._context_tab is not None or commands.is_loading_workbenches():
             return
+        if self._edit is not None:
+            return
         workbench = commands.active_workbench()
         if workbench == self._known_workbench:
             return  # e.g. a background load that ended on the same workbench
@@ -273,7 +288,7 @@ class Ribbon:
         QtCore.QTimer.singleShot(0, self._apply_edit_state)
 
     def _apply_edit_state(self) -> None:
-        if self._bar is None:
+        if self._bar is None or self._edit is not None:
             return
         edit_type = context.edit_type()
         tab = self._layout.context_tab_for(edit_type) if edit_type else None
@@ -287,6 +302,89 @@ class Ribbon:
         else:
             self._show_tab_for_workbench(commands.active_workbench())
         commands.refresh_fallback_states()
+
+    # Context menu ----------------------------------------------------------------
+
+    def _show_context_menu(self, tab_id: str, group_id: str, command_id: str, pos) -> None:
+        """Right click in the ribbon: pin or unpin the command under the mouse,
+        open the layout editor or the settings."""
+        if self._edit is not None:
+            return
+        menu = QtWidgets.QMenu(self._bar)
+        group, item = self._layout_item(tab_id, group_id, command_id)
+        if item is not None:
+            if item.pinned:
+                action = menu.addAction(translate("Move to group menu"))
+            else:
+                action = menu.addAction(translate("Pin to ribbon"))
+            action.triggered.connect(lambda: self._set_pinned(group, item, not item.pinned))
+            menu.addSeparator()
+        menu.addAction(translate("Customize ribbon...")).triggered.connect(
+            lambda: self.start_edit(tab_id, group_id, command_id)
+        )
+        menu.addAction(translate("Ribbon settings...")).triggered.connect(
+            lambda: Gui.showPreferences(PREFS_GROUP, PREFS_PAGE_RIBBON)
+        )
+        menu.exec(pos)
+
+    # Edit mode -------------------------------------------------------------------
+
+    def start_edit(self, tab_id: str = "", group_id: str = "", command_id: str = "") -> None:
+        """Edit the layout in the ribbon itself, starting at the given element
+        (default: the current tab, if it is part of the layout)."""
+        if self._bar is None or self._edit is not None:
+            return
+        layout_store = store()
+        self._edit = EditSession(self._bar, self._colors, layout_store.load(), layout_store.load_default(),
+                                 self._finish_edit)
+        self._edit.start(tab_id or self._current_tab, group_id, command_id)
+
+    @property
+    def is_editing(self) -> bool:
+        return self._edit is not None
+
+    def _finish_edit(self, data) -> None:
+        self._edit = None
+        if data is not None:
+            layout_store = store()
+            try:
+                if data == layout_store.load_default():
+                    layout_store.reset()  # keeps following updates of the default
+                else:
+                    layout_store.save(data)
+            except (OSError, ValueError) as exc:
+                App.Console.PrintError("Nyro UI: saving the ribbon layout failed: %s\n" % exc)
+        self._layout = model.parse(store().load())
+        self._bar.clear_pages()
+        self._context_tab = None
+        self._auto_tab = None
+        self._refresh_tab_buttons()
+        self._show_initial_tab()
+
+    def _layout_item(self, tab_id: str, group_id: str, command_id: str) -> tuple:
+        """Group and item of the layout for a command; (None, None) for automatic
+        tabs, which are built from toolbars and not stored in the layout."""
+        tab = self._tab_by_id(tab_id) if command_id else None
+        if tab is None or tab.automatic:
+            return None, None
+        group = next((g for g in tab.groups if g.id == group_id), None)
+        item = next((i for i in group.items if i.command == command_id), None) if group else None
+        return (group, item) if item is not None else (None, None)
+
+    def _set_pinned(self, group, item, pinned: bool) -> None:
+        item.pinned = pinned
+        if pinned and not item.size:
+            # Same size as the commands already visible in the group.
+            item.size = next((i.size for i in group.items if i.pinned and i is not item and i.size), None)
+        try:
+            store().save(model.to_dict(self._layout))
+        except (OSError, ValueError) as exc:
+            App.Console.PrintError("Nyro UI: saving the ribbon layout failed: %s\n" % exc)
+            return
+        self._bar.clear_pages()
+        tab = self._tab_by_id(self._current_tab)
+        if tab is not None:
+            self._show(tab)
 
     # Top row tools -------------------------------------------------------------------
 
@@ -322,7 +420,9 @@ class Ribbon:
             if button is not None:
                 self._bar.left_tools.addWidget(button)
 
-        self._search = SearchField(self._search_entries, self._bar.top_row)
+        self._search = SearchField(
+            self._search_entries, lambda: self._current_tab, self.select_tab, self._bar.top_row
+        )
         self._bar.right_tools.addWidget(self._search)
 
         selection = self._command_tool("Part_SelectFilter")
@@ -344,7 +444,7 @@ class Ribbon:
 
         settings_button = self._tool_button(icons.bundled_icon("settings.svg", self._colors.text),
                                             translate("Nyro UI settings"))
-        settings_button.clicked.connect(lambda: Gui.showPreferences("Nyro UI"))
+        settings_button.clicked.connect(lambda: Gui.showPreferences(PREFS_GROUP, PREFS_PAGE_GENERAL))
         self._bar.right_tools.addWidget(settings_button)
 
         collapse = self._tool_button(icons.bundled_icon("collapse.svg", self._colors.text), translate("Auto-hide ribbon"))
@@ -371,12 +471,13 @@ class Ribbon:
                 QtWidgets.QApplication.restoreOverrideCursor()
             self._search_loaded = True
         entries, seen = [], set()
+        context_ids = {t.id for t in self._layout.context_tabs}
         for tab in tabs:
             for group in tab.groups:
                 location = "%s \u203a %s" % (translate(tab.title), translate(group.title))
                 for item in group.items:
                     if item.command not in seen:
-                        entry = _search_entry(item.command, location)
+                        entry = _search_entry(item.command, location, tab.id, tab.id in context_ids)
                         if entry is not None:
                             entries.append(entry)
                             seen.add(item.command)
@@ -419,7 +520,7 @@ def _tab_entry(tab) -> tuple:
     return (tab.id, title, tooltip)
 
 
-def _search_entry(command_id: str, location: str):
+def _search_entry(command_id: str, location: str, tab_id: str = "", context_only: bool = False):
     """Search entry built only from FreeCAD's own actions.
 
     No fallback actions here: their enabled state would require
@@ -437,10 +538,8 @@ def _search_entry(command_id: str, location: str):
     if not text:
         return None
     icon = actions[0].icon() if actions else QtGui.QIcon()
-    if icon.isNull() and data.get("pixmap"):
-        pixmap_icon = Gui.getIcon(data["pixmap"])
-        if isinstance(pixmap_icon, QtGui.QIcon):
-            icon = pixmap_icon
+    if icon.isNull():
+        icon = commands.pixmap_icon(data.get("pixmap", ""))
     return SearchEntry(
         command_id=command_id,
         text=text,
@@ -449,4 +548,7 @@ def _search_entry(command_id: str, location: str):
         icon=icon,
         action=actions[0] if len(actions) == 1 else None,
         run=lambda c=command_id: Gui.runCommand(c),
+        tab_id=tab_id,
+        context_only=context_only,
+        group_actions=actions if len(actions) > 1 else [],
     )

@@ -41,19 +41,24 @@
               "size": "large"
             },
             {
-              "command": "PartDesign_Revolution"
+              "command": "PartDesign_Revolution",
+              "size": "large"
             },
             {
-              "command": "PartDesign_AdditiveLoft"
+              "command": "PartDesign_AdditiveLoft",
+              "pinned": false
             },
             {
-              "command": "PartDesign_AdditivePipe"
+              "command": "PartDesign_AdditivePipe",
+              "pinned": false
             },
             {
-              "command": "PartDesign_AdditiveHelix"
+              "command": "PartDesign_AdditiveHelix",
+              "pinned": false
             },
             {
-              "command": "PartDesign_CompPrimitiveAdditive"
+              "command": "PartDesign_CompPrimitiveAdditive",
+              "pinned": false
             }
           ],
           "priority": 2
@@ -71,16 +76,20 @@
               "size": "large"
             },
             {
-              "command": "PartDesign_Groove"
+              "command": "PartDesign_Groove",
+              "pinned": false
             },
             {
-              "command": "PartDesign_SubtractiveLoft"
+              "command": "PartDesign_SubtractiveLoft",
+              "pinned": false
             },
             {
-              "command": "PartDesign_SubtractivePipe"
+              "command": "PartDesign_SubtractivePipe",
+              "pinned": false
             },
             {
-              "command": "PartDesign_SubtractiveHelix"
+              "command": "PartDesign_SubtractiveHelix",
+              "pinned": false
             },
             {
               "command": "PartDesign_CompPrimitiveSubtractive",
@@ -98,16 +107,20 @@
               "size": "large"
             },
             {
-              "command": "PartDesign_Chamfer"
+              "command": "PartDesign_Chamfer",
+              "size": "large"
             },
             {
-              "command": "PartDesign_Draft"
+              "command": "PartDesign_Draft",
+              "pinned": false
             },
             {
-              "command": "PartDesign_Thickness"
+              "command": "PartDesign_Thickness",
+              "pinned": false
             },
             {
-              "command": "PartDesign_Boolean"
+              "command": "PartDesign_Boolean",
+              "pinned": false
             },
             {
               "command": "PartDesign_Defeaturing",
@@ -121,13 +134,16 @@
           "title": "Pattern",
           "items": [
             {
-              "command": "PartDesign_Mirrored"
+              "command": "PartDesign_Mirrored",
+              "size": "large"
             },
             {
-              "command": "PartDesign_LinearPattern"
+              "command": "PartDesign_LinearPattern",
+              "size": "large"
             },
             {
-              "command": "PartDesign_PolarPattern"
+              "command": "PartDesign_PolarPattern",
+              "pinned": false
             },
             {
               "command": "PartDesign_CircularPattern",
@@ -142,7 +158,8 @@
               "pinned": false
             },
             {
-              "command": "PartDesign_MultiTransform"
+              "command": "PartDesign_MultiTransform",
+              "pinned": false
             }
           ]
         },
@@ -151,13 +168,16 @@
           "title": "Construct",
           "items": [
             {
-              "command": "Part_Datums"
+              "command": "Part_Datums",
+              "size": "large"
             },
             {
-              "command": "PartDesign_SubShapeBinder"
+              "command": "PartDesign_SubShapeBinder",
+              "pinned": false
             },
             {
-              "command": "PartDesign_Clone"
+              "command": "PartDesign_Clone",
+              "pinned": false
             }
           ],
           "priority": -1
@@ -183,13 +203,16 @@
               "size": "large"
             },
             {
-              "command": "Sketcher_MapSketch"
+              "command": "Sketcher_MapSketch",
+              "pinned": false
             },
             {
-              "command": "Sketcher_ReorientSketch"
+              "command": "Sketcher_ReorientSketch",
+              "pinned": false
             },
             {
-              "command": "Sketcher_ValidateSketch"
+              "command": "Sketcher_ValidateSketch",
+              "pinned": false
             },
             {
               "command": "Sketcher_MergeSketches",
@@ -221,23 +244,28 @@
               "size": "large"
             },
             {
-              "command": "Part_Cylinder"
+              "command": "Part_Cylinder",
+              "size": "large"
             },
             {
-              "command": "Part_Sphere"
+              "command": "Part_Sphere",
+              "pinned": false
             },
             {
-              "command": "Part_Cone"
+              "command": "Part_Cone",
+              "pinned": false
             },
             {
-              "command": "Part_Torus"
+              "command": "Part_Torus",
+              "pinned": false
             },
             {
-              "command": "Part_Tube"
+              "command": "Part_Tube",
+              "pinned": false
             },
             {
               "command": "Part_Primitives",
-              "size": "large"
+              "pinned": false
             },
             {
               "command": "Part_Builder",
@@ -255,19 +283,24 @@
               "size": "large"
             },
             {
-              "command": "Part_Revolve"
+              "command": "Part_Revolve",
+              "size": "large"
             },
             {
-              "command": "Part_Loft"
+              "command": "Part_Loft",
+              "pinned": false
             },
             {
-              "command": "Part_Sweep"
+              "command": "Part_Sweep",
+              "pinned": false
             },
             {
-              "command": "Part_Mirror"
+              "command": "Part_Mirror",
+              "pinned": false
             },
             {
-              "command": "Part_CompOffset"
+              "command": "Part_CompOffset",
+              "pinned": false
             },
             {
               "command": "Part_Scale",
@@ -300,7 +333,8 @@
               "size": "large"
             },
             {
-              "command": "Part_Chamfer"
+              "command": "Part_Chamfer",
+              "size": "large"
             },
             {
               "command": "Part_MakeFace",
@@ -317,23 +351,28 @@
           "title": "Boolean",
           "items": [
             {
-              "command": "Part_Boolean",
+              "command": "Part_Cut",
               "size": "large"
             },
             {
-              "command": "Part_Cut"
+              "command": "Part_Fuse",
+              "size": "large"
             },
             {
-              "command": "Part_Fuse"
+              "command": "Part_Common",
+              "size": "large"
             },
             {
-              "command": "Part_Common"
+              "command": "Part_Boolean",
+              "pinned": false
             },
             {
-              "command": "Part_CompJoinFeatures"
+              "command": "Part_CompJoinFeatures",
+              "pinned": false
             },
             {
-              "command": "Part_CompSplitFeatures"
+              "command": "Part_CompSplitFeatures",
+              "pinned": false
             },
             {
               "command": "Part_CompCompoundTools",
@@ -363,19 +402,24 @@
               "size": "large"
             },
             {
-              "command": "Surface_GeomFillSurface"
+              "command": "Surface_Sections",
+              "size": "large"
             },
             {
-              "command": "Surface_Sections"
+              "command": "Surface_GeomFillSurface",
+              "pinned": false
             },
             {
-              "command": "Part_RuledSurface"
+              "command": "Part_RuledSurface",
+              "pinned": false
             },
             {
-              "command": "Part_Loft"
+              "command": "Part_Loft",
+              "pinned": false
             },
             {
-              "command": "Part_Sweep"
+              "command": "Part_Sweep",
+              "pinned": false
             }
           ]
         },
@@ -388,10 +432,12 @@
               "size": "large"
             },
             {
-              "command": "Surface_BlendCurve"
+              "command": "Surface_BlendCurve",
+              "size": "large"
             },
             {
-              "command": "Part_MakeFace"
+              "command": "Part_MakeFace",
+              "pinned": false
             },
             {
               "command": "Surface_CurveOnMesh",
@@ -420,10 +466,12 @@
               "size": "large"
             },
             {
-              "command": "Assembly_SolveAssembly"
+              "command": "Assembly_SolveAssembly",
+              "pinned": false
             },
             {
-              "command": "Part_LinkArrays"
+              "command": "Part_LinkArrays",
+              "pinned": false
             }
           ]
         },
@@ -436,19 +484,24 @@
               "size": "large"
             },
             {
-              "command": "Assembly_CreateJointRevolute"
+              "command": "Assembly_CreateJointRevolute",
+              "size": "large"
             },
             {
-              "command": "Assembly_CreateJointCylindrical"
+              "command": "Assembly_CreateJointCylindrical",
+              "pinned": false
             },
             {
-              "command": "Assembly_CreateJointSlider"
+              "command": "Assembly_CreateJointSlider",
+              "pinned": false
             },
             {
-              "command": "Assembly_CreateJointBall"
+              "command": "Assembly_CreateJointBall",
+              "pinned": false
             },
             {
-              "command": "Assembly_ToggleGrounded"
+              "command": "Assembly_ToggleGrounded",
+              "pinned": false
             },
             {
               "command": "Assembly_CreateJointRigidGroup",
@@ -477,16 +530,20 @@
           "title": "Constraints",
           "items": [
             {
-              "command": "Assembly_CreateJointDistance"
+              "command": "Assembly_CreateJointDistance",
+              "size": "large"
             },
             {
-              "command": "Assembly_CreateJointParallel"
+              "command": "Assembly_CreateJointAngle",
+              "size": "large"
             },
             {
-              "command": "Assembly_CreateJointPerpendicular"
+              "command": "Assembly_CreateJointParallel",
+              "pinned": false
             },
             {
-              "command": "Assembly_CreateJointAngle"
+              "command": "Assembly_CreateJointPerpendicular",
+              "pinned": false
             }
           ]
         },
@@ -495,16 +552,20 @@
           "title": "Output",
           "items": [
             {
-              "command": "Assembly_CreateView"
+              "command": "Assembly_CreateBom",
+              "size": "large"
             },
             {
-              "command": "Assembly_CreateSnapshot"
+              "command": "Assembly_CreateView",
+              "size": "large"
             },
             {
-              "command": "Assembly_CreateSimulation"
+              "command": "Assembly_CreateSnapshot",
+              "pinned": false
             },
             {
-              "command": "Assembly_CreateBom"
+              "command": "Assembly_CreateSimulation",
+              "pinned": false
             }
           ]
         }
@@ -525,10 +586,12 @@
               "size": "large"
             },
             {
-              "command": "TechDraw_PageTemplate"
+              "command": "TechDraw_PageTemplate",
+              "size": "large"
             },
             {
-              "command": "TechDraw_FillTemplateFields"
+              "command": "TechDraw_FillTemplateFields",
+              "pinned": false
             },
             {
               "command": "TechDraw_RedrawPage",
@@ -550,13 +613,16 @@
               "size": "large"
             },
             {
-              "command": "TechDraw_SectionGroup"
+              "command": "TechDraw_SectionGroup",
+              "size": "large"
             },
             {
-              "command": "TechDraw_DetailView"
+              "command": "TechDraw_DetailView",
+              "pinned": false
             },
             {
-              "command": "TechDraw_BrokenView"
+              "command": "TechDraw_BrokenView",
+              "pinned": false
             },
             {
               "command": "TechDraw_ActiveView",
@@ -586,7 +652,8 @@
               "size": "large"
             },
             {
-              "command": "TechDraw_Balloon"
+              "command": "TechDraw_Balloon",
+              "size": "large"
             },
             {
               "command": "TechDraw_AxoLengthDimension",
@@ -604,16 +671,20 @@
           "title": "Annotation",
           "items": [
             {
-              "command": "TechDraw_RichTextAnnotation"
+              "command": "TechDraw_RichTextAnnotation",
+              "size": "large"
             },
             {
-              "command": "TechDraw_LeaderLine"
+              "command": "TechDraw_LeaderLine",
+              "size": "large"
             },
             {
-              "command": "TechDraw_CenterLineGroup"
+              "command": "TechDraw_CenterLineGroup",
+              "pinned": false
             },
             {
-              "command": "TechDraw_Hatch"
+              "command": "TechDraw_Hatch",
+              "pinned": false
             },
             {
               "command": "TechDraw_GeometricHatch",
@@ -638,10 +709,12 @@
           "title": "Export",
           "items": [
             {
-              "command": "TechDraw_ExportPageSVG"
+              "command": "TechDraw_ExportPageSVG",
+              "size": "large"
             },
             {
-              "command": "TechDraw_ExportPageDXF"
+              "command": "TechDraw_ExportPageDXF",
+              "size": "large"
             }
           ],
           "priority": -1
@@ -665,7 +738,8 @@
               "size": "large"
             },
             {
-              "command": "Std_MassProperties"
+              "command": "Std_MassProperties",
+              "size": "large"
             }
           ]
         },
@@ -678,10 +752,12 @@
               "size": "large"
             },
             {
-              "command": "Part_SectionCut"
+              "command": "Part_SectionCut",
+              "size": "large"
             },
             {
-              "command": "Std_ToggleClipPlane"
+              "command": "Std_ToggleClipPlane",
+              "pinned": false
             }
           ]
         },
@@ -690,16 +766,20 @@
           "title": "View",
           "items": [
             {
-              "command": "Std_ViewFitAll"
+              "command": "Std_ViewFitAll",
+              "size": "large"
             },
             {
-              "command": "Std_ViewFitSelection"
+              "command": "Std_ViewGroup",
+              "size": "large"
             },
             {
-              "command": "Std_DrawStyle"
+              "command": "Std_DrawStyle",
+              "pinned": false
             },
             {
-              "command": "Std_ViewGroup"
+              "command": "Std_ViewFitSelection",
+              "pinned": false
             }
           ]
         }
@@ -725,10 +805,12 @@
               "size": "large"
             },
             {
-              "command": "Sketcher_ViewSketch"
+              "command": "Sketcher_ViewSketch",
+              "pinned": false
             },
             {
-              "command": "Sketcher_ViewSection"
+              "command": "Sketcher_ViewSection",
+              "pinned": false
             }
           ],
           "priority": 1
@@ -742,28 +824,36 @@
               "size": "large"
             },
             {
-              "command": "Sketcher_CompCreateArc"
+              "command": "Sketcher_CompCreateArc",
+              "size": "small"
             },
             {
-              "command": "Sketcher_CompCreateRectangles"
+              "command": "Sketcher_CompCreateRectangles",
+              "size": "small"
             },
             {
-              "command": "Sketcher_CreatePoint"
+              "command": "Sketcher_CompCreateConic",
+              "size": "small"
             },
             {
-              "command": "Sketcher_CompCreateConic"
+              "command": "Sketcher_CompCreateRegularPolygon",
+              "size": "small"
             },
             {
-              "command": "Sketcher_CompCreateRegularPolygon"
+              "command": "Sketcher_CompSlot",
+              "size": "small"
             },
             {
-              "command": "Sketcher_CompSlot"
+              "command": "Sketcher_CreatePoint",
+              "size": "small"
             },
             {
-              "command": "Sketcher_CompCreateBSpline"
+              "command": "Sketcher_CompCreateBSpline",
+              "size": "small"
             },
             {
-              "command": "Sketcher_ToggleConstruction"
+              "command": "Sketcher_ToggleConstruction",
+              "size": "small"
             },
             {
               "command": "Sketcher_CreateText",
@@ -781,35 +871,44 @@
               "size": "large"
             },
             {
-              "command": "Sketcher_ConstrainCoincidentUnified"
+              "command": "Sketcher_ConstrainCoincidentUnified",
+              "size": "small"
             },
             {
-              "command": "Sketcher_CompHorVer"
+              "command": "Sketcher_CompHorVer",
+              "size": "small"
             },
             {
-              "command": "Sketcher_ConstrainParallel"
+              "command": "Sketcher_ConstrainParallel",
+              "size": "small"
             },
             {
-              "command": "Sketcher_ConstrainPerpendicular"
+              "command": "Sketcher_ConstrainPerpendicular",
+              "size": "small"
             },
             {
-              "command": "Sketcher_ConstrainTangent"
+              "command": "Sketcher_ConstrainTangent",
+              "size": "small"
             },
             {
-              "command": "Sketcher_ConstrainEqual"
+              "command": "Sketcher_ConstrainEqual",
+              "size": "small"
             },
             {
-              "command": "Sketcher_ConstrainSymmetric"
+              "command": "Sketcher_ConstrainSymmetric",
+              "size": "small"
             },
             {
-              "command": "Sketcher_ConstrainBlock"
+              "command": "Sketcher_ConstrainBlock",
+              "size": "small"
             },
             {
               "command": "Sketcher_ConstrainGroup",
               "pinned": false
             },
             {
-              "command": "Sketcher_CompToggleConstraints"
+              "command": "Sketcher_CompToggleConstraints",
+              "pinned": false
             }
           ],
           "priority": 2
@@ -819,22 +918,28 @@
           "title": "Modify",
           "items": [
             {
-              "command": "Sketcher_CompCreateFillets"
+              "command": "Sketcher_CompCreateFillets",
+              "size": "small"
             },
             {
-              "command": "Sketcher_CompCurveEdition"
+              "command": "Sketcher_CompCurveEdition",
+              "size": "small"
             },
             {
-              "command": "Sketcher_CompExternal"
+              "command": "Sketcher_CompExternal",
+              "size": "small"
             },
             {
-              "command": "Sketcher_Offset"
+              "command": "Sketcher_Offset",
+              "size": "small"
             },
             {
-              "command": "Sketcher_Symmetry"
+              "command": "Sketcher_Symmetry",
+              "size": "small"
             },
             {
-              "command": "Sketcher_Translate"
+              "command": "Sketcher_Translate",
+              "size": "small"
             },
             {
               "command": "Sketcher_Rotate",
@@ -891,10 +996,12 @@
           "title": "Helpers",
           "items": [
             {
-              "command": "Sketcher_SelectConstraints"
+              "command": "Sketcher_SelectConstraints",
+              "pinned": false
             },
             {
-              "command": "Sketcher_SwitchVirtualSpace"
+              "command": "Sketcher_SwitchVirtualSpace",
+              "pinned": false
             },
             {
               "command": "Sketcher_SelectElementsAssociatedWithConstraints",

@@ -44,6 +44,14 @@
       <translation>Öffnet die Nyro-UI-Einstellungen</translation>
     </message>
     <message>
+      <source>Customize ribbon...</source>
+      <translation>Ribbon anpassen...</translation>
+    </message>
+    <message>
+      <source>Edit the tabs, groups and commands directly in the ribbon</source>
+      <translation>Tabs, Gruppen und Befehle direkt im Ribbon bearbeiten</translation>
+    </message>
+    <message>
       <source>Add command</source>
       <translation>Befehl hinzufügen</translation>
     </message>
@@ -54,6 +62,22 @@
     <message>
       <source>Load commands of all workbenches</source>
       <translation>Befehle aller Arbeitsbereiche laden</translation>
+    </message>
+    <message>
+      <source>Settings</source>
+      <translation>Einstellungen</translation>
+    </message>
+    <message>
+      <source>Ribbon layout</source>
+      <translation>Ribbon-Layout</translation>
+    </message>
+    <message>
+      <source>Ring menus</source>
+      <translation>Ring-Menüs</translation>
+    </message>
+    <message>
+      <source>Shortcuts</source>
+      <translation>Tastenkürzel</translation>
     </message>
     <message>
       <source>Move up</source>
@@ -140,6 +164,14 @@
       <translation>Speichern fehlgeschlagen</translation>
     </message>
     <message>
+      <source>General</source>
+      <translation>Allgemein</translation>
+    </message>
+    <message>
+      <source>Ribbon</source>
+      <translation>Ribbon</translation>
+    </message>
+    <message>
       <source>Large</source>
       <translation>Groß</translation>
     </message>
@@ -180,28 +212,32 @@
       <translation>Seitentaste (vor)</translation>
     </message>
     <message>
+      <source>none</source>
+      <translation>keins</translation>
+    </message>
+    <message>
+      <source>Nyro UI profile (*.%s)</source>
+      <translation>Nyro-UI-Profil (*.%s)</translation>
+    </message>
+    <message>
       <source>Default</source>
       <translation>Standard</translation>
+    </message>
+    <message>
+      <source>Import profile</source>
+      <translation>Profil importieren</translation>
+    </message>
+    <message>
+      <source>Import</source>
+      <translation>Importieren</translation>
     </message>
     <message>
       <source>Nyro UI</source>
       <translation>Nyro UI</translation>
     </message>
     <message>
-      <source>General</source>
-      <translation>Allgemein</translation>
-    </message>
-    <message>
       <source>Use Nyro UI</source>
       <translation>Nyro UI verwenden</translation>
-    </message>
-    <message>
-      <source>Switch interfaces:</source>
-      <translation>Oberfläche wechseln:</translation>
-    </message>
-    <message>
-      <source>Search command:</source>
-      <translation>Befehlssuche:</translation>
     </message>
     <message>
       <source>Appearance</source>
@@ -212,8 +248,68 @@
       <translation>Theme:</translation>
     </message>
     <message>
-      <source>Ribbon</source>
-      <translation>Ribbon</translation>
+      <source>Framed model tree items</source>
+      <translation>Einträge mit Rahmen</translation>
+    </message>
+    <message>
+      <source>Show each model tree item in a frame, with hover and selection inside it</source>
+      <translation>Einträge im Modellbaum mit Rahmen anzeigen, Hover und Auswahl darin</translation>
+    </message>
+    <message>
+      <source>Model tree:</source>
+      <translation>Modellbaum:</translation>
+    </message>
+    <message>
+      <source>Panels</source>
+      <translation>Bereiche</translation>
+    </message>
+    <message>
+      <source>Overlay panels</source>
+      <translation>Overlay-Bereiche</translation>
+    </message>
+    <message>
+      <source>Show model tree, properties and tasks as overlay panels over the 3D view</source>
+      <translation>Modellbaum, Eigenschaften und Aufgaben als Overlay über der 3D-Ansicht anzeigen</translation>
+    </message>
+    <message>
+      <source>Side panels:</source>
+      <translation>Seitenbereiche:</translation>
+    </message>
+    <message>
+      <source>Switch interfaces:</source>
+      <translation>Oberfläche wechseln:</translation>
+    </message>
+    <message>
+      <source>Search command:</source>
+      <translation>Befehlssuche:</translation>
+    </message>
+    <message>
+      <source>Ring menu:</source>
+      <translation>Ringmenü:</translation>
+    </message>
+    <message>
+      <source>Profile</source>
+      <translation>Profil</translation>
+    </message>
+    <message>
+      <source>Recovery</source>
+      <translation>Wiederherstellung</translation>
+    </message>
+    <message>
+      <source>Export profile</source>
+      <translation>Profil exportieren</translation>
+    </message>
+    <message>
+      <source>Reset everything</source>
+      <translation>Alles zurücksetzen</translation>
+    </message>
+    <message>
+      <source>Reset all Nyro UI settings, the ribbon layout, the ring menus and the shortcuts to their defaults?</source>
+      <translation>Alle Nyro-UI-Einstellungen, das Ribbon-Layout, die Ring-Menüs und die Tastenkürzel auf die Standardwerte zurücksetzen?</translation>
+    </message>
+    <message>
+      <source>Display</source>
+      <translation>Anzeige</translation>
     </message>
     <message>
       <source>Default button size:</source>
@@ -224,12 +320,32 @@
       <translation>Beschriftungen anzeigen</translation>
     </message>
     <message>
+      <source>Buttons:</source>
+      <translation>Buttons:</translation>
+    </message>
+    <message>
+      <source>Also show unpinned commands when there is room</source>
+      <translation>Nicht angepinnte Befehle zusätzlich anzeigen, wenn Platz ist</translation>
+    </message>
+    <message>
       <source>Auto-hide ribbon (show only the tab row)</source>
       <translation>Ribbon automatisch ausblenden (nur Tab-Zeile anzeigen)</translation>
     </message>
     <message>
-      <source>Layout:</source>
-      <translation>Layout:</translation>
+      <source>Behavior:</source>
+      <translation>Verhalten:</translation>
+    </message>
+    <message>
+      <source>Layout</source>
+      <translation>Layout</translation>
+    </message>
+    <message>
+      <source>Reset ribbon layout</source>
+      <translation>Ribbon-Layout zurücksetzen</translation>
+    </message>
+    <message>
+      <source>Discard all ribbon layout changes and use the default layout?</source>
+      <translation>Alle Änderungen am Ribbon-Layout verwerfen und das Standard-Layout verwenden?</translation>
     </message>
     <message>
       <source>Shortcut:</source>
@@ -244,46 +360,6 @@
       <translation>Menüs:</translation>
     </message>
     <message>
-      <source>Panels</source>
-      <translation>Bereiche</translation>
-    </message>
-    <message>
-      <source>Show model tree, properties and tasks as overlay panels over the 3D view</source>
-      <translation>Modellbaum, Eigenschaften und Aufgaben als Overlay über der 3D-Ansicht anzeigen</translation>
-    </message>
-    <message>
-      <source>Show the feature timeline of the active PartDesign body below the 3D view</source>
-      <translation>Zeitleiste der Features des aktiven PartDesign-Körpers unter der 3D-Ansicht anzeigen</translation>
-    </message>
-    <message>
-      <source>Recovery</source>
-      <translation>Wiederherstellung</translation>
-    </message>
-    <message>
-      <source>If the interface is in an unusable state: turns Nyro UI off and shows the menu bar and all standard toolbars again.</source>
-      <translation>Falls die Oberfläche unbenutzbar ist: schaltet Nyro UI aus und zeigt Menüleiste und alle Standard-Werkzeugleisten wieder an.</translation>
-    </message>
-    <message>
-      <source>Import ribbon layout</source>
-      <translation>Ribbon-Layout importieren</translation>
-    </message>
-    <message>
-      <source>Ribbon layout (*.json)</source>
-      <translation>Ribbon-Layout (*.json)</translation>
-    </message>
-    <message>
-      <source>Export ribbon layout</source>
-      <translation>Ribbon-Layout exportieren</translation>
-    </message>
-    <message>
-      <source>Reset ribbon layout</source>
-      <translation>Ribbon-Layout zurücksetzen</translation>
-    </message>
-    <message>
-      <source>Discard all ribbon layout changes and use the default layout?</source>
-      <translation>Alle Änderungen am Ribbon-Layout verwerfen und das Standard-Layout verwenden?</translation>
-    </message>
-    <message>
       <source>Reset ring menus</source>
       <translation>Ringmenüs zurücksetzen</translation>
     </message>
@@ -292,108 +368,88 @@
       <translation>Alle Änderungen an den Ringmenüs verwerfen und die Standard-Ringmenüs verwenden?</translation>
     </message>
     <message>
+      <source>Replace these parts with the ones from the file:</source>
+      <translation>Diese Teile durch die aus der Datei ersetzen:</translation>
+    </message>
+    <message>
+      <source>Settings, ribbon layout, ring menus and shortcuts as one file, e.g. to use the same setup on another computer.</source>
+      <translation>Einstellungen, Ribbon-Layout, Ring-Menüs und Tastenkürzel als eine Datei, z. B. um dasselbe Setup auf einem anderen Rechner zu nutzen.</translation>
+    </message>
+    <message>
+      <source>If the interface is in an unusable state: turns Nyro UI off and shows the menu bar and all standard toolbars again.</source>
+      <translation>Falls die Oberfläche unbenutzbar ist: schaltet Nyro UI aus und zeigt Menüleiste und alle Standard-Werkzeugleisten wieder an.</translation>
+    </message>
+    <message>
+      <source>Tabs, groups and commands are edited directly in the ribbon; this closes the settings. Also available as “Customize ribbon...” in the ribbon's context menu.</source>
+      <translation>Tabs, Gruppen und Befehle werden direkt im Ribbon bearbeitet; die Einstellungen werden dabei geschlossen. Auch über „Ribbon anpassen...“ im Kontextmenü des Ribbons.</translation>
+    </message>
+    <message>
+      <source>Turn on Nyro UI to edit the ribbon</source>
+      <translation>Nyro UI einschalten, um den Ribbon zu bearbeiten</translation>
+    </message>
+    <message>
       <source>Already used by: %s. The shortcut will not be changed.</source>
       <translation>Bereits verwendet von: %s. Das Tastenkürzel wird nicht geändert.</translation>
     </message>
     <message>
-      <source>Import failed</source>
-      <translation>Import fehlgeschlagen</translation>
+      <source>Not contained in the file</source>
+      <translation>Nicht in der Datei enthalten</translation>
     </message>
     <message>
       <source>Export failed</source>
       <translation>Export fehlgeschlagen</translation>
     </message>
     <message>
-      <source>Edit layout...</source>
-      <translation>Layout bearbeiten...</translation>
+      <source>Import failed</source>
+      <translation>Import fehlgeschlagen</translation>
     </message>
     <message>
-      <source>Import...</source>
-      <translation>Importieren...</translation>
+      <source>These shortcuts were not changed because other commands use them: %s</source>
+      <translation>Diese Tastenkürzel wurden nicht geändert, weil andere Befehle sie verwenden: %s</translation>
     </message>
     <message>
-      <source>Export...</source>
-      <translation>Exportieren...</translation>
+      <source>Edit ribbon...</source>
+      <translation>Ribbon bearbeiten...</translation>
     </message>
     <message>
-      <source>Reset to default</source>
-      <translation>Auf Standard zurücksetzen</translation>
+      <source>change under General</source>
+      <translation>änderbar unter Allgemein</translation>
+    </message>
+    <message>
+      <source>Export profile...</source>
+      <translation>Profil exportieren...</translation>
+    </message>
+    <message>
+      <source>Import profile...</source>
+      <translation>Profil importieren...</translation>
+    </message>
+    <message>
+      <source>Reset everything...</source>
+      <translation>Alles zurücksetzen...</translation>
+    </message>
+    <message>
+      <source>Reset layout to default</source>
+      <translation>Layout zurücksetzen</translation>
     </message>
     <message>
       <source>Edit ring menus...</source>
       <translation>Ringmenüs bearbeiten...</translation>
     </message>
     <message>
-      <source>Inherit</source>
-      <translation>Übernehmen</translation>
+      <source>Data</source>
+      <translation>Daten</translation>
     </message>
     <message>
-      <source>New group...</source>
-      <translation>Neue Gruppe...</translation>
+      <source>View</source>
+      <translation>Ansicht</translation>
     </message>
     <message>
-      <source>Rename group...</source>
-      <translation>Gruppe umbenennen...</translation>
+      <source>Tasks</source>
+      <translation>Aufgaben</translation>
     </message>
     <message>
-      <source>Delete group</source>
-      <translation>Gruppe löschen</translation>
-    </message>
-    <message>
-      <source>Remove command</source>
-      <translation>Befehl entfernen</translation>
-    </message>
-    <message>
-      <source>Edit ribbon layout</source>
-      <translation>Ribbon-Layout bearbeiten</translation>
-    </message>
-    <message>
-      <source>hidden</source>
-      <translation>ausgeblendet</translation>
-    </message>
-    <message>
-      <source>New group</source>
-      <translation>Neue Gruppe</translation>
-    </message>
-    <message>
-      <source>Group name:</source>
-      <translation>Gruppenname:</translation>
-    </message>
-    <message>
-      <source>Rename group</source>
-      <translation>Gruppe umbenennen</translation>
-    </message>
-    <message>
-      <source>Size</source>
-      <translation>Größe</translation>
-    </message>
-    <message>
-      <source>State</source>
-      <translation>Status</translation>
-    </message>
-    <message>
-      <source>Button size:</source>
-      <translation>Buttongröße:</translation>
-    </message>
-    <message>
-      <source>pinned</source>
-      <translation>angepinnt</translation>
-    </message>
-    <message>
-      <source>if room</source>
-      <translation>bei Platz</translation>
-    </message>
-    <message>
-      <source>Hidden</source>
-      <translation>Ausgeblendet</translation>
-    </message>
-    <message>
-      <source>Always visible (pinned)</source>
-      <translation>Immer sichtbar (angepinnt)</translation>
-    </message>
-    <message>
-      <source>context tab</source>
-      <translation>Kontext-Tab</translation>
+      <source>Select an object to see its properties.</source>
+      <translation>Ein Objekt auswählen, um seine Eigenschaften zu sehen.</translation>
     </message>
     <message>
       <source>Switch between Nyro UI and the original FreeCAD interface</source>
@@ -424,32 +480,164 @@
       <translation>Nyro-UI-Tastenkürzel</translation>
     </message>
     <message>
-      <source>Rolled back</source>
-      <translation>Zurückgerollt</translation>
+      <source>End of the body's history. Drag the handle to roll back or forward.</source>
+      <translation>Ende der Historie dieses Körpers. Am Griff ziehen, um zurück- oder vorzurollen.</translation>
     </message>
     <message>
-      <source>Suppressed</source>
-      <translation>Unterdrückt</translation>
+      <source>Property view</source>
+      <translation>Eigenschaften</translation>
     </message>
     <message>
-      <source>Error</source>
-      <translation>Fehler</translation>
+      <source>Inherit</source>
+      <translation>Übernehmen</translation>
     </message>
     <message>
-      <source>rolled back</source>
-      <translation>zurückgerollt</translation>
+      <source>+ Group</source>
+      <translation>+ Gruppe</translation>
     </message>
     <message>
-      <source>suppressed</source>
-      <translation>unterdrückt</translation>
+      <source>Add a group to this tab</source>
+      <translation>Diesem Tab eine Gruppe hinzufügen</translation>
     </message>
     <message>
-      <source>error</source>
-      <translation>Fehler</translation>
+      <source>Add commands to this group</source>
+      <translation>Dieser Gruppe Befehle hinzufügen</translation>
     </message>
     <message>
-      <source>Timeline</source>
-      <translation>Zeitleiste</translation>
+      <source>Size:</source>
+      <translation>Größe:</translation>
+    </message>
+    <message>
+      <source>Add commands</source>
+      <translation>Befehle hinzufügen</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Schließen</translation>
+    </message>
+    <message>
+      <source>Editing the ribbon</source>
+      <translation>Ribbon bearbeiten</translation>
+    </message>
+    <message>
+      <source>Click: options · Drag: move · +: add · Click the current tab: tab options</source>
+      <translation>Klick: Optionen · Ziehen: verschieben · +: hinzufügen · Klick auf den aktiven Tab: Tab-Optionen</translation>
+    </message>
+    <message>
+      <source>Add commands...</source>
+      <translation>Befehle hinzufügen...</translation>
+    </message>
+    <message>
+      <source>Undo</source>
+      <translation>Rückgängig</translation>
+    </message>
+    <message>
+      <source>Reset to default</source>
+      <translation>Standard wiederherstellen</translation>
+    </message>
+    <message>
+      <source>Use the default ribbon layout</source>
+      <translation>Das Standard-Layout des Ribbons verwenden</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Discard all changes</source>
+      <translation>Alle Änderungen verwerfen</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>Fertig</translation>
+    </message>
+    <message>
+      <source>Save the changes</source>
+      <translation>Änderungen speichern</translation>
+    </message>
+    <message>
+      <source>Show in the ribbon</source>
+      <translation>Im Ribbon anzeigen</translation>
+    </message>
+    <message>
+      <source>Otherwise the command is only in the menu behind the group title</source>
+      <translation>Sonst ist der Befehl nur im Menü hinter dem Gruppentitel</translation>
+    </message>
+    <message>
+      <source>Remove from group</source>
+      <translation>Aus der Gruppe entfernen</translation>
+    </message>
+    <message>
+      <source>Hide group</source>
+      <translation>Gruppe ausblenden</translation>
+    </message>
+    <message>
+      <source>Delete group</source>
+      <translation>Gruppe löschen</translation>
+    </message>
+    <message>
+      <source>Hide tab</source>
+      <translation>Tab ausblenden</translation>
+    </message>
+    <message>
+      <source>◀ Move left</source>
+      <translation>◀ Nach links</translation>
+    </message>
+    <message>
+      <source>Move right ▶</source>
+      <translation>Nach rechts ▶</translation>
+    </message>
+    <message>
+      <source>Replace all ribbon changes with the default layout? You can still cancel the edit afterwards.</source>
+      <translation>Alle Ribbon-Änderungen durch das Standard-Layout ersetzen? Die Bearbeitung kann danach noch abgebrochen werden.</translation>
+    </message>
+    <message>
+      <source>Commands right of this line are only in the group menu</source>
+      <translation>Befehle rechts dieser Linie sind nur im Gruppenmenü</translation>
+    </message>
+    <message>
+      <source>Drag a command into any group, or double-click to add it to “%s”.</source>
+      <translation>Einen Befehl in eine beliebige Gruppe ziehen oder doppelklicken, um ihn zu „%s“ hinzuzufügen.</translation>
+    </message>
+    <message>
+      <source>Context tab: shown while such an object is being edited</source>
+      <translation>Kontext-Tab: erscheint, während ein passendes Objekt bearbeitet wird</translation>
+    </message>
+    <message>
+      <source>Group “%s”</source>
+      <translation>Gruppe „%s“</translation>
+    </message>
+    <message>
+      <source>Only groups you added can be deleted; hide this one instead</source>
+      <translation>Nur selbst angelegte Gruppen lassen sich löschen; diese stattdessen ausblenden</translation>
+    </message>
+    <message>
+      <source>New group</source>
+      <translation>Neue Gruppe</translation>
+    </message>
+    <message>
+      <source>Tab “%s”</source>
+      <translation>Tab „%s“</translation>
+    </message>
+    <message>
+      <source>%s (hidden)</source>
+      <translation>%s (ausgeblendet)</translation>
+    </message>
+    <message>
+      <source>Command not available: %s</source>
+      <translation>Befehl nicht verfügbar: %s</translation>
+    </message>
+    <message>
+      <source>Click for options, drag to move</source>
+      <translation>Klick für Optionen, Ziehen zum Verschieben</translation>
+    </message>
+    <message>
+      <source>Hidden tab</source>
+      <translation>Ausgeblendeter Tab</translation>
+    </message>
+    <message>
+      <source>%s (in the group menu)</source>
+      <translation>%s (im Gruppenmenü)</translation>
     </message>
     <message>
       <source>Not in the ribbon</source>
@@ -476,6 +664,18 @@
       <translation>Ribbon automatisch ausblenden</translation>
     </message>
     <message>
+      <source>Move to group menu</source>
+      <translation>Ins Gruppenmenü verschieben</translation>
+    </message>
+    <message>
+      <source>Pin to ribbon</source>
+      <translation>Im Ribbon anpinnen</translation>
+    </message>
+    <message>
+      <source>Ribbon settings...</source>
+      <translation>Ribbon-Einstellungen...</translation>
+    </message>
+    <message>
       <source>More tabs</source>
       <translation>Weitere Tabs</translation>
     </message>
@@ -492,8 +692,16 @@
       <translation>Zum Verwenden dieses Tabs die aktuelle Bearbeitung beenden.</translation>
     </message>
     <message>
+      <source>Not available right now</source>
+      <translation>Gerade nicht verfügbar</translation>
+    </message>
+    <message>
       <source>No matching command</source>
       <translation>Kein passender Befehl</translation>
+    </message>
+    <message>
+      <source>Opens the tab where this command is placed.</source>
+      <translation>Öffnet den Tab, in dem dieser Befehl liegt.</translation>
     </message>
     <message>
       <source>Sketch</source>
@@ -634,10 +842,6 @@
     <message>
       <source>Check</source>
       <translation>Prüfen</translation>
-    </message>
-    <message>
-      <source>View</source>
-      <translation>Ansicht</translation>
     </message>
     <message>
       <source>Edit Sketch</source>

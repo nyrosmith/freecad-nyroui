@@ -12,11 +12,12 @@ import FreeCAD as App
 from PySide import QtCore
 
 from .components.chrome import Chrome
+from .components.face_edit import FaceEdit
 from .components.overlay import Overlay
 from .components.ribbon.component import Ribbon
 from .components.ringmenu.component import RingMenuComponent
 from .components.theme.component import Theme
-from .components.timeline.component import Timeline
+from .components.tree_style import TreeStyle
 from .core import mainwindow, settings
 
 
@@ -30,7 +31,9 @@ class Component(Protocol):
 
 class UiMode:
     def __init__(self):
-        self._components = [Chrome(), Theme(), Overlay(), Ribbon(), RingMenuComponent(), Timeline()]
+        self._components = [
+            Chrome(), Theme(), Overlay(), TreeStyle(), Ribbon(), RingMenuComponent(), FaceEdit()
+        ]
         self._active = []
         self._close_connection = None
 

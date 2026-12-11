@@ -7,11 +7,12 @@ is placed in a menu or toolbar. Components therefore never look up commands
 themselves but always go through this module.
 """
 
+import os
 from contextlib import contextmanager
 
 import FreeCAD as App
 import FreeCADGui as Gui
-from PySide import QtGui
+from PySide import QtCore, QtGui
 
 from . import mainwindow
 
@@ -118,15 +119,39 @@ def _fallback_action(command_id: str, command) -> QtGui.QAction:
         action.setText(data.get("menuText", command_id))
         action.setToolTip(data.get("toolTip", ""))
         action.setStatusTip(data.get("statusTip", ""))
-        pixmap = data.get("pixmap", "")
-        if pixmap:
-            icon = Gui.getIcon(pixmap)
-            if isinstance(icon, QtGui.QIcon):
-                action.setIcon(icon)
+        icon = pixmap_icon(data.get("pixmap", ""))
+        if not icon.isNull():
+            action.setIcon(icon)
         action.triggered.connect(lambda _checked=False, c=command_id: Gui.runCommand(c))
         _fallback_actions[command_id] = action
     action.setEnabled(Gui.isCommandActive(command_id))
     return action
+
+
+def pixmap_icon(name: str) -> QtGui.QIcon:
+    """Icon for a command's pixmap name, or a null icon if it does not exist.
+
+    Gui.getIcon() logs "Cannot find icon" for unknown names (some FreeCAD
+    commands, e.g. Part_PickCurveNet, name icons that do not exist), so the
+    name is looked up silently first, the same way FreeCAD's BitmapFactory
+    searches: absolute path, icon cache, Qt resources and icon search paths.
+    """
+    if not name or not _icon_exists(name):
+        return QtGui.QIcon()
+    icon = Gui.getIcon(name)
+    return icon if isinstance(icon, QtGui.QIcon) else QtGui.QIcon()
+
+
+def _icon_exists(name: str) -> bool:
+    if os.path.isabs(name):
+        return os.path.isfile(name)
+    if Gui.isIconCached(name):
+        return True
+    return any(
+        QtCore.QFile.exists(prefix + name + ext)
+        for prefix in (":/icons/", "icons:")
+        for ext in ("", ".svg", ".png", ".xpm")
+    )
 
 
 def refresh_fallback_states() -> None:

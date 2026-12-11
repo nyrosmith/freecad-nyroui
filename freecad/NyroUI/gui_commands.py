@@ -7,7 +7,9 @@ from . import mode
 from .core import paths
 from .core.i18n import QT_TRANSLATE_NOOP
 
-from .command_ids import DEFAULT_SHORTCUTS, RESTORE, RING_MENU, SEARCH, SETTINGS, TOGGLE  # noqa: F401
+from .command_ids import (  # noqa: F401
+    CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, PREFS_GROUP, PREFS_PAGE_GENERAL, RESTORE, RING_MENU, SEARCH, SETTINGS, TOGGLE,
+)
 
 
 class ToggleCommand:
@@ -91,7 +93,23 @@ class SettingsCommand:
         return True
 
     def Activated(self):  # noqa: N802 - FreeCAD API
-        Gui.showPreferences("Nyro UI")
+        Gui.showPreferences(PREFS_GROUP, PREFS_PAGE_GENERAL)
+
+
+class CustomizeRibbonCommand:
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Customize ribbon..."),
+            "ToolTip": QT_TRANSLATE_NOOP("NyroUI", "Edit the tabs, groups and commands directly in the ribbon"),
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        return mode.instance().active_component("ribbon") is not None
+
+    def Activated(self):  # noqa: N802 - FreeCAD API
+        ribbon = mode.instance().active_component("ribbon")
+        if ribbon is not None:
+            ribbon.start_edit()
 
 
 class MenuManipulator:
@@ -102,6 +120,7 @@ class MenuManipulator:
             {"insert": TOGGLE, "menuItem": "Std_DlgCustomize"},
             {"insert": RESTORE, "menuItem": "Std_DlgCustomize"},
             {"insert": SETTINGS, "menuItem": "Std_DlgCustomize"},
+            {"insert": CUSTOMIZE_RIBBON, "menuItem": "Std_DlgCustomize"},
             {"insert": RING_MENU, "menuItem": "Std_DlgCustomize"},
             {"insert": SEARCH, "menuItem": "Std_DlgCustomize"},
         ]
@@ -111,6 +130,7 @@ def register() -> None:
     Gui.addCommand(TOGGLE, ToggleCommand())
     Gui.addCommand(RESTORE, RestoreCommand())
     Gui.addCommand(SETTINGS, SettingsCommand())
+    Gui.addCommand(CUSTOMIZE_RIBBON, CustomizeRibbonCommand())
     Gui.addCommand(RING_MENU, RingMenuCommand())
     Gui.addCommand(SEARCH, SearchCommand())
     Gui.addWorkbenchManipulator(MenuManipulator())

@@ -15,7 +15,8 @@ def _start():
 def _setup():
     from . import gui_commands
     from .core import paths
-    from .prefs.page import NyroUIPreferencesPage
+    from .command_ids import PREFS_GROUP
+    from .prefs.page import PAGES
 
     Gui.addLanguagePath(paths.resource("translations"))
     Gui.updateLocale()
@@ -24,7 +25,8 @@ def _setup():
     # is added so Nyro UI's other icon names never shadow FreeCAD's.
     Gui.addIconPath(paths.resource("icons", "preferences"))
     # FreeCAD identifies pages by class name, so it must be unique across addons.
-    Gui.addPreferencePage(NyroUIPreferencesPage, "Nyro UI")
+    for page in PAGES:
+        Gui.addPreferencePage(page, PREFS_GROUP)
     # The main window is fully set up only once the event loop runs.
     QtCore.QTimer.singleShot(0, _start)
 

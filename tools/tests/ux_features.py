@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Search, shortcut help on first activation, disabled tabs while editing,
-# group priorities at a small width, timeline detail text, preferences layout.
+# group priorities at a small width, preferences layout.
 import os, FreeCAD as App, FreeCADGui as Gui, Part
 from PySide import QtCore, QtGui, QtWidgets
 from PySide6.QtTest import QTest
@@ -44,15 +44,7 @@ def s3():
     QTest.keyClick(field, QtCore.Qt.Key_Escape)
     Gui.Selection.addSelection("T", "Pad")
 def s4():
-    tl = mw.findChild(QtWidgets.QWidget, "NyroUITimeline")
-    tl.grab().save(OUT + TAG + "_timeline.png")
-    detail = mw.findChild(QtWidgets.QLabel, "NyroUITimelineDetail")
     log("selection: %s" % [o.Name for o in Gui.Selection.getSelection()])
-    log("timeline detail: %r visible=%s geo=%s" % (detail.text(), detail.isVisible(), detail.geometry()) if detail else "no detail")
-    strip = mw.findChild(QtWidgets.QWidget, "NyroUITimelineStrip")
-    if strip is not None:
-        c = strip.rect().center(); QTest.mouseMove(strip, QtCore.QPoint(30, c.y())); QtWidgets.QApplication.processEvents()
-        log("hover detail: %r" % detail.text())
     Gui.activeDocument().setEdit(App.ActiveDocument.Sketch)
 def s5():
     bar = mw.findChild(QtWidgets.QWidget, "NyroUIRibbon")
@@ -65,8 +57,9 @@ def s5():
     mode.instance().active_component("ribbon").select_tab("sketch")
     QtWidgets.QApplication.processEvents()
     shot("sketch_tab", (0, 0, mw.width(), 130))
-    from freecad.NyroUI.prefs.page import NyroUIPreferencesPage
-    p = NyroUIPreferencesPage(); p.loadSettings(); p.form.resize(640, 860); p.form.grab().save(OUT + TAG + "_prefs.png")
+    from freecad.NyroUI.prefs.page import PAGES
+    for n, page in enumerate(PAGES):
+        p = page(); p.loadSettings(); p.form.resize(640, 700); p.form.grab().save(OUT + TAG + "_prefs%d.png" % n)
 def s6():
     for d in list(App.listDocuments()): App.closeDocument(d)
     QtWidgets.QApplication.instance().quit()

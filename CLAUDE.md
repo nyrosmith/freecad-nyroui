@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-Nyro UI is a FreeCAD addon (FreeCAD 26.3+, Python 3.10+) that replaces the classic interface with a ribbon, command search, ring menu, feature timeline, overlay panels and a light/dark theme. It can be switched off at runtime and restores the original interface exactly.
+Nyro UI is a FreeCAD addon (FreeCAD 26.3+, Python 3.10+) that replaces the classic interface with a ribbon, command search, ring menu, rollback in the model tree, overlay panels and a light/dark theme. It can be switched off at runtime and restores the original interface exactly.
 
 - Code lives in `freecad/NyroUI` (namespaced addon layout, entry point `init_gui.py`).
 - Architecture, module responsibilities, decisions and FreeCAD quirks: `docs/Architecture.md`. Read it before changing a component.

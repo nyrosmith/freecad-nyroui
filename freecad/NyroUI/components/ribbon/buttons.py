@@ -11,12 +11,14 @@ from PySide import QtCore, QtGui, QtWidgets
 from ...core import commands, icons
 from ...core.palette import Colors
 
-ICON_LARGE = 32
+ICON_LARGE = 24
 ICON_SMALL = 16
-ROW_HEIGHT = 24
+ROW_HEIGHT = 22
 ROWS = 3
-BODY_HEIGHT = ROW_HEIGHT * ROWS + 4
+BODY_HEIGHT = ROW_HEIGHT * ROWS + 1
 LARGE_MAX_TEXT = 12
+LARGE_ICON_AREA = ICON_LARGE + 4  # icon plus the gap to its label
+SPLIT_MARK = " \u25be"  # ▾ after the label of large buttons with a menu
 
 
 def tooltip_html(action) -> str:
@@ -29,6 +31,18 @@ def tooltip_html(action) -> str:
     if shortcut:
         head += " &nbsp;<span style='opacity:0.7'>(%s)</span>" % shortcut
     return head + ("<br>" + tip if tip else "")
+
+
+def large_height(button: QtWidgets.QToolButton, text: str) -> int:
+    """Height of a large button: icon, label lines and a little padding, no more.
+
+    Qt centers the label in whatever height is left under the icon, so a
+    taller button only adds a gap between icon and label.
+    """
+    if button.toolButtonStyle() == QtCore.Qt.ToolButtonStyle.ToolButtonIconOnly:
+        return ICON_LARGE + 10
+    lines = text.count("\n") + 1 if text else 0
+    return min(BODY_HEIGHT, LARGE_ICON_AREA + lines * button.fontMetrics().height() + 6)
 
 
 def _wrap_large_text(text: str) -> str:
@@ -60,7 +74,13 @@ class CommandButton(QtWidgets.QToolButton):
                 menu.addAction(action)
             menu.triggered.connect(self._on_menu_triggered)
             self.setMenu(menu)
-            self.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+            if self._size == "large":
+                # Like a ribbon split button: the icon runs the command, the
+                # label below ("New Sketch ▾") opens the menu. No side arrow.
+                self.setProperty("nyroSplit", True)
+                self.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.DelayedPopup)
+            else:
+                self.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.MenuButtonPopup)
             labeled = [a for a in actions if a.text()] or actions
             self._current = next((a for a in labeled if a.isEnabled()), labeled[0])
         self.clicked.connect(self._on_clicked)
@@ -72,14 +92,20 @@ class CommandButton(QtWidgets.QToolButton):
         if size == "large":
             self.setIconSize(QtCore.QSize(ICON_LARGE, ICON_LARGE))
             self.setToolButtonStyle(style.ToolButtonTextUnderIcon if show_label else style.ToolButtonIconOnly)
-            self.setFixedHeight(BODY_HEIGHT)
-            self.setMinimumWidth(BODY_HEIGHT - 20)
+            self.setMinimumWidth(ICON_LARGE + 22)
         else:
             self.setIconSize(QtCore.QSize(ICON_SMALL, ICON_SMALL))
             with_text = size == "medium" and show_label
             self.setToolButtonStyle(style.ToolButtonTextBesideIcon if with_text else style.ToolButtonIconOnly)
             self.setFixedHeight(ROW_HEIGHT)
         self._size = size
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802 - Qt API
+        below_icon = event.position().y() > LARGE_ICON_AREA
+        if self.property("nyroSplit") and below_icon and self.isEnabled():
+            self.showMenu()
+            return
+        super().mousePressEvent(event)
 
     def _on_clicked(self) -> None:
         if self._current.isEnabled():
@@ -95,7 +121,12 @@ class CommandButton(QtWidgets.QToolButton):
             fallback = action.icon()
             self.setIcon(icons.command_icon(self.command_id, fallback, self._colors.text))
             text = commands.clean_text(action.text())
-            self.setText(_wrap_large_text(text) if self._size == "large" else text)
+            if self._size == "large":
+                text = _wrap_large_text(text)
+                if self.property("nyroSplit"):
+                    text += SPLIT_MARK
+                self.setFixedHeight(large_height(self, text))
+            self.setText(text)
             self.setToolTip(tooltip_html(action))
             self.setStatusTip(action.statusTip())
             self.setEnabled(any(a.isEnabled() for a in self._actions))
@@ -111,12 +142,14 @@ class CommandButton(QtWidgets.QToolButton):
         self._connections.clear()
 
 
-def add_actions_to_menu(menu: QtWidgets.QMenu, command_id: str, actions: list) -> None:
-    """Adds a command to a menu; group commands become a submenu."""
+def add_actions_to_menu(menu: QtWidgets.QMenu, command_id: str, actions: list):
+    """Adds a command to a menu; group commands become a submenu.
+    Returns the submenu, or None for a single action."""
     if len(actions) == 1:
         menu.addAction(actions[0])
-        return
+        return None
     info = commands.info(command_id)
     sub = menu.addMenu(actions[0].icon(), commands.clean_text(info.get("menuText") or actions[0].text()))
     for action in actions:
         sub.addAction(action)
+    return sub

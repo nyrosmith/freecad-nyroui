@@ -4,8 +4,9 @@
 Each group can be drawn at several reduction levels:
   0 = as configured, 1 = large buttons become medium,
   2 = all buttons small (icon only), 3 = the group collapses into one button.
-At levels 0-2 a group shows its pinned commands and, if there is room, also
-the others ("extras"); otherwise those are in the menu behind its title.
+At levels 0-2 a group shows its pinned commands; the others ("extras") are
+in the menu behind its title. If the setting "show unpinned" is on, extras
+are also shown when there is room.
 
 fit_levels: when the available width is too small, groups are reduced one
 level at a time (without extras). Groups with lower priority are reduced

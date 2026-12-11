@@ -8,13 +8,14 @@ Nyro UI is a layer on top of the FreeCAD interface. Each **component** changes e
 
 ```
 init_gui.py ──► gui_commands.py (commands, menu entries)
-            ──► prefs/page.py   (preferences page)
+            ──► prefs/page.py   (preferences pages)
             ──► mode.py ──► components/chrome.py
                          ├► components/theme/component.py
                          ├► components/overlay.py
+                         ├► components/tree_style.py (+ tree_rollback.py)
                          ├► components/ribbon/component.py
                          ├► components/ringmenu/component.py
-                         └► components/timeline/component.py
+                         └► components/face_edit.py
                                      │
           all components use ────────┴─► core/* (shared services)
 ```
@@ -25,34 +26,38 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 
 | Module | Responsibility |
 |---|---|
-| `init_gui.py` | Registers commands, preferences page and translations; starts the mode once the event loop runs. Errors here never stop FreeCAD from starting. |
+| `init_gui.py` | Registers commands, preferences pages and translations; starts the mode once the event loop runs. Errors here never stop FreeCAD from starting. |
 | `command_ids.py` | IDs and default shortcuts of the Nyro UI commands, without dependencies (avoids circular imports). |
-| `gui_commands.py` | FreeCAD commands `NyroUI_Toggle`, `NyroUI_RestoreOriginal`, `NyroUI_Settings`, `NyroUI_RingMenu`, `NyroUI_Search`; adds them to the Tools menu with a workbench manipulator. FreeCAD manages the shortcuts like any command shortcut. |
+| `gui_commands.py` | FreeCAD commands `NyroUI_Toggle`, `NyroUI_RestoreOriginal`, `NyroUI_Settings`, `NyroUI_CustomizeRibbon`, `NyroUI_RingMenu`, `NyroUI_Search`; adds them to the Tools menu with a workbench manipulator. FreeCAD manages the shortcuts like any command shortcut. |
 | `mode.py` | Switching between Nyro UI and the original interface, storing the mode, recovery. Undoes all changes before FreeCAD stores its window state on exit, so a Nyro UI state is never stored as FreeCAD's own. |
 | `components/chrome.py` | Hides the menu bar and the classic toolbars and restores their previous visibility exactly. Keeps the shortcuts of hidden menu and toolbar actions working. |
 | `components/theme/component.py` | Nyro UI theme through FreeCAD's own mechanism: writes FreeCAD.qss of the running version plus `resources/themes/additions.qss`, and FreeCAD's theme parameter file plus the Nyro UI tokens (`resources/themes/dark.json`, `light.json`) to the user folder and sets them as stylesheet and parameter file. Also applies the colors of FreeCAD's matching preference pack (3D view, sketch, editor) and the Nyro UI 3D background. All changes go through `core/params.py` and are exactly reversible. |
-| `components/overlay.py` | Puts visible docked panels into FreeCAD's overlay system (through its parameters `DockWindows/Overlay*/Widgets`) and restores the original values. |
+| `components/overlay.py` | Puts the panels into FreeCAD's overlay system (through its parameters `DockWindows/Overlay*/Widgets`): moves the property view of FreeCAD's combined *Model* panel into a panel of its own (`NyroUIPropertyView`, put back on deactivation; FreeCAD's separate property view panel is used as is if the user has one), the tree alone and transparent on the left, property view and tasks on the right, other visible docked panels into the overlay of their dock area. Leaves a small gap between tree and window edge (`Offset1`/`Offset3`). Keeps FreeCAD's overlay title bars hidden and shows the tree's scroll bar only while it scrolls. All parameter changes are restored exactly. |
+| `components/panel_card.py` | The right overlay as one card: buttons *Data \| View \| Tasks* on top, one panel visible at a time (the other collapsed in FreeCAD's overlay splitter, the property view's own tab bar hidden). Follows task dialogs through FreeCAD's task panel signal. `OverlayRight/Width` stays at the maximum card width; the card is drawn right-aligned in the user's width (`CardWidth`, changed live by dragging the grip on its left edge) and a mask cuts the rest away. Changing the width parameter instead makes FreeCAD hide, restyle and show all overlay areas, so the tree flickers. With Data or View and nothing selected (selection observer) the card shrinks to header and hint, the splitter gets no height, and a mask on the overlay widget lets the mouse reach the 3D view below the card. A frame widget behind header and panels draws the card: rounded, with a gap to the edges and a soft shadow (FreeCAD already puts its own graphics effect on the splitter). |
 | `components/ribbon/model.py` | Data model and validation of the ribbon layout (no Qt), serialization, automatic tabs. |
 | `components/ribbon/fit.py` | Pure logic that fits the groups into the available width. |
 | `components/ribbon/buttons.py` | Buttons that mirror the state of a FreeCAD action (enabled, checked, tooltip, icon override). |
 | `components/ribbon/widgets.py` | Qt widgets: group, page, ribbon bar, tab overflow, auto-hide popup, stylesheet. Draws only, decides nothing. |
-| `components/ribbon/search.py` | Search field with result list. Ranking: start of text, start of a word, anywhere in the text, command ID, tooltip. Keyboard operation. The ribbon component provides the entries. |
+| `components/ribbon/search.py` | Search field with result list. Ranking: start of text, start of a word, anywhere in the text, name part of the command ID, tooltip (3+ characters); within the weaker matches commands of the current tab, then of the ribbon come first. Only enabled commands are results; up to three inactive ribbon commands follow as "Not available right now" and open their tab; context-tab commands appear only in their context. Keyboard operation. The ribbon component provides the entries. |
+| `components/ribbon/edit_mode.py` | Edit mode: the layout is changed in the ribbon itself. Banner (Undo, Reset, Cancel, Done), edit page with all commands (group-menu ones dimmed behind a divider, hidden elements dimmed, no collapsing), shield that turns clicks into popovers and drags into moves, command library to drag commands in. Works on a copy; the component saves it on Done. |
 | `components/ribbon/component.py` | Controls the ribbon: which tabs exist, which one is shown, reaction to workbench changes and edit mode. |
 | `components/shortcut_help.py` | Non-modal overview of the Nyro UI shortcuts (reads the shortcuts actually configured); shown once on first activation, otherwise through ?. |
 | `components/ringmenu/model.py` | Data model and validation of the ring menus (no Qt): contexts with conditions (edit mode, kind of selection), entries, second level. |
 | `components/ringmenu/ring.py` | The radial menu widget: layout, painting, selection by direction, submenus, selection by releasing the key. Window mask for systems without compositing. |
 | `components/ringmenu/component.py` | Picks the matching context, resolves commands to entries, opens the menu through the command `NyroUI_RingMenu` or a mouse side button (application-wide event filter, only active when a side button is chosen). |
-| `components/timeline/model.py` | Timeline entries from `Body.Group` (no Qt): order, rolled back after `Tip`, errors, suppressed; new tip when the marker is moved. |
-| `components/timeline/widget.py` | Paints the strip with icons and the movable tip marker; reports click, double-click, context menu and marker moves through signals. |
-| `components/timeline/component.py` | Toolbar at the bottom of the main window, only visible with an active PartDesign body. Updated by document, GUI document and selection observers and window changes; several notifications are combined into one repaint. Moves the tip with FreeCAD's command `PartDesign_MoveTip` (visibility and undo as in FreeCAD). |
-| `prefs/page.py`, `prefs/layout_editor.py`, `prefs/ring_editor.py`, `prefs/command_picker.py` | Preferences page, editors for ribbon and ring menus, shared command picker. |
-| `core/mainwindow.py` | The **only** place that accesses FreeCAD-internal widgets and signals (object names, `workbenchActivated`, `mainWindowClosed`, overlay widgets). |
+| `components/face_edit.py` | Double-click on a face in the 3D view edits the PartDesign feature that created it. Event filter on the 3D views' OpenGL widgets (new views on view activation). The creating feature is found by geometry: going back through `BaseFeature`, the first feature whose base does not have the picked point on its boundary. Edit mode, open tasks, empty space and other objects are left to FreeCAD. |
+| `components/tree_style.py` | Model tree items in a frame sized to their content, hover and selection drawn inside it. Wraps FreeCAD's item delegate (FreeCAD still paints icon and text and creates the rename editor); a tree-level stylesheet keeps the view's full-row hover/selection band transparent. Both are put back on deactivation. Setting `TreeStyle`. In the overlay the pills float over the model: larger, further apart and on a solid surface (`FLOATING`); docked they stay quiet (`QUIET`). |
+| `components/tree_rollback.py` | Part of the tree style: rollback line below the `Tip` of every PartDesign body (active or not, below the Tip's last visible child), features after it faded by the delegate. The line is drawn by a transparent widget over the viewport, a child of the tree so it does not move when the view scrolls. Reads the history from `Body.Group` (cached, invalidated by a document observer) and matches tree items by document and object label. The handle sits in the body's chevron column, which is free below the body's row (away from the features' chevrons and pills), and drags it; it snaps to the gaps after features and moves the tip with FreeCAD's command `PartDesign_MoveTip` (visibility and undo as in FreeCAD). |
+| `prefs/page.py` | Preferences pages *General*, *Ribbon* and *Ring menu* in the group "Nyro UI" (order in `PAGES`, indices in `command_ids.PREFS_PAGE_*` for `Gui.showPreferences`). FreeCAD calls `saveSettings()` of every page; `_apply_later()` then switches the mode or reloads exactly once. |
+| `prefs/ring_editor.py`, `prefs/command_picker.py` | Ring menu editor and its command picker. |
+| `prefs/profile.py` | Export, import and reset of the whole setup. |
+| `core/mainwindow.py` | The **only** place that accesses FreeCAD-internal widgets and signals (object names, `workbenchActivated`, `mainWindowClosed`, `taskUpdate`, overlay widgets, title bars and splitters). `PanelWatcher` reports when FreeCAD adds panels to the main window. |
 | `core/commands.py` | Resolves command IDs to QActions, loads workbenches on demand, fallback actions, shortcut conflicts. |
 | `core/config.py` | Central loading, validation and saving of layout files. |
 | `core/context.py` | Current context: object type in edit mode and kind of selection. Shared by ribbon and ring menu. |
 | `core/params.py` | Reversible changes to FreeCAD parameters: remembers the original value or its absence and restores it exactly. |
 | `core/settings.py` | Scalar settings in FreeCAD's parameter store. |
-| `core/palette.py` | Colors of the active theme; `PaletteWatcher` reports color changes (theme switch) so ribbon and timeline rebuild. |
+| `core/palette.py` | Colors of the active theme; `PaletteWatcher` reports color changes (theme switch) so ribbon and tree style repaint. |
 | `core/icons.py` | Icon lookup with overrides and tinting. |
 | `core/paths.py`, `core/i18n.py` | Paths and translation. |
 
@@ -60,19 +65,22 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 
 Two separate kinds of configuration:
 
-- **Settings** (on/off, theme, sizes, auto-hide, overlay, timeline, ring menu mouse button): FreeCAD parameters under `User parameter:BaseApp/Preferences/Mod/NyroUI` (`core/settings.py`).
+- **Settings** (on/off, theme, sizes, auto-hide, overlay, tree style, ring menu mouse button): FreeCAD parameters under `User parameter:BaseApp/Preferences/Mod/NyroUI` (`core/settings.py`).
 - **Layout data** (contents of ribbon and ring menus): one JSON file per section (`core/config.py`). Each section has a default file `resources/layout/<section>.json`, which is never changed, and optionally a complete user copy `<UserAppData>/NyroUI/<section>.json`. Each component provides the validator for its section; an invalid user file leads to a warning and the default layout.
 
-Reset deletes the user copy. Import validates the file before using it.
+Reset deletes the user copy.
+
+**Profile** (`prefs/profile.py`): settings, both layout sections and the shortcuts of the Nyro UI commands in one JSON file (`format: nyroui-profile`). Not included: on/off and one-time state (`settings.PROFILE_OPTIONS`). A layout section without user changes is exported as `null`, so importing it resets to the bundled default and keeps following its updates. Import validates every section before anything is written; shortcuts already used by other commands are skipped. Open preference pages reload their values afterwards, otherwise OK would save the old ones again.
 
 ## Ribbon flow
 
 1. **Tab click** → `ensure_loaded()` initializes the required workbenches. FreeCAD registers commands only then, and there is no API that loads a workbench without activating it, so it is activated briefly and switched back, like FreeCAD's own background loading. Then the workbench of the tab is activated so menus and context menus match. A page is built when it is first shown.
 2. **Workbench change by FreeCAD** (signal `workbenchActivated`) → after the change is complete (the signal can arrive before FreeCAD has finished switching), the tab of the active workbench is shown, or an automatic tab is built from its toolbars. Events during background loading and notifications without an actual change are ignored.
 3. **Edit mode** (document observer `slotInEdit`/`slotResetEdit`) → shows the matching context tab by `edit_types` and locks the other tabs; on leaving, the tab of the active workbench is shown again.
-4. **Width** → `RibbonPage.refit()` measures every group at every reduction level (cached) and chooses the levels with `fit.fit_levels()`. The group with the lowest `priority` (layout field, default 0) shrinks first; on a tie the widest, rightmost group.
+4. **Width** → `RibbonPage.refit()` measures every group at every reduction level (cached) and chooses the levels with `fit.fit_levels()`. Groups show their pinned items; the others are in the menu behind the group title. Only with the setting *show unpinned* does `fit.fit_extras()` add them where there is room. A group without pinned items always stays at the most reduced level (one button with a menu). The group with the lowest `priority` (layout field, default 0) shrinks first; on a tie the widest, rightmost group.
 5. **Tab row** → `RibbonBar._fit_tabs()` shows as many tabs as fit (the rest goes into the » menu). Spare room lets the tools at the top right show their text (workbench); tabs take precedence.
-6. **Command search** → on first focus all workbenches of the layout are loaded. Entries come from the layout (with the location "Tab › Group") and from `Gui.listCommands()`. The search deliberately uses no fallback actions: `Gui.isCommandActive` crashes for some commands without a matching document. Texts come from the QActions because `getInfo()` is not translated.
+6. **Context menu** → groups report right clicks on buttons, on group menu entries (an event filter, because QMenu would otherwise run the command on a right click) and on empty space as `context_requested`; page and bar add group and tab. The component builds the menu: pin or unpin the command (saved as the user copy of the layout, then the pages are rebuilt), *Customize ribbon…* (command `NyroUI_CustomizeRibbon`) and *Ribbon settings…* (opens the Ribbon preferences page). Automatic tabs are not stored in the layout and offer no pinning. Disabled buttons get no context menu events, so the group looks up the button under the mouse.
+7. **Command search** → on first focus all workbenches of the layout are loaded. Entries come from the layout (with the location "Tab › Group") and from `Gui.listCommands()`. The search deliberately uses no fallback actions: `Gui.isCommandActive` crashes for some commands without a matching document. Texts come from the QActions because `getInfo()` is not translated.
 
 Buttons use the original QActions of the commands, so enabled and checked states are correct without polling. Commands without a QAction of their own get a fallback action whose enabled state is updated on selection and edit-mode changes.
 
@@ -85,31 +93,38 @@ Buttons use the original QActions of the commands, so enabled and checked states
 
 ## Theme details
 
-- Component order: chrome → theme → overlay → ribbon → ring menu → timeline. On deactivation the panels leave the overlay first, then FreeCAD reloads the original theme.
-- FreeCAD loads themes with a delay. Ribbon and timeline rebuild through `PaletteWatcher` once the colors of the main window have changed.
+- Component order: chrome → theme → overlay → tree style → ribbon → ring menu → face edit. On deactivation the panels leave the overlay first, then FreeCAD reloads the original theme.
+- FreeCAD loads themes with a delay. Ribbon and tree style rebuild through `PaletteWatcher` once the colors of the main window have changed.
 - *Automatic* reads the brightness from the parameter file of the theme selected in FreeCAD, not from the running palette (which can still show the Nyro UI theme while switching).
 - FreeCAD quirks worked around:
   - `View/BackgroundColor` has different defaults in the 3D view and in the stylesheet (stylesheet: black). If the parameter was not set before, it is set to the 3D view default on restore instead of being removed.
   - Accent color parameters (`Themes/ThemeAccentColor*`) of the preference pack are not applied (same problem); Nyro UI sets the accent color through its tokens.
   - The overlay stylesheet sets Qt properties (for example the row background of the property editor) that Qt keeps after leaving the overlay. The overlay component records them before and restores them afterwards.
+  - FreeCAD shows an overlay's title bar and makes the panel opaque whenever the mouse is over it. The left overlay uses FreeCAD's transparent mode, which keeps it see-through; the title bars are hidden again each time FreeCAD shows them.
+  - FreeCAD rebuilds the panels a moment after the tree mode parameters change. Overlay, card and tree style therefore act on `PanelWatcher` callbacks, not only on activation.
+  - A tree FreeCAD builds anew does not add documents that are already open (its constructor only listens for new documents). The overlay therefore never changes the tree mode parameters (`Preferences/DockWindows/ComboView|TreeView|PropertyView/Enabled`). That also covers FreeCAD's *General* preferences page: it reads these parameters when the dialog opens and writes its tree mode back on OK, so a mode changed by Nyro UI would be stored as FreeCAD's own and the panels rebuilt (empty tree).
+  - When its last panel leaves, FreeCAD slides an overlay area out (Qt property `animation` = 1) and does not slide it back in when panels return; the overlay resets the property, or the tree would stay outside the window after switching on again.
+  - FreeCAD lays out an overlay's splitter right below its title bar and restores its own splitter sizes on some changes; the card moves the splitter below its button row and applies its sizes again after each layout.
 
 ## Other FreeCAD quirks worked around
 
 - `workbenchActivated` can arrive before FreeCAD has finished switching; Nyro UI evaluates the change afterwards.
 - `GetContents()` of a parameter group reports the type "Unsigned Long", while the setters are called "Unsigned".
 - `Gui.isCommandActive` can crash (segmentation fault) for some commands; the command search does not call it.
-- `getSelectionEx(doc, 0)` returns the body for features of a body; the timeline uses the resolved selection.
 
 ## Decisions
 
 - **No polling:** everything is driven by signals and observers.
 - **No third-party libraries:** only Qt through FreeCAD's PySide wrapper.
 - **No backward compatibility during development:** formats and parameters may change; there are no migrations.
-- **Shortcuts** (toggle `Ctrl+Shift+U`, ring menu `Shift+Space`, search `Ctrl+F`) are stored by FreeCAD like any command shortcut; the preferences page writes them there and checks for conflicts.
-- **Overlay:** all visible docked panels go into the overlay of their dock area. Finer rules per panel are not implemented; FreeCAD offers no clean interface for that.
+- **Shortcuts** (toggle `Ctrl+Shift+U`, ring menu `Shift+Space`, search `Ctrl+F`) are stored by FreeCAD like any command shortcut; all three are edited together on the *General* preferences page, which writes them there and checks for conflicts.
+- **Overlay:** the tree floats alone on the left with the full height; properties and tasks share one card on the right, switched by *Data \| View \| Tasks*, with a solid background so fields stay readable over the model. Surfaces over the 3D view (card, tree pills) use `palette.elevated()`: lighter than what is below them, as raised surfaces are in both themes. When a task opens, the card shows it and returns afterwards. Other visible docked panels go into the overlay of their dock area. Nyro UI arranges the panels itself, so FreeCAD's overlay title bars (with their buttons for transparency, auto-hide and docking) stay hidden.
 - **Loading workbenches:** FreeCAD cannot load a workbench without activating it. Nyro UI activates required workbenches briefly on first use and switches back, like FreeCAD's own background loading (about 0.2–0.9 s per workbench the first time).
 - **Ring menu mouse button:** only the side buttons (back/forward) can be chosen, off by default. Right and middle buttons are used by the navigation styles.
 - **German terms** of Nyro UI's own texts follow FreeCAD's translations (for example "Festkörper", "Oberfläche", "Zeichnungsblatt"). Command names come directly from FreeCAD.
 - **Selection filter** at the top right shows no text: FreeCAD shows the last chosen filter there even when no filter is active, which would be misleading as a label.
 - **No context toolbar on selection:** FreeCAD 26.3 shows its own *Face Tools* panel when a face is selected.
+- **Preferences split by subject:** one page per part of the interface (General, Ribbon, Ring menu) instead of one long page, so everything about one part is in one place and each page fits without scrolling. The shortcuts stay together on *General*.
+- **Focused ribbon:** the default layout pins one or two commands per group (three for the Part booleans), shown as large buttons with labels; everything else is in the menu behind the group title, as in Fusion. Showing unpinned commands whenever there is room is opt-in, because it brings back the density of the classic toolbars. Exception: the *Edit Sketch* context tab keeps the drawing, constraint and modify tools visible as icon grids without labels, because they are used constantly while sketching.
+- **Rollback in the model tree, no timeline bar:** in FreeCAD the body in the tree already is the history, so a separate strip below the 3D view repeated it and took height from the model. The tip is marked in the tree, as SolidWorks, Onshape and Inventor do; it works for every body, not only the active one.
 - **Clean room:** no code taken from other ribbon or pie menu addons.

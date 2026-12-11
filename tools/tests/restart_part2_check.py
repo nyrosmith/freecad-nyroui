@@ -7,7 +7,7 @@ mw=Gui.getMainWindow()
 from freecad.NyroUI.core import mainwindow
 os.makedirs(OUT, exist_ok=True)
 def log(m): open(OUT+"t6_log.txt","a").write(m+"\n")
-def st(tag): log("%s: %s" % (tag, [(d.objectName(), d.isVisible(), mainwindow.is_in_overlay(d)) for d in mw.findChildren(QtWidgets.QDockWidget) if d.objectName() in ("Model","Tasks")]))
+def st(tag): log("%s: %s" % (tag, [(d.objectName(), d.isVisible(), mainwindow.is_in_overlay(d)) for d in mw.findChildren(QtWidgets.QDockWidget) if d.objectName() in ("Model","Tasks","Tree view","Property view")]))
 def s0():
     from freecad.NyroUI import mode
     st("restart active=%s" % mode.instance().is_active); mode.instance().deactivate()
