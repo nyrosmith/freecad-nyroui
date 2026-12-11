@@ -7,6 +7,7 @@ SETTINGS = "NyroUI_Settings"
 RING_MENU = "NyroUI_RingMenu"
 SEARCH = "NyroUI_Search"
 CUSTOMIZE_RIBBON = "NyroUI_CustomizeRibbon"
+MENU = "NyroUI_Menu"  # the "Nyro UI" submenu in the Tools menu
 # Preferences: group name and page indices (order of prefs.page.PAGES).
 PREFS_GROUP = "Nyro UI"
 PREFS_PAGE_GENERAL = 0

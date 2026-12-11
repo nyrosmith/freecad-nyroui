@@ -8,8 +8,12 @@ from .core import paths
 from .core.i18n import QT_TRANSLATE_NOOP
 
 from .command_ids import (  # noqa: F401
-    CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, PREFS_GROUP, PREFS_PAGE_GENERAL, RESTORE, RING_MENU, SEARCH, SETTINGS, TOGGLE,
+    CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, MENU, PREFS_GROUP, PREFS_PAGE_GENERAL, RESTORE, RING_MENU, SEARCH, SETTINGS,
+    TOGGLE,
 )
+
+# Ring menu and search are commands too (for their shortcuts), but opening them from a menu makes no sense.
+MENU_COMMANDS = (TOGGLE, RESTORE, SETTINGS, CUSTOMIZE_RIBBON)
 
 
 class ToggleCommand:
@@ -116,18 +120,28 @@ class CustomizeRibbonCommand:
             ribbon.start_edit()
 
 
+class MenuCommand:
+    """Group command: FreeCAD shows it as the "Nyro UI" submenu."""
+
+    def GetCommands(self):  # noqa: N802 - FreeCAD API
+        return MENU_COMMANDS
+
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "Pixmap": paths.resource("icons", "toggle.svg"),
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Nyro UI"),
+            "ToolTip": QT_TRANSLATE_NOOP("NyroUI", "Nyro UI commands"),
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        return True
+
+
 class MenuManipulator:
-    """Places the Nyro UI commands in FreeCAD's Tools menu for every workbench."""
+    """Places the Nyro UI submenu in FreeCAD's Tools menu for every workbench."""
 
     def modifyMenuBar(self):  # noqa: N802 - FreeCAD API
-        return [
-            {"insert": TOGGLE, "menuItem": "Std_DlgCustomize"},
-            {"insert": RESTORE, "menuItem": "Std_DlgCustomize"},
-            {"insert": SETTINGS, "menuItem": "Std_DlgCustomize"},
-            {"insert": CUSTOMIZE_RIBBON, "menuItem": "Std_DlgCustomize"},
-            {"insert": RING_MENU, "menuItem": "Std_DlgCustomize"},
-            {"insert": SEARCH, "menuItem": "Std_DlgCustomize"},
-        ]
+        return [{"insert": MENU, "menuItem": "Std_DlgCustomize"}]
 
 
 def register() -> None:
@@ -137,4 +151,5 @@ def register() -> None:
     Gui.addCommand(CUSTOMIZE_RIBBON, CustomizeRibbonCommand())
     Gui.addCommand(RING_MENU, RingMenuCommand())
     Gui.addCommand(SEARCH, SearchCommand())
+    Gui.addCommand(MENU, MenuCommand())
     Gui.addWorkbenchManipulator(MenuManipulator())

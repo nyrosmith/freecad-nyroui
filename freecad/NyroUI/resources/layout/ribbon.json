@@ -3,6 +3,7 @@
     "Std_New",
     "Std_Open",
     "Std_Save",
+    "Std_Export",
     "Std_Undo",
     "Std_Redo"
   ],
@@ -14,7 +15,8 @@
       "workbench": "PartDesignWorkbench",
       "load": [
         "SketcherWorkbench",
-        "PartWorkbench"
+        "PartWorkbench",
+        "SpreadsheetWorkbench"
       ],
       "groups": [
         {
@@ -143,7 +145,7 @@
             },
             {
               "command": "PartDesign_PolarPattern",
-              "pinned": false
+              "size": "large"
             },
             {
               "command": "PartDesign_CircularPattern",
@@ -178,6 +180,30 @@
             {
               "command": "PartDesign_Clone",
               "pinned": false
+            }
+          ],
+          "priority": -1
+        },
+        {
+          "id": "parameters",
+          "title": "Parameters",
+          "items": [
+            {
+              "command": "Std_VarSet"
+            },
+            {
+              "command": "Spreadsheet_CreateSheet"
+            }
+          ],
+          "priority": -2
+        },
+        {
+          "id": "export",
+          "title": "Export",
+          "items": [
+            {
+              "command": "Std_Export",
+              "size": "large"
             }
           ],
           "priority": -1
@@ -380,70 +406,6 @@
             }
           ],
           "priority": 1
-        }
-      ]
-    },
-    {
-      "id": "surface",
-      "title": "Surface",
-      "description": "Surfaces from curves, edges and faces (Surface)",
-      "workbench": "SurfaceWorkbench",
-      "load": [
-        "PartWorkbench",
-        "SketcherWorkbench"
-      ],
-      "groups": [
-        {
-          "id": "create",
-          "title": "Create",
-          "items": [
-            {
-              "command": "Surface_Filling",
-              "size": "large"
-            },
-            {
-              "command": "Surface_Sections",
-              "size": "large"
-            },
-            {
-              "command": "Surface_GeomFillSurface",
-              "pinned": false
-            },
-            {
-              "command": "Part_RuledSurface",
-              "pinned": false
-            },
-            {
-              "command": "Part_Loft",
-              "pinned": false
-            },
-            {
-              "command": "Part_Sweep",
-              "pinned": false
-            }
-          ]
-        },
-        {
-          "id": "modify",
-          "title": "Modify",
-          "items": [
-            {
-              "command": "Surface_ExtendFace",
-              "size": "large"
-            },
-            {
-              "command": "Surface_BlendCurve",
-              "size": "large"
-            },
-            {
-              "command": "Part_MakeFace",
-              "pinned": false
-            },
-            {
-              "command": "Surface_CurveOnMesh",
-              "pinned": false
-            }
-          ]
         }
       ]
     },
@@ -784,6 +746,70 @@
           ]
         }
       ]
+    },
+    {
+      "id": "surface",
+      "title": "Surface",
+      "description": "Surfaces from curves, edges and faces (Surface)",
+      "workbench": "SurfaceWorkbench",
+      "load": [
+        "PartWorkbench",
+        "SketcherWorkbench"
+      ],
+      "groups": [
+        {
+          "id": "create",
+          "title": "Create",
+          "items": [
+            {
+              "command": "Surface_Filling",
+              "size": "large"
+            },
+            {
+              "command": "Surface_Sections",
+              "size": "large"
+            },
+            {
+              "command": "Surface_GeomFillSurface",
+              "pinned": false
+            },
+            {
+              "command": "Part_RuledSurface",
+              "pinned": false
+            },
+            {
+              "command": "Part_Loft",
+              "pinned": false
+            },
+            {
+              "command": "Part_Sweep",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "id": "modify",
+          "title": "Modify",
+          "items": [
+            {
+              "command": "Surface_ExtendFace",
+              "size": "large"
+            },
+            {
+              "command": "Surface_BlendCurve",
+              "size": "large"
+            },
+            {
+              "command": "Part_MakeFace",
+              "pinned": false
+            },
+            {
+              "command": "Surface_CurveOnMesh",
+              "pinned": false
+            }
+          ]
+        }
+      ]
     }
   ],
   "context_tabs": [
@@ -825,39 +851,40 @@
             },
             {
               "command": "Sketcher_CompCreateArc",
-              "size": "small"
+              "size": "large"
             },
             {
               "command": "Sketcher_CompCreateRectangles",
-              "size": "small"
+              "size": "large"
             },
             {
               "command": "Sketcher_CompCreateConic",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_CompCreateRegularPolygon",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_CompSlot",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_CreatePoint",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_CompCreateBSpline",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_ToggleConstruction",
-              "size": "small"
+              "size": "large"
             },
             {
               "command": "Sketcher_CreateText",
-              "pinned": false
+              "pinned": false,
+              "size": "medium"
             }
           ],
           "priority": 2
@@ -872,43 +899,45 @@
             },
             {
               "command": "Sketcher_ConstrainCoincidentUnified",
-              "size": "small"
+              "size": "large"
             },
             {
               "command": "Sketcher_CompHorVer",
-              "size": "small"
+              "size": "large"
             },
             {
               "command": "Sketcher_ConstrainParallel",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_ConstrainPerpendicular",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_ConstrainTangent",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_ConstrainEqual",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_ConstrainSymmetric",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_ConstrainBlock",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_ConstrainGroup",
-              "pinned": false
+              "pinned": false,
+              "size": "medium"
             },
             {
               "command": "Sketcher_CompToggleConstraints",
-              "pinned": false
+              "pinned": false,
+              "size": "medium"
             }
           ],
           "priority": 2
@@ -919,43 +948,47 @@
           "items": [
             {
               "command": "Sketcher_CompCreateFillets",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_CompCurveEdition",
-              "size": "small"
+              "size": "large"
             },
             {
               "command": "Sketcher_CompExternal",
-              "size": "small"
+              "size": "large"
             },
             {
               "command": "Sketcher_Offset",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_Symmetry",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_Translate",
-              "size": "small"
+              "size": "medium"
             },
             {
               "command": "Sketcher_Rotate",
-              "pinned": false
+              "pinned": false,
+              "size": "medium"
             },
             {
               "command": "Sketcher_Scale",
-              "pinned": false
+              "pinned": false,
+              "size": "medium"
             },
             {
               "command": "Sketcher_CarbonCopy",
-              "pinned": false
+              "pinned": false,
+              "size": "medium"
             },
             {
               "command": "Sketcher_RemoveAxesAlignment",
-              "pinned": false
+              "pinned": false,
+              "size": "medium"
             }
           ],
           "priority": 1

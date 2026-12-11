@@ -52,6 +52,14 @@
       <translation>Tabs, Gruppen und Befehle direkt im Ribbon bearbeiten</translation>
     </message>
     <message>
+      <source>Nyro UI</source>
+      <translation>Nyro UI</translation>
+    </message>
+    <message>
+      <source>Nyro UI commands</source>
+      <translation>Nyro-UI-Befehle</translation>
+    </message>
+    <message>
       <source>Any</source>
       <translation>Beliebig</translation>
     </message>
@@ -474,10 +482,6 @@
     <message>
       <source>Import</source>
       <translation>Importieren</translation>
-    </message>
-    <message>
-      <source>Nyro UI</source>
-      <translation>Nyro UI</translation>
     </message>
     <message>
       <source>Use Nyro UI</source>
@@ -1040,6 +1044,14 @@
       <translation>Konstruktion</translation>
     </message>
     <message>
+      <source>Parameters</source>
+      <translation>Parameter</translation>
+    </message>
+    <message>
+      <source>Export</source>
+      <translation>Exportieren</translation>
+    </message>
+    <message>
       <source>Create, attach and check sketches (Sketcher)</source>
       <translation>Skizzen erstellen, befestigen und prüfen (Sketcher)</translation>
     </message>
@@ -1054,14 +1066,6 @@
     <message>
       <source>Boolean</source>
       <translation>Boolesch</translation>
-    </message>
-    <message>
-      <source>Surface</source>
-      <translation>Oberfläche</translation>
-    </message>
-    <message>
-      <source>Surfaces from curves, edges and faces (Surface)</source>
-      <translation>Oberflächen aus Kurven, Kanten und Flächen (Surface)</translation>
     </message>
     <message>
       <source>Assembly</source>
@@ -1096,10 +1100,6 @@
       <translation>Beschriftung</translation>
     </message>
     <message>
-      <source>Export</source>
-      <translation>Exportieren</translation>
-    </message>
-    <message>
       <source>Inspect</source>
       <translation>Analyse</translation>
     </message>
@@ -1114,6 +1114,14 @@
     <message>
       <source>Check</source>
       <translation>Prüfen</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>Oberfläche</translation>
+    </message>
+    <message>
+      <source>Surfaces from curves, edges and faces (Surface)</source>
+      <translation>Oberflächen aus Kurven, Kanten und Flächen (Surface)</translation>
     </message>
     <message>
       <source>Edit Sketch</source>
