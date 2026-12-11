@@ -46,6 +46,6 @@ There is no build step. The compiled translation `NyroUI_de.qm` is committed bec
 
 - `main` is the branch the Addon Manager installs: it ships the head of `main` (no tags), so every merge into `main` is a release.
 - `main` and `develop` are protected: changes only through pull requests.
-- New branches start from `develop`; feature pull requests target `develop`.
+- Feature branches start from `main` and never take in `develop`; their pull requests target `develop`. After a release they are updated from `main`.
 - A release happens only on the maintainer's approval: a branch from `develop` increases `<version>` and `<date>` in `package.xml` and adds an entry to `CHANGELOG.md` (pull request into `develop`), then a pull request `develop` → `main`, and after the merge a tag `vX.Y.Z`.
 - Addon Index requirements: https://freecad.github.io/Addon-Academy/Topics/Addon-Index/Index/Qualities.html
