@@ -20,7 +20,7 @@ from PySide import QtCore, QtGui, QtWidgets
 
 from ..components.ringmenu import model
 from ..core import commands, icons, palette
-from ..core.i18n import translate
+from ..core.i18n import QT_TRANSLATE_NOOP, translate
 from .command_library import MIME, command_icon, command_text
 
 NODE_MIME = "application/x-nyroui-ring-node"
@@ -34,6 +34,14 @@ ICON_SIZE = int(22 * SCALE)
 FAN_MAX_SPREAD = 300
 DIMMED_OPACITY = 0.3
 SLOTS = model.MAX_ITEMS
+ICON_NAMES = {
+    "star": QT_TRANSLATE_NOOP("NyroUI", "Star"),
+    "heart": QT_TRANSLATE_NOOP("NyroUI", "Heart"),
+    "bolt": QT_TRANSLATE_NOOP("NyroUI", "Bolt"),
+    "bookmark": QT_TRANSLATE_NOOP("NyroUI", "Bookmark"),
+    "wrench": QT_TRANSLATE_NOOP("NyroUI", "Wrench"),
+    "flag": QT_TRANSLATE_NOOP("NyroUI", "Flag"),
+}
 ADD = "add"  # the "+" of a fan is ("fan", ADD); a free ring place is ("ring", slot)
 
 
@@ -56,10 +64,20 @@ class RingPreview(QtWidgets.QWidget):
         self._drop = None
         self._press = None
         self._icon_cache = {}
+        self._message = ""      # shown instead of a ring, e.g. when no ring is selected
 
     # API ---------------------------------------------------------------------
 
+    def set_message(self, text: str) -> None:
+        self._items = []
+        self._message = text
+        self._open = None
+        self._selected = None
+        self.selection_changed.emit()
+        self.update()
+
     def set_ring(self, items: list, title: str) -> None:
+        self._message = ""
         self._items = items
         self._title = title
         self._open = None
@@ -200,6 +218,11 @@ class RingPreview(QtWidgets.QWidget):
         c = self._colors
         painter = QtGui.QPainter(self)
         painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
+        if self._message:
+            painter.setPen(c.muted_text)
+            painter.drawText(self.rect().adjusted(40, 0, -40, 0),
+                             QtCore.Qt.AlignmentFlag.AlignCenter | QtCore.Qt.TextFlag.TextWordWrap, self._message)
+            return
         center = self._center()
         painter.setPen(QtGui.QPen(c.border, 1))
         painter.setBrush(self._surface)
@@ -209,6 +232,12 @@ class RingPreview(QtWidgets.QWidget):
                       and slot is not self._hover and slot is not self._selected)
             self._paint_node(painter, slot, point, dimmed)
         self._paint_label(painter, center)
+        if not self._items:
+            painter.setPen(c.muted_text)
+            top = center.y() + FAN_RADIUS + BUTTON_RADIUS
+            painter.drawText(QtCore.QRectF(0, top, self.width(), self.height() - top),
+                             QtCore.Qt.AlignmentFlag.AlignHCenter | QtCore.Qt.AlignmentFlag.AlignTop,
+                             translate("Drag commands from the list on the right onto a “+”."))
 
     def _paint_node(self, painter, slot, point: QtCore.QPointF, dimmed: bool) -> None:
         c = self._colors
@@ -304,9 +333,40 @@ class RingPreview(QtWidgets.QWidget):
         item = node[0]
         self._select(item)
         menu = QtWidgets.QMenu(self)
-        remove = menu.addAction(translate("Remove"))
-        if menu.exec(event.globalPos()) is remove:
-            self.remove(item)
+        if item.is_submenu:
+            menu.addAction(translate("Rename\u2026"), lambda: self._rename(item))
+            icon_menu = menu.addMenu(translate("Icon"))
+            icon_menu.addAction(translate("Icon of the first command"), lambda: self._set_icon(item, ""))
+            for name in icons.NODE_ICONS:
+                icon_menu.addAction(icons.node_icon(name, self._colors.text), translate(ICON_NAMES.get(name, name)),
+                                    lambda n=name: self._set_icon(item, n))
+            icon_menu.addSeparator()
+            icon_menu.addAction(translate("SVG file\u2026"), lambda: self._choose_svg(item))
+            menu.addSeparator()
+        menu.addAction(translate("Remove"), lambda: self.remove(item))
+        menu.exec(event.globalPos())
+
+    def mouseDoubleClickEvent(self, event) -> None:  # noqa: N802 - Qt API
+        node = self._node_at(event.position())
+        if node is not None and not isinstance(node[0], tuple) and node[0].is_submenu:
+            self._rename(node[0])
+
+    def _rename(self, item: model.RingItem) -> None:
+        text, ok = QtWidgets.QInputDialog.getText(self, translate("Rename"), translate("Name:"),
+                                                  text=translate(item.title))
+        if ok and text.strip():
+            item.title = text.strip()
+            self._changed()
+
+    def _set_icon(self, item: model.RingItem, value: str) -> None:
+        item.icon = value
+        self._changed()
+
+    def _choose_svg(self, item: model.RingItem) -> None:
+        path, _filter = QtWidgets.QFileDialog.getOpenFileName(
+            self, translate("Choose an SVG file"), "", translate("SVG images (*.svg)"))
+        if path:
+            self._set_icon(item, path)
 
     def _select(self, slot) -> None:
         self._selected = slot

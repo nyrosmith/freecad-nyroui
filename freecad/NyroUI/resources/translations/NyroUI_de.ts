@@ -96,32 +96,20 @@
       <translation>Objekt</translation>
     </message>
     <message>
-      <source>Yes</source>
-      <translation>Ja</translation>
+      <source>Sketch</source>
+      <translation>Skizze</translation>
     </message>
     <message>
-      <source>No</source>
-      <translation>Nein</translation>
+      <source>2D profile</source>
+      <translation>2D-Profil</translation>
     </message>
     <message>
-      <source>+</source>
-      <translation>+</translation>
+      <source>Body</source>
+      <translation>Körper</translation>
     </message>
     <message>
-      <source>⧉</source>
-      <translation>⧉</translation>
-    </message>
-    <message>
-      <source>−</source>
-      <translation>−</translation>
-    </message>
-    <message>
-      <source>⤓</source>
-      <translation>⤓</translation>
-    </message>
-    <message>
-      <source>any</source>
-      <translation>beliebig</translation>
+      <source>Feature</source>
+      <translation>Feature</translation>
     </message>
     <message>
       <source>Face selected</source>
@@ -140,44 +128,40 @@
       <translation>Objekt ausgewählt</translation>
     </message>
     <message>
-      <source>Otherwise</source>
-      <translation>Sonst</translation>
+      <source>Yes</source>
+      <translation>Ja</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>Nein</translation>
+    </message>
+    <message>
+      <source>any</source>
+      <translation>beliebig</translation>
+    </message>
+    <message>
+      <source>Always</source>
+      <translation>Immer</translation>
     </message>
     <message>
       <source>Edit ring menus</source>
       <translation>Ringmenüs bearbeiten</translation>
     </message>
     <message>
-      <source>New situation above the selected one</source>
-      <translation>Neue Situation über der ausgewählten</translation>
+      <source>+ Ring</source>
+      <translation>+ Ring</translation>
     </message>
     <message>
-      <source>Duplicate</source>
-      <translation>Duplizieren</translation>
+      <source>A new ring for the selected group</source>
+      <translation>Ein neuer Ring für die ausgewählte Gruppe</translation>
     </message>
     <message>
       <source>Delete</source>
       <translation>Löschen</translation>
     </message>
     <message>
-      <source>The first matching situation wins. Drag to sort.</source>
-      <translation>Die erste passende Situation gewinnt. Zum Sortieren ziehen.</translation>
-    </message>
-    <message>
-      <source>Create ring from toolbars</source>
-      <translation>Ring aus Werkzeugleisten erzeugen</translation>
-    </message>
-    <message>
-      <source>A ring with the tools of this workbench, as a start for your own</source>
-      <translation>Ein Ring mit den Werkzeugen dieser Workbench als Ausgangspunkt für einen eigenen</translation>
-    </message>
-    <message>
-      <source>When to show</source>
-      <translation>Wann anzeigen</translation>
-    </message>
-    <message>
-      <source>Name:</source>
-      <translation>Name:</translation>
+      <source>More conditions</source>
+      <translation>Weitere Bedingungen</translation>
     </message>
     <message>
       <source>Edit mode:</source>
@@ -196,10 +180,6 @@
       <translation>FreeCAD-Typnamen, durch Kommas getrennt; Untertypen zählen mit</translation>
     </message>
     <message>
-      <source>Take the types of the current selection</source>
-      <translation>Typen der aktuellen Auswahl übernehmen</translation>
-    </message>
-    <message>
       <source>Object type:</source>
       <translation>Objekttyp:</translation>
     </message>
@@ -212,8 +192,8 @@
       <translation>Körper aktiv:</translation>
     </message>
     <message>
-      <source>All workbenches</source>
-      <translation>Alle Workbenches</translation>
+      <source>Everywhere</source>
+      <translation>Überall</translation>
     </message>
     <message>
       <source>Not editing</source>
@@ -224,44 +204,20 @@
       <translation>Skizze wird bearbeitet</translation>
     </message>
     <message>
-      <source>%s (copy)</source>
-      <translation>%s (Kopie)</translation>
+      <source>Like the current selection</source>
+      <translation>Wie die aktuelle Auswahl</translation>
     </message>
     <message>
-      <source>General</source>
-      <translation>Allgemein</translation>
+      <source>This group already has a ring for “Nothing selected”. Replace it?</source>
+      <translation>Diese Gruppe hat schon einen Ring für „Nichts ausgewählt“. Ersetzen?</translation>
     </message>
     <message>
       <source>+ Custom node</source>
       <translation>+ Eigener Knoten</translation>
     </message>
     <message>
-      <source>A button with a name and icon of your choice that opens a fan with your favourite commands</source>
-      <translation>Ein Knopf mit frei wählbarem Namen und Icon, der einen Fächer mit den Lieblingsbefehlen öffnet</translation>
-    </message>
-    <message>
-      <source>Name</source>
-      <translation>Name</translation>
-    </message>
-    <message>
-      <source>Auto</source>
-      <translation>Auto</translation>
-    </message>
-    <message>
-      <source>Icon of the first command</source>
-      <translation>Icon des ersten Befehls</translation>
-    </message>
-    <message>
-      <source>SVG…</source>
-      <translation>SVG…</translation>
-    </message>
-    <message>
-      <source>Choose an SVG file</source>
-      <translation>SVG-Datei wählen</translation>
-    </message>
-    <message>
-      <source>Remove</source>
-      <translation>Entfernen</translation>
+      <source>Drag commands onto a “+”, onto a command (both become a fan) or into a fan. Drag buttons to move them. Right-click a button to remove it, a fan to rename it or change its icon.</source>
+      <translation>Befehle auf ein „+“, auf einen Befehl (beide werden zum Fächer) oder in einen Fächer ziehen. Knöpfe zum Verschieben ziehen. Rechtsklick auf einen Knopf: entfernen; auf einen Fächer: umbenennen oder Icon ändern.</translation>
     </message>
     <message>
       <source>Favorites</source>
@@ -272,64 +228,36 @@
       <translation>Auf den Ring ziehen, oder doppelklicken, um zum offenen Fächer oder zum Ring hinzuzufügen.</translation>
     </message>
     <message>
-      <source>Situations</source>
-      <translation>Situationen</translation>
+      <source>Rings</source>
+      <translation>Ringe</translation>
     </message>
     <message>
-      <source>No situation selected</source>
-      <translation>Keine Situation ausgewählt</translation>
+      <source>When should the ring appear? (%s)</source>
+      <translation>Wann soll der Ring erscheinen? (%s)</translation>
     </message>
     <message>
-      <source>Object type</source>
-      <translation>Objekttyp</translation>
-    </message>
-    <message>
-      <source>Nothing is selected. Select an object in FreeCAD before opening the editor.</source>
-      <translation>Nichts ausgewählt. Vor dem Öffnen des Editors ein Objekt in FreeCAD auswählen.</translation>
-    </message>
-    <message>
-      <source>New situation</source>
-      <translation>Neue Situation</translation>
+      <source>All tools of this workbench (from its toolbars)</source>
+      <translation>Alle Werkzeuge dieser Workbench (aus ihren Werkzeugleisten)</translation>
     </message>
     <message>
       <source>This workbench has no toolbars of its own.</source>
       <translation>Diese Workbench hat keine eigenen Werkzeugleisten.</translation>
     </message>
     <message>
-      <source>Custom node</source>
-      <translation>Eigener Knoten</translation>
-    </message>
-    <message>
       <source>A ring holds at most 8 items.</source>
       <translation>Ein Ring enthält höchstens 8 Einträge.</translation>
     </message>
     <message>
-      <source>Ring</source>
-      <translation>Ring</translation>
-    </message>
-    <message>
-      <source>Click a button to edit it. Drag commands from the list onto a “+” or onto a button: on a command both become a fan.</source>
-      <translation>Klick auf einen Knopf: bearbeiten. Befehle aus der Liste auf ein „+“ oder auf einen Knopf ziehen: Auf einem Befehl werden beide zum Fächer.</translation>
-    </message>
-    <message>
-      <source>SVG images (*.svg)</source>
-      <translation>SVG-Bilder (*.svg)</translation>
+      <source>A button with a name and icon of your choice that opens a fan with your favourite commands</source>
+      <translation>Ein Knopf mit frei wählbarem Namen und Icon, der einen Fächer mit den Lieblingsbefehlen öffnet</translation>
     </message>
     <message>
       <source>Commands</source>
       <translation>Befehle</translation>
     </message>
     <message>
-      <source>Editing: %s</source>
-      <translation>Bearbeitung: %s</translation>
-    </message>
-    <message>
-      <source>Type: %s</source>
-      <translation>Typ: %s</translation>
-    </message>
-    <message>
-      <source>Exactly %d selected</source>
-      <translation>Genau %d ausgewählt</translation>
+      <source>%s selected</source>
+      <translation>%s ausgewählt</translation>
     </message>
     <message>
       <source>Body active</source>
@@ -340,44 +268,32 @@
       <translation>Kein aktiver Körper</translation>
     </message>
     <message>
-      <source>Also applies, after these: the situations of “All workbenches” (%s).</source>
-      <translation>Danach gelten zusätzlich die Situationen von „Alle Workbenches“ (%s).</translation>
+      <source>Choose a ring on the left.</source>
+      <translation>Links einen Ring wählen.</translation>
     </message>
     <message>
-      <source>Free place</source>
-      <translation>Freier Platz</translation>
-    </message>
-    <message>
-      <source>Drag a command here, or double-click one in the list.</source>
-      <translation>Einen Befehl hierher ziehen oder in der Liste doppelklicken.</translation>
+      <source>No ring here yet. Add one with “+ Ring”.</source>
+      <translation>Hier gibt es noch keinen Ring. Mit „+ Ring“ einen anlegen.</translation>
     </message>
     <message>
       <source>Saving failed</source>
       <translation>Speichern fehlgeschlagen</translation>
     </message>
     <message>
-      <source>%d to %d selected</source>
-      <translation>%d bis %d ausgewählt</translation>
+      <source>Editing: %s</source>
+      <translation>Bearbeitung: %s</translation>
     </message>
     <message>
-      <source>Fan</source>
-      <translation>Fächer</translation>
+      <source>Something selected</source>
+      <translation>Etwas ausgewählt</translation>
     </message>
     <message>
-      <source>Command</source>
-      <translation>Befehl</translation>
+      <source>Type: %s</source>
+      <translation>Typ: %s</translation>
     </message>
     <message>
-      <source>At least %d selected</source>
-      <translation>Mindestens %d ausgewählt</translation>
-    </message>
-    <message>
-      <source>%d commands. Drag commands onto its “+”; drag buttons to sort them.</source>
-      <translation>%d Befehle. Befehle auf sein „+“ ziehen; Knöpfe zum Sortieren ziehen.</translation>
-    </message>
-    <message>
-      <source>At most %d selected</source>
-      <translation>Höchstens %d ausgewählt</translation>
+      <source>General</source>
+      <translation>Allgemein</translation>
     </message>
     <message>
       <source>Ribbon</source>
@@ -648,8 +564,72 @@
       <translation>Ringmenüs bearbeiten...</translation>
     </message>
     <message>
+      <source>Star</source>
+      <translation>Stern</translation>
+    </message>
+    <message>
+      <source>Heart</source>
+      <translation>Herz</translation>
+    </message>
+    <message>
+      <source>Bolt</source>
+      <translation>Blitz</translation>
+    </message>
+    <message>
+      <source>Bookmark</source>
+      <translation>Lesezeichen</translation>
+    </message>
+    <message>
+      <source>Wrench</source>
+      <translation>Schraubenschlüssel</translation>
+    </message>
+    <message>
+      <source>Flag</source>
+      <translation>Flagge</translation>
+    </message>
+    <message>
       <source>Add</source>
       <translation>Hinzufügen</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Entfernen</translation>
+    </message>
+    <message>
+      <source>Rename</source>
+      <translation>Umbenennen</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Name:</translation>
+    </message>
+    <message>
+      <source>Choose an SVG file</source>
+      <translation>SVG-Datei wählen</translation>
+    </message>
+    <message>
+      <source>SVG images (*.svg)</source>
+      <translation>SVG-Bilder (*.svg)</translation>
+    </message>
+    <message>
+      <source>Drag commands from the list on the right onto a “+”.</source>
+      <translation>Befehle aus der Liste rechts auf ein „+“ ziehen.</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>Umbenennen…</translation>
+    </message>
+    <message>
+      <source>Icon</source>
+      <translation>Icon</translation>
+    </message>
+    <message>
+      <source>Icon of the first command</source>
+      <translation>Icon des ersten Befehls</translation>
+    </message>
+    <message>
+      <source>SVG file…</source>
+      <translation>SVG-Datei…</translation>
     </message>
     <message>
       <source>Data</source>
@@ -924,24 +904,12 @@
       <translation>Öffnet den Tab, in dem dieser Befehl liegt.</translation>
     </message>
     <message>
-      <source>Sketch</source>
-      <translation>Skizze</translation>
-    </message>
-    <message>
       <source>Constraints</source>
       <translation>Beziehungen</translation>
     </message>
     <message>
       <source>Sketches</source>
       <translation>Skizzen</translation>
-    </message>
-    <message>
-      <source>Body</source>
-      <translation>Körper</translation>
-    </message>
-    <message>
-      <source>Feature</source>
-      <translation>Feature</translation>
     </message>
     <message>
       <source>Patterns</source>
