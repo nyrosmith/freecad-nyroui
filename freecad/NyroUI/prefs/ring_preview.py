@@ -21,7 +21,7 @@ from PySide import QtCore, QtGui, QtWidgets
 from ..components.ringmenu import model
 from ..core import commands, icons, palette
 from ..core.i18n import QT_TRANSLATE_NOOP, translate
-from .command_library import MIME, command_icon, command_text
+from .command_library import MIME, CommandPopup, command_icon, command_text
 
 NODE_MIME = "application/x-nyroui-ring-node"
 SCALE = 1.4
@@ -42,6 +42,7 @@ ICON_NAMES = {
     "wrench": QT_TRANSLATE_NOOP("NyroUI", "Wrench"),
     "flag": QT_TRANSLATE_NOOP("NyroUI", "Flag"),
 }
+WARNING = "#d9822b"
 ADD = "add"  # the "+" of a fan is ("fan", ADD); a free ring place is ("ring", slot)
 
 
@@ -53,6 +54,7 @@ class RingPreview(QtWidgets.QWidget):
         super().__init__(parent)
         self.setAcceptDrops(True)
         self.setMouseTracking(True)
+        self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)  # Delete removes the selected button
         self.setMinimumSize(560, 470)
         self._colors = palette.current()
         self._surface = palette.elevated(self._colors)
@@ -65,6 +67,7 @@ class RingPreview(QtWidgets.QWidget):
         self._press = None
         self._icon_cache = {}
         self._message = ""      # shown instead of a ring, e.g. when no ring is selected
+        self._allowed = lambda _command_id: True
 
     # API ---------------------------------------------------------------------
 
@@ -88,11 +91,23 @@ class RingPreview(QtWidgets.QWidget):
     def selected(self):
         return self._selected
 
+    def set_allowed(self, allowed) -> None:
+        """Only commands for which allowed(command_id) is true can be added; others are marked."""
+        self._allowed = allowed
+        self.update()
+
+    def _fits(self, item: model.RingItem) -> bool:
+        if item.is_submenu:
+            return all(self._allowed(c.command) for c in item.items)
+        return self._allowed(item.command)
+
     def is_full(self) -> bool:
         return len(self._items) >= model.MAX_ITEMS
 
     def add_command(self, command_id: str) -> bool:
         """Adds a command where the user is working: into the open fan, else into the ring."""
+        if not self._allowed(command_id):
+            return False
         entry = model.RingItem(command=command_id)
         if self._open is not None:
             self._open.items.append(entry)
@@ -204,13 +219,13 @@ class RingPreview(QtWidgets.QWidget):
             return icons.command_icon(item.command, actions[0].icon(), self._colors.text)
         return command_icon(item.command) or QtGui.QIcon()
 
-    @staticmethod
-    def _text(slot) -> str:
+    def _text(self, slot) -> str:
         if isinstance(slot, tuple):
             return translate("Add")
-        if slot.is_submenu:
-            return translate(slot.title)
-        return command_text(slot.command)
+        text = translate(slot.title) if slot.is_submenu else command_text(slot.command)
+        if not self._fits(slot):
+            text += "\n" + translate("(does not fit this ring)")
+        return text
 
     # Painting ---------------------------------------------------------------------
 
@@ -266,6 +281,15 @@ class RingPreview(QtWidgets.QWidget):
         painter.setOpacity(DIMMED_OPACITY if dimmed else 1.0)
         self._icon(slot).paint(painter, rect)
         painter.setOpacity(1.0)
+        if not self._fits(slot):
+            # A command of another workbench, e.g. from an older layout: mark it, removing is up to the user.
+            badge = QtCore.QPointF(point.x() + BUTTON_RADIUS * 0.7, point.y() - BUTTON_RADIUS * 0.7)
+            painter.setPen(QtGui.QPen(self._surface, 1.5))
+            painter.setBrush(QtGui.QColor(WARNING))
+            painter.drawEllipse(badge, 6, 6)
+            painter.setPen(QtGui.QPen(QtGui.QColor("white"), 1.6))
+            painter.drawLine(QtCore.QPointF(badge.x(), badge.y() - 3), QtCore.QPointF(badge.x(), badge.y() + 0.5))
+            painter.drawPoint(QtCore.QPointF(badge.x(), badge.y() + 3))
         if slot.is_submenu and slot is not self._open and self._open is None:
             painter.setPen(QtCore.Qt.PenStyle.NoPen)
             painter.setBrush(c.muted_text)
@@ -325,6 +349,38 @@ class RingPreview(QtWidgets.QWidget):
             else:
                 self._open = None
         self._select(slot)
+        if isinstance(slot, tuple):
+            self._offer_add(slot, event.globalPosition().toPoint())
+
+    def _offer_add(self, slot, pos: QtCore.QPoint) -> None:
+        """A click on a "+": a free place of the ring takes a command or a new fan, a fan's "+" a command."""
+        if slot[0] == "fan":
+            self._choose_command(pos)
+            return
+        menu = QtWidgets.QMenu(self)
+        menu.addAction(translate("Command\u2026"), lambda: self._choose_command(pos))
+        menu.addAction(translate("Fan with your own commands\u2026"), self._new_fan)
+        menu.exec(pos)
+
+    def _choose_command(self, pos: QtCore.QPoint) -> None:
+        popup = CommandPopup(self._allowed, self)
+        popup.chosen.connect(self.add_command)
+        popup.popup(pos)
+
+    def _new_fan(self) -> None:
+        node = self.add_node(translate("Favorites"), "star")
+        self._rename(node)
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if event.key() in (QtCore.Qt.Key.Key_Delete, QtCore.Qt.Key.Key_Backspace) \
+                and isinstance(self._selected, model.RingItem):
+            self.remove(self._selected)
+            return
+        if event.key() == QtCore.Qt.Key.Key_Escape and (self._open is not None or self._selected is not None):
+            self._open = None
+            self._select(None)
+            return
+        super().keyPressEvent(event)
 
     def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
         node = self._node_at(QtCore.QPointF(event.pos()))
@@ -421,7 +477,7 @@ class RingPreview(QtWidgets.QWidget):
     def _drop_allowed(self, event, node) -> bool:
         slot, _point_, where = node
         if event.mimeData().hasFormat(MIME):
-            return True
+            return self._allowed(bytes(event.mimeData().data(MIME)).decode())
         dragged = self._dragged
         if slot is dragged:
             return False

@@ -19,6 +19,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
 from ..components.ringmenu import component as ringmenu_component
+from ..command_ids import STANDARD_TOOLBARS
 from ..components.ringmenu import model
 from ..core import commands, context, palette
 from ..core.context import SELECTION_KINDS
@@ -51,6 +52,34 @@ TYPE_LABELS = {
     "PartDesign::Body": QT_TRANSLATE_NOOP("NyroUI", "Body"),
     "PartDesign::Feature": QT_TRANSLATE_NOOP("NyroUI", "Feature"),
 }
+# Standard commands that make no sense in a ring menu (offered nowhere in the editor).
+# Std_DockOverlay* are excluded by prefix, see _allowed().
+UNSUITABLE = {
+    # Help and info
+    "Std_About", "Std_AboutQt", "Std_WhatsThis", "Std_HelpGroup", "Std_OnlineHelp", "Std_OnlineHelpWebsite",
+    "Std_PythonHelp", "Std_DevHandbook", "Std_ReportBug", "Std_FreeCADDonation", "Std_FreeCADForum",
+    "Std_FreeCADUserHub", "Std_FreeCADWebsite",
+    # Tests and debugging
+    "Std_Test1", "Std_Test2", "Std_Test3", "Std_Test4", "Std_Test5", "Std_Test6", "Std_TestCmdFuncs",
+    "Std_TestConsoleOutput", "Std_TestProgress1", "Std_TestProgress2", "Std_TestProgress3", "Std_TestProgress4",
+    "Std_TestProgress5", "Std_TestQM", "Std_TestReloadQM", "Std_MDITest1", "Std_MDITest2", "Std_MDITest3",
+    "Std_ViewExample1", "Std_ViewExample2", "Std_ViewExample3", "Std_MacroAttachDebugger", "Std_ViewIvIssueCamPos",
+    "Std_ReloadStyleSheet",
+    # Application and windows
+    "Std_Quit", "Std_RestartInSafeMode", "Std_DlgCustomize", "Std_DlgParameter", "Std_DlgPreferences",
+    "Std_AddonMgr", "Std_AddonMgrPip", "Std_ActivateNextWindow", "Std_ActivatePrevWindow", "Std_CascadeWindows",
+    "Std_TileWindows", "Std_CloseActiveWindow", "Std_CloseAllWindows", "Std_Windows", "Std_WindowsMenu",
+    "Std_ViewStatusBar", "Std_ToolBarMenu", "Std_DockViewMenu", "Std_UserInterface", "Std_ToggleToolBarLock",
+    "Std_ViewDock", "Std_ViewUndock", "Std_ViewDockUndockFullscreen", "Std_TreeSingleDocument",
+    "Std_TreeMultiDocument",
+    # Files and document
+    "Std_New", "Std_Open", "Std_OpenGroup", "Std_RecentFiles", "Std_RecentMacros", "Std_SaveAs", "Std_SaveAll",
+    "Std_SaveCopy", "Std_SaveGroup", "Std_Revert", "Std_MergeProjects", "Std_Import", "Std_Export", "Std_Print",
+    "Std_PrintPreview", "Std_PrintPdf", "Std_ProjectInfo", "Std_OpenMacrosFolder", "Std_Workbench",
+    # Tree view internals
+    "Std_TreeDrag", "Std_TreePreSelection", "Std_TreeRecordSelection", "Std_TreeSyncPlacement",
+    "Std_TreeSyncSelection", "Std_TreeSyncView", "Std_TreeViewActions", "Std_TreeCollapseDocument",
+}
 BODY_LABELS = (
     (None, QT_TRANSLATE_NOOP("NyroUI", "Any")),
     (True, QT_TRANSLATE_NOOP("NyroUI", "Yes")),
@@ -68,7 +97,10 @@ class RingEditor(QtWidgets.QDialog):
         self._context = None    # the ring shown, or None
         self._scope = ""        # its group: "" for everywhere, else a workbench
         self._updating = False
+        self._modules = {}      # workbench -> command prefixes of its own toolbars
         self._load_commands()
+        self._standard = self._standard_commands()
+        self._command_count = len(Gui.listCommands())
 
         root = QtWidgets.QVBoxLayout(self)
         columns = QtWidgets.QHBoxLayout()
@@ -108,6 +140,66 @@ class RingEditor(QtWidgets.QDialog):
             commands.ensure_loaded(sorted(needed))
         finally:
             QtWidgets.QApplication.restoreOverrideCursor()
+
+    # Which commands fit a ring ----------------------------------------------------------
+
+    def _standard_commands(self) -> set:
+        """Commands of the classic toolbars every workbench shows (view, measure, ...)."""
+        found = set()
+        for name in self._layout_workbenches():
+            try:
+                toolbars = Gui.getWorkbench(name).getToolbarItems()
+            except Exception:
+                continue
+            found.update(c for title, items in toolbars.items() if title in STANDARD_TOOLBARS for c in items)
+        return found
+
+    def _layout_workbenches(self) -> list:
+        names = set()
+        for ring in self._layout.contexts:
+            names.update(ring.workbenches)
+        return sorted(names)
+
+    def _workbench_modules(self, workbench: str) -> set:
+        """Command prefixes ("PartDesign", "Sketcher", ...) of the workbench's own toolbars."""
+        if workbench not in self._modules:
+            commands.ensure_loaded([workbench])
+            try:
+                toolbars = Gui.getWorkbench(workbench).getToolbarItems()
+            except Exception:
+                toolbars = {}
+            self._modules[workbench] = {
+                c.split("_", 1)[0] for title, items in toolbars.items() if title not in STANDARD_TOOLBARS
+                for c in items if "_" in c
+            } - {"Separator"}
+        return self._modules[workbench]
+
+    def _allowed(self, ring):
+        """Predicate for the commands that fit ring: standard commands, those of its
+        workbenches and, while editing, those of the edited object's workbench."""
+        if ring is None:
+            return lambda _command_id: False
+        modules = {"Std"}
+        for workbench in ring.workbenches:
+            modules |= self._workbench_modules(workbench)
+        for edit_type in ring.edit_types:
+            modules.add("Sketcher" if edit_type == SKETCH else edit_type.split("::", 1)[0])
+        standard = self._standard
+
+        def allowed(command_id: str) -> bool:
+            if command_id in UNSUITABLE or command_id.startswith("Std_DockOverlay"):
+                return False
+            return command_id.split("_", 1)[0] in modules or command_id in standard
+        return allowed
+
+    def _apply_allowed(self) -> None:
+        allowed = self._allowed(self._context)
+        count = len(Gui.listCommands())
+        if count != self._command_count:  # a workbench was loaded just now
+            self._command_count = count
+            self.library.refresh()
+        self.library.set_allowed(allowed)
+        self.preview.set_allowed(allowed)
 
     # Left: the rings -------------------------------------------------------------------
 
@@ -265,7 +357,7 @@ class RingEditor(QtWidgets.QDialog):
                 self.preview.set_message(translate("Choose a ring on the left."))
             else:
                 self.preview.set_message(translate("No ring here yet. Add one with “+ Ring”."))
-            self._update_add_node()
+            self._apply_allowed()
             return
         self._updating = True
         self.edit_mode.clear()
@@ -284,7 +376,7 @@ class RingEditor(QtWidgets.QDialog):
         self.ring_title.setText(_condition_text(ring, with_scope=False))
         self.ring_subtitle.setText(group)
         self.preview.set_ring(ring.items, _condition_text(ring, with_scope=False))
-        self._update_add_node()
+        self._apply_allowed()
 
     def _tree_menu(self, pos) -> None:
         item = self.tree.itemAt(pos)
@@ -407,6 +499,7 @@ class RingEditor(QtWidgets.QDialog):
         self.tree.blockSignals(False)
         self.ring_title.setText(ring.title)
         self.preview.set_ring(ring.items, ring.title)
+        self._apply_allowed()
 
     def _delete_ring(self) -> None:
         if self._context is None:
@@ -441,33 +534,18 @@ class RingEditor(QtWidgets.QDialog):
         _muted(self.ring_subtitle)
         titles.addWidget(self.ring_subtitle)
         head.addLayout(titles, 1)
-        self.add_node = QtWidgets.QPushButton(translate("+ Custom node"), panel)
-        self.add_node.clicked.connect(self._new_node)
-        head.addWidget(self.add_node, 0, QtCore.Qt.AlignmentFlag.AlignTop)
         layout.addLayout(head)
 
         self.preview = RingPreview(panel)
-        self.preview.changed.connect(self._update_add_node)
         layout.addWidget(self.preview, 1)
         hint = QtWidgets.QLabel(translate(
-            "Drag commands onto a “+”, onto a command (both become a fan) or into a fan. "
-            "Drag buttons to move them. Right-click a button to remove it, a fan to rename it or change its icon."),
+            "Click a “+” to add a command or a fan with your own commands, or drag commands from the list onto it. "
+            "Drag buttons to move them. Delete removes the selected button; right-click a fan to rename it."),
             panel)
         hint.setWordWrap(True)
         _muted(hint)
         layout.addWidget(hint)
         return panel
-
-    def _new_node(self) -> None:
-        if self._context is None or self.preview.is_full():
-            return
-        self.preview.add_node(translate("Favorites"), "star")
-
-    def _update_add_node(self) -> None:
-        full = self.preview.is_full()
-        self.add_node.setEnabled(self._context is not None and not full)
-        self.add_node.setToolTip(translate("A ring holds at most 8 items.") if full else translate(
-            "A button with a name and icon of your choice that opens a fan with your favourite commands"))
 
     # Right: library --------------------------------------------------------------------------
 
@@ -480,8 +558,8 @@ class RingEditor(QtWidgets.QDialog):
         self.library = CommandLibrary(panel)
         self.library.activated.connect(self._library_activated)
         layout.addWidget(self.library, 1)
-        hint = QtWidgets.QLabel(translate("Drag onto the ring, or double-click to add to the open fan or the ring."),
-                                panel)
+        hint = QtWidgets.QLabel(translate("Only the commands that fit this ring. Drag them onto the ring, or "
+                                          "double-click to add to the open fan or the ring."), panel)
         hint.setWordWrap(True)
         _muted(hint)
         layout.addWidget(hint)

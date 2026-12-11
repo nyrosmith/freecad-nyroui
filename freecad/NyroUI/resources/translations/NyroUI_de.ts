@@ -52,10 +52,6 @@
       <translation>Tabs, Gruppen und Befehle direkt im Ribbon bearbeiten</translation>
     </message>
     <message>
-      <source>Load commands of all workbenches</source>
-      <translation>Befehle aller Arbeitsbereiche laden</translation>
-    </message>
-    <message>
       <source>Settings</source>
       <translation>Einstellungen</translation>
     </message>
@@ -212,20 +208,12 @@
       <translation>Diese Gruppe hat schon einen Ring für „Nichts ausgewählt“. Ersetzen?</translation>
     </message>
     <message>
-      <source>+ Custom node</source>
-      <translation>+ Eigener Knoten</translation>
+      <source>Click a “+” to add a command or a fan with your own commands, or drag commands from the list onto it. Drag buttons to move them. Delete removes the selected button; right-click a fan to rename it.</source>
+      <translation>Auf ein „+“ klicken, um einen Befehl oder einen Fächer mit eigenen Befehlen hinzuzufügen, oder Befehle aus der Liste darauf ziehen. Knöpfe zum Verschieben ziehen. Entf entfernt den ausgewählten Knopf; Rechtsklick auf einen Fächer benennt ihn um.</translation>
     </message>
     <message>
-      <source>Drag commands onto a “+”, onto a command (both become a fan) or into a fan. Drag buttons to move them. Right-click a button to remove it, a fan to rename it or change its icon.</source>
-      <translation>Befehle auf ein „+“, auf einen Befehl (beide werden zum Fächer) oder in einen Fächer ziehen. Knöpfe zum Verschieben ziehen. Rechtsklick auf einen Knopf: entfernen; auf einen Fächer: umbenennen oder Icon ändern.</translation>
-    </message>
-    <message>
-      <source>Favorites</source>
-      <translation>Favoriten</translation>
-    </message>
-    <message>
-      <source>Drag onto the ring, or double-click to add to the open fan or the ring.</source>
-      <translation>Auf den Ring ziehen, oder doppelklicken, um zum offenen Fächer oder zum Ring hinzuzufügen.</translation>
+      <source>Only the commands that fit this ring. Drag them onto the ring, or double-click to add to the open fan or the ring.</source>
+      <translation>Nur die Befehle, die zu diesem Ring passen. Auf den Ring ziehen, oder doppelklicken, um sie zum offenen Fächer oder zum Ring hinzuzufügen.</translation>
     </message>
     <message>
       <source>Rings</source>
@@ -242,14 +230,6 @@
     <message>
       <source>This workbench has no toolbars of its own.</source>
       <translation>Diese Workbench hat keine eigenen Werkzeugleisten.</translation>
-    </message>
-    <message>
-      <source>A ring holds at most 8 items.</source>
-      <translation>Ein Ring enthält höchstens 8 Einträge.</translation>
-    </message>
-    <message>
-      <source>A button with a name and icon of your choice that opens a fan with your favourite commands</source>
-      <translation>Ein Knopf mit frei wählbarem Namen und Icon, der einen Fächer mit den Lieblingsbefehlen öffnet</translation>
     </message>
     <message>
       <source>Commands</source>
@@ -592,6 +572,18 @@
       <translation>Hinzufügen</translation>
     </message>
     <message>
+      <source>Command…</source>
+      <translation>Befehl…</translation>
+    </message>
+    <message>
+      <source>Fan with your own commands…</source>
+      <translation>Fächer mit eigenen Befehlen…</translation>
+    </message>
+    <message>
+      <source>Favorites</source>
+      <translation>Favoriten</translation>
+    </message>
+    <message>
       <source>Remove</source>
       <translation>Entfernen</translation>
     </message>
@@ -610,6 +602,10 @@
     <message>
       <source>SVG images (*.svg)</source>
       <translation>SVG-Bilder (*.svg)</translation>
+    </message>
+    <message>
+      <source>(does not fit this ring)</source>
+      <translation>(passt nicht zu diesem Ring)</translation>
     </message>
     <message>
       <source>Drag commands from the list on the right onto a “+”.</source>
@@ -714,6 +710,10 @@
     <message>
       <source>Search</source>
       <translation>Suche</translation>
+    </message>
+    <message>
+      <source>Load commands of all workbenches</source>
+      <translation>Befehle aller Arbeitsbereiche laden</translation>
     </message>
     <message>
       <source>Editing the ribbon</source>
