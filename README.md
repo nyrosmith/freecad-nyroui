@@ -48,8 +48,8 @@ Requires **FreeCAD 26.3 or newer**; no additional Python packages.
    cd <UserAppData>/Mod
    git clone https://github.com/nyrosmith/freecad-nyroui.git FreeCAD-NyroUI
    ```
-2. **Switch on:** press `Ctrl+Shift+U` or use Tools → Toggle Nyro UI. An overview of the shortcuts appears the first time.
-3. **Something wrong?** Tools → Restore original interface always brings back classic FreeCAD.
+2. **Switch on:** press `Ctrl+Shift+U` or use Tools → Nyro UI → Toggle Nyro UI. An overview of the shortcuts appears the first time.
+3. **Something wrong?** Tools → Nyro UI → Restore original interface always brings back classic FreeCAD.
 
 ## Documentation
 

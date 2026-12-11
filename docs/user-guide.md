@@ -6,14 +6,14 @@
 
 | Action | How |
 |---|---|
-| Switch between Nyro UI and the original interface | `Ctrl+Shift+U` or Tools → Toggle Nyro UI |
+| Switch between Nyro UI and the original interface | `Ctrl+Shift+U` or Tools → Nyro UI → Toggle Nyro UI |
 | Search a command | `Ctrl+F` or the search field at the top right |
 | Open the ring menu | `Shift+Space` (optionally also a mouse side button) |
 | Show the shortcuts | ? at the top right (also shown when Nyro UI is turned on for the first time) |
 | Pin a command to the ribbon or move it into the group menu | right click on the command, also in the menu behind the group title |
-| Customize the ribbon | right click in the ribbon → Customize ribbon…, or Tools → Customize ribbon… |
-| Settings | gear icon at the top right, Tools → Nyro UI settings… or Edit → Preferences → Nyro UI; right click in the ribbon → Ribbon settings… opens the ribbon page directly |
-| Recovery | Tools → Restore original interface |
+| Customize the ribbon | right click in the ribbon → Customize ribbon…, or Tools → Nyro UI → Customize ribbon… |
+| Settings | gear icon at the top right, Tools → Nyro UI → Nyro UI settings… or Edit → Preferences → Nyro UI; right click in the ribbon → Ribbon settings… opens the ribbon page directly |
+| Recovery | Tools → Nyro UI → Restore original interface |
 
 The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI restores the original interface, so FreeCAD never stores a Nyro UI layout as its own.
 
@@ -57,7 +57,7 @@ Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon) ha
 **Ribbon**
 
 - Default button size, button labels, unpinned commands when there is room, auto-hide
-- **Edit ribbon…** (also *Customize ribbon…* in the ribbon's context menu and the Tools menu) switches the ribbon itself into edit mode:
+- **Edit ribbon…** (also *Customize ribbon…* in the ribbon's context menu and Tools → Nyro UI) switches the ribbon itself into edit mode:
   - a bar above the ribbon offers *Add commands…*, *Undo*, *Reset to default*, *Cancel* and *Done*; nothing is saved before *Done*
   - every group shows all its commands; the ones only in the group menu are dimmed behind a dashed line. Drag commands to reorder them, move them to another group or across the line to pin or unpin them; drag a group by its title to move it
   - click a command for size, pinned and remove; a group for name, size, hide and delete (own groups); the current tab for size, hide and order
