@@ -201,6 +201,7 @@ class RollbackLine(QtWidgets.QWidget):
         viewport.installEventFilter(self)
 
     def stop(self) -> None:
+        QtWidgets.QApplication.instance().removeEventFilter(self)
         self._tree.viewport().removeEventFilter(self)
         self._set_cursor(None)
         self.hide()
@@ -300,6 +301,7 @@ class RollbackLine(QtWidgets.QWidget):
         self.update()
 
     def _finish(self) -> None:
+        QtWidgets.QApplication.instance().removeEventFilter(self)
         self._set_cursor(None)
         try:
             self._rollback.finish_drag()
@@ -307,9 +309,23 @@ class RollbackLine(QtWidgets.QWidget):
             self._tree.viewport().update()
             self.update()
 
-    def eventFilter(self, _watched, event) -> bool:  # noqa: N802 - Qt API
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
         kind = event.type()
         Type = QtCore.QEvent.Type
+        if (self._rollback.is_dragging() and kind in (Type.MouseMove, Type.MouseButtonRelease)
+                and isinstance(watched, QtWidgets.QWidget)):
+            # While dragging this filter also sits on the application: FreeCAD's
+            # overlay takes the release off the tree and passes it on to the 3D
+            # view, before the viewport's own filters see it. Only widgets: the
+            # window must still see the release to end Qt's implicit mouse grab.
+            pos = self._tree.viewport().mapFromGlobal(event.globalPosition().toPoint())
+            if kind == Type.MouseButtonRelease or not event.buttons() & QtCore.Qt.MouseButton.LeftButton:
+                self._finish()
+            else:
+                self._drag_to(pos)
+            return True
+        if watched is not self._tree.viewport():
+            return False  # the application filter: everything else goes on as usual
         if kind in (Type.Resize, Type.Move):
             self.setGeometry(self._tree.viewport().geometry())
             return False
@@ -319,6 +335,7 @@ class RollbackLine(QtWidgets.QWidget):
                 return False
             persistent = self._delegate.markers[body]
             self._rollback.start_drag(self._rollback.info(self._index(persistent)))
+            QtWidgets.QApplication.instance().installEventFilter(self)
             self._set_cursor(QtCore.Qt.CursorShape.SizeVerCursor)
             self.update()
             return True
@@ -327,21 +344,11 @@ class RollbackLine(QtWidgets.QWidget):
         if kind in (Type.MouseMove, Type.HoverMove):
             pos = event.position().toPoint()
             if self._rollback.is_dragging():
-                left = QtCore.Qt.MouseButton.LeftButton
-                if not QtWidgets.QApplication.mouseButtons() & left:
-                    # The release went elsewhere (e.g. FreeCAD's overlay passes
-                    # mouse events on to the 3D view): drop where the line is.
-                    self._finish()
-                elif kind == Type.MouseMove:
-                    self._drag_to(pos)
-                return True
+                return True  # a hover move; the mouse moves are handled above
             body = self._line_at(pos)
             self._set_hover(body)
             self._set_cursor(QtCore.Qt.CursorShape.SizeVerCursor if body is not None else None)
             return False
-        if kind == Type.MouseButtonRelease and self._rollback.is_dragging():
-            self._finish()
-            return True
         if kind == Type.ToolTip and self._line_at(event.pos()) is not None:
             QtWidgets.QToolTip.showText(event.globalPos(), translate(
                 "End of the body's history. Drag the handle to roll back or forward."), self._tree.viewport())
