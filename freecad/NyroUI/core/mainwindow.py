@@ -119,16 +119,31 @@ def reset_overlay_slide(overlay_name: str) -> None:
         tab.setProperty("animation", 0.0)
 
 
-def set_embedded_property_view_visible(dock_name: str, visible: bool) -> None:
-    """Shows or hides the property view inside FreeCAD's combined panel
-    (tree above, properties below in a splitter)."""
+def take_embedded_property_view(dock_name: str, target: QtWidgets.QDockWidget):
+    """Moves the property view out of FreeCAD's combined panel (tree above,
+    properties below in a splitter) into `target`. Returns a function that
+    puts it back at its place, or None if the panel has no property view."""
     dock = main_window().findChild(QtWidgets.QDockWidget, dock_name)
     if dock is None:
-        return
-    for widget in dock.findChildren(QtWidgets.QWidget):
-        if (widget.metaObject().className() == "Gui::PropertyView"
-                and isinstance(widget.parentWidget(), QtWidgets.QSplitter)):
-            widget.setVisible(visible)
+        return None
+    view = next((w for w in dock.findChildren(QtWidgets.QWidget)
+                 if w.metaObject().className() == "Gui::PropertyView"
+                 and isinstance(w.parentWidget(), QtWidgets.QSplitter)), None)
+    if view is None:
+        return None
+    splitter = view.parentWidget()
+    index = splitter.indexOf(view)
+    sizes = splitter.sizes()
+    target.setWidget(view)
+
+    def put_back() -> None:
+        try:
+            splitter.insertWidget(index, view)
+            view.show()
+            splitter.setSizes(sizes)
+        except RuntimeError:
+            pass  # FreeCAD rebuilt the panel meanwhile
+    return put_back
 
 
 def overlay_splitter(overlay_name: str):

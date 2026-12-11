@@ -243,13 +243,14 @@ class PanelCard(QtCore.QObject):
         self._splitter_sheet = ""
         self._hint = None
         self._selection = None
+        self.properties_dock = "Property view"  # set by the overlay: the dock holding the property view
 
     # Setup ---------------------------------------------------------------------------
 
     def install(self) -> None:
         splitter = mainwindow.overlay_splitter("OverlayRight")
         tab = splitter.parentWidget() if splitter is not None else None
-        if splitter is None or self._index(splitter, "Property view") < 0 or self._index(splitter, "Tasks") < 0:
+        if splitter is None or self._index(splitter, self.properties_dock) < 0 or self._index(splitter, "Tasks") < 0:
             return
         if splitter is self._splitter and self._header is not None:
             return
@@ -366,7 +367,7 @@ class PanelCard(QtCore.QObject):
     def _apply_sizes(self) -> None:
         """Only the selected panel gets space. FreeCAD restores its own sizes
         on some changes; this runs again after each layout."""
-        shown = self._index(self._splitter, "Tasks" if self._current == TASKS else "Property view")
+        shown = self._index(self._splitter, "Tasks" if self._current == TASKS else self.properties_dock)
         total = max(1, sum(self._splitter.sizes()))
         sizes = [0] * self._splitter.count()
         sizes[shown] = total

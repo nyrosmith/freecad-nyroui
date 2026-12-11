@@ -492,6 +492,10 @@
       <translation>Nyro-UI-Tastenkürzel</translation>
     </message>
     <message>
+      <source>Property view</source>
+      <translation>Eigenschaften</translation>
+    </message>
+    <message>
       <source>Rolled back</source>
       <translation>Zurückgerollt</translation>
     </message>
