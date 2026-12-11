@@ -1,15 +1,20 @@
 # SPDX-License-Identifier: MIT
 """Visual editor for the ring menus.
 
-Left: the rings as a tree, "Everywhere" and one group per installed
-workbench; each ring is named after when it appears ("Edge selected").
-"+ Ring" asks for that; the detailed conditions sit under "More conditions".
-Center: the selected ring as an editable preview (see ring_preview).
-Right: the command library; drag commands onto the ring or double-click them.
+The same rules on every level: a click selects, nothing else; actions are
+buttons that mean the same everywhere: "+" adds, "✎" opens the panel of the
+selected object, "✕" removes it at once. Every change can be undone with the
+Undo button, so nothing asks for confirmation.
+
+- The ring page shows one ring: the one that would open right now. Above it
+  a sentence says where and when it appears, its ✎ opens "When". If the active
+  workbench has no ring of its own (e.g. an addon), the page says so and offers
+  to create one, empty or with the workbench's tools.
+- One level deeper, "All rings" lists the rings by workbench; a selected ring
+  gets ✎ (open it) and ✕; "+ New ring" asks where and when.
 
 Which ring wins is not shown: a new or changed ring is placed before the less
-specific rings of its group, so "Body selected" comes before "Object selected".
-
+specific rings of its workbench, so "Body selected" comes before "Object selected".
 Everything is edited on a copy of the layout; OK saves it.
 """
 
@@ -18,116 +23,41 @@ import copy
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from ..components.ringmenu import component as ringmenu_component
 from ..command_ids import STANDARD_TOOLBARS
+from ..components.ringmenu import component as ringmenu_component
 from ..components.ringmenu import model
 from ..core import commands, context, palette
-from ..core.context import SELECTION_KINDS
-from ..core.i18n import QT_TRANSLATE_NOOP, translate
-from .command_library import CommandLibrary
+from ..core.i18n import translate
+from . import ring_conditions as rc
+from .ring_popover import NewRingPopover, WhenPopover, command_text
 from .ring_preview import RingPreview
 
 ROLE = QtCore.Qt.ItemDataRole.UserRole
-SKIPPED_WORKBENCHES = {"NoneWorkbench", "TestWorkbench"}
-SKETCH = "Sketcher::SketchObject"
-
-SELECTION_LABELS = {
-    None: QT_TRANSLATE_NOOP("NyroUI", "Any"),
-    "none": QT_TRANSLATE_NOOP("NyroUI", "Nothing selected"),
-    "face": QT_TRANSLATE_NOOP("NyroUI", "Face"),
-    "edge": QT_TRANSLATE_NOOP("NyroUI", "Edge"),
-    "vertex": QT_TRANSLATE_NOOP("NyroUI", "Vertex"),
-    "object": QT_TRANSLATE_NOOP("NyroUI", "Object"),
-}
-NEW_RING_CHOICES = (
-    ("none", QT_TRANSLATE_NOOP("NyroUI", "Nothing selected")),
-    ("face", QT_TRANSLATE_NOOP("NyroUI", "Face selected")),
-    ("edge", QT_TRANSLATE_NOOP("NyroUI", "Edge selected")),
-    ("vertex", QT_TRANSLATE_NOOP("NyroUI", "Vertex selected")),
-    ("object", QT_TRANSLATE_NOOP("NyroUI", "Object selected")),
-)
-TYPE_LABELS = {
-    "Sketcher::SketchObject": QT_TRANSLATE_NOOP("NyroUI", "Sketch"),
-    "Part::Part2DObject": QT_TRANSLATE_NOOP("NyroUI", "2D profile"),
-    "PartDesign::Body": QT_TRANSLATE_NOOP("NyroUI", "Body"),
-    "PartDesign::Feature": QT_TRANSLATE_NOOP("NyroUI", "Feature"),
-}
-# Standard commands that make no sense in a ring menu (offered nowhere in the editor).
-# Std_DockOverlay* are excluded by prefix, see _allowed().
-UNSUITABLE = {
-    # Help and info
-    "Std_About", "Std_AboutQt", "Std_WhatsThis", "Std_HelpGroup", "Std_OnlineHelp", "Std_OnlineHelpWebsite",
-    "Std_PythonHelp", "Std_DevHandbook", "Std_ReportBug", "Std_FreeCADDonation", "Std_FreeCADForum",
-    "Std_FreeCADUserHub", "Std_FreeCADWebsite",
-    # Tests and debugging
-    "Std_Test1", "Std_Test2", "Std_Test3", "Std_Test4", "Std_Test5", "Std_Test6", "Std_TestCmdFuncs",
-    "Std_TestConsoleOutput", "Std_TestProgress1", "Std_TestProgress2", "Std_TestProgress3", "Std_TestProgress4",
-    "Std_TestProgress5", "Std_TestQM", "Std_TestReloadQM", "Std_MDITest1", "Std_MDITest2", "Std_MDITest3",
-    "Std_ViewExample1", "Std_ViewExample2", "Std_ViewExample3", "Std_MacroAttachDebugger", "Std_ViewIvIssueCamPos",
-    "Std_ReloadStyleSheet",
-    # Application and windows
-    "Std_Quit", "Std_RestartInSafeMode", "Std_DlgCustomize", "Std_DlgParameter", "Std_DlgPreferences",
-    "Std_AddonMgr", "Std_AddonMgrPip", "Std_ActivateNextWindow", "Std_ActivatePrevWindow", "Std_CascadeWindows",
-    "Std_TileWindows", "Std_CloseActiveWindow", "Std_CloseAllWindows", "Std_Windows", "Std_WindowsMenu",
-    "Std_ViewStatusBar", "Std_ToolBarMenu", "Std_DockViewMenu", "Std_UserInterface", "Std_ToggleToolBarLock",
-    "Std_ViewDock", "Std_ViewUndock", "Std_ViewDockUndockFullscreen", "Std_TreeSingleDocument",
-    "Std_TreeMultiDocument",
-    # Files and document
-    "Std_New", "Std_Open", "Std_OpenGroup", "Std_RecentFiles", "Std_RecentMacros", "Std_SaveAs", "Std_SaveAll",
-    "Std_SaveCopy", "Std_SaveGroup", "Std_Revert", "Std_MergeProjects", "Std_Import", "Std_Export", "Std_Print",
-    "Std_PrintPreview", "Std_PrintPdf", "Std_ProjectInfo", "Std_OpenMacrosFolder", "Std_Workbench",
-    # Tree view internals
-    "Std_TreeDrag", "Std_TreePreSelection", "Std_TreeRecordSelection", "Std_TreeSyncPlacement",
-    "Std_TreeSyncSelection", "Std_TreeSyncView", "Std_TreeViewActions", "Std_TreeCollapseDocument",
-}
-BODY_LABELS = (
-    (None, QT_TRANSLATE_NOOP("NyroUI", "Any")),
-    (True, QT_TRANSLATE_NOOP("NyroUI", "Yes")),
-    (False, QT_TRANSLATE_NOOP("NyroUI", "No")),
-)
+RING_PAGE, LIST_PAGE = 0, 1
 
 
 class RingEditor(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle(translate("Edit ring menus"))
-        self.resize(1240, 780)
+        self.resize(900, 760)
         self._store = ringmenu_component.store()
         self._layout = copy.deepcopy(model.parse(self._store.load()))
-        self._context = None    # the ring shown, or None
-        self._scope = ""        # its group: "" for everywhere, else a workbench
-        self._updating = False
-        self._modules = {}      # workbench -> command prefixes of its own toolbars
+        self._context = None    # the ring shown
+        self._toolbars = {}     # workbench -> its toolbars {title: [command ids]}
+        self._active = context.active_workbench()
         self._load_commands()
         self._standard = self._standard_commands()
-        self._command_count = len(Gui.listCommands())
+        self._history = [copy.deepcopy(self._layout)]
+        self._position = 0
 
         root = QtWidgets.QVBoxLayout(self)
-        columns = QtWidgets.QHBoxLayout()
-        columns.addWidget(self._build_left(), 0)
-        columns.addWidget(self._build_center(), 1)
-        columns.addWidget(self._build_right(), 0)
-        root.addLayout(columns, 1)
-        buttons = QtWidgets.QDialogButtonBox(
-            QtWidgets.QDialogButtonBox.StandardButton.Ok | QtWidgets.QDialogButtonBox.StandardButton.Cancel, self
-        )
-        buttons.accepted.connect(self._save)
-        buttons.rejected.connect(self.reject)
-        root.addWidget(buttons)
-        self._fill_tree()
+        self.pages = QtWidgets.QStackedWidget(self)
+        self.pages.addWidget(self._build_ring_page())
+        self.pages.addWidget(self._build_list_page())
+        root.addWidget(self.pages, 1)
+        root.addLayout(self._build_footer())
         self._show_current()
-
-    def _show_current(self) -> None:
-        """Starts with the ring that would open right now, else the active workbench's group."""
-        now = context.situation()
-        ring = self._layout.context_for(now)
-        if ring is not None:
-            scope = now.workbench if now.workbench in ring.workbenches else (ring.workbenches or [""])[0]
-            self._show(ring, scope)
-        elif now.workbench in Gui.listWorkbenches():
-            self._show(None, now.workbench)
-        else:
-            self._show(None, "")
 
     def _load_commands(self) -> None:
         """Commands are only known once their workbench was loaded."""
@@ -143,16 +73,23 @@ class RingEditor(QtWidgets.QDialog):
 
     # Which commands fit a ring ----------------------------------------------------------
 
-    def _standard_commands(self) -> set:
-        """Commands of the classic toolbars every workbench shows (view, measure, ...)."""
-        found = set()
+    def _standard_commands(self) -> list:
+        """Commands of the classic toolbars every workbench shows (view, measure, ...), in toolbar order."""
+        found = []
         for name in self._layout_workbenches():
-            try:
-                toolbars = Gui.getWorkbench(name).getToolbarItems()
-            except Exception:
-                continue
-            found.update(c for title, items in toolbars.items() if title in STANDARD_TOOLBARS for c in items)
+            for title, items in self._workbench_toolbars(name).items():
+                if title in STANDARD_TOOLBARS:
+                    found += [c for c in items if c not in found and c != "Separator"]
         return found
+
+    def _workbench_toolbars(self, workbench: str) -> dict:
+        if workbench not in self._toolbars:
+            commands.ensure_loaded([workbench])
+            try:
+                self._toolbars[workbench] = Gui.getWorkbench(workbench).getToolbarItems()
+            except Exception:
+                self._toolbars[workbench] = {}
+        return self._toolbars[workbench]
 
     def _layout_workbenches(self) -> list:
         names = set()
@@ -162,17 +99,15 @@ class RingEditor(QtWidgets.QDialog):
 
     def _workbench_modules(self, workbench: str) -> set:
         """Command prefixes ("PartDesign", "Sketcher", ...) of the workbench's own toolbars."""
-        if workbench not in self._modules:
-            commands.ensure_loaded([workbench])
-            try:
-                toolbars = Gui.getWorkbench(workbench).getToolbarItems()
-            except Exception:
-                toolbars = {}
-            self._modules[workbench] = {
-                c.split("_", 1)[0] for title, items in toolbars.items() if title not in STANDARD_TOOLBARS
-                for c in items if "_" in c
-            } - {"Separator"}
-        return self._modules[workbench]
+        return {
+            c.split("_", 1)[0] for title, items in self._workbench_toolbars(workbench).items()
+            if title not in STANDARD_TOOLBARS for c in items if "_" in c
+        } - {"Separator"}
+
+    def _workbench_commands(self, workbench: str) -> set:
+        """Commands of the workbench's own toolbars; addons do not always use a prefix."""
+        return {c for title, items in self._workbench_toolbars(workbench).items()
+                if title not in STANDARD_TOOLBARS for c in items} - {"Separator"}
 
     def _allowed(self, ring):
         """Predicate for the commands that fit ring: standard commands, those of its
@@ -180,105 +115,221 @@ class RingEditor(QtWidgets.QDialog):
         if ring is None:
             return lambda _command_id: False
         modules = {"Std"}
-        for workbench in ring.workbenches:
+        listed = set(self._standard)
+        workbenches = list(ring.workbenches)
+        if rc.SKETCH in ring.edit_types:
+            workbenches.append("SketcherWorkbench")
+        for workbench in workbenches:
             modules |= self._workbench_modules(workbench)
+            listed |= self._workbench_commands(workbench)
         for edit_type in ring.edit_types:
-            modules.add("Sketcher" if edit_type == SKETCH else edit_type.split("::", 1)[0])
-        standard = self._standard
+            if edit_type != rc.SKETCH:
+                modules.add(edit_type.split("::", 1)[0])
 
         def allowed(command_id: str) -> bool:
-            if command_id in UNSUITABLE or command_id.startswith("Std_DockOverlay"):
+            if rc.is_unsuitable(command_id):
                 return False
-            return command_id.split("_", 1)[0] in modules or command_id in standard
+            return command_id in listed or command_id.split("_", 1)[0] in modules
         return allowed
+
+    def _catalog(self, ring, allowed) -> list:
+        """What the popover offers, as (group title, [command ids]): the toolbars of the
+        ring's workbenches (of the Sketcher while editing a sketch), the standard
+        toolbars, then the remaining fitting commands by module."""
+        if ring is None:
+            return []
+        groups = []
+        seen = set()
+
+        def add(title, ids):
+            ids = [c for c in dict.fromkeys(ids) if c not in seen and allowed(c) and commands.exists(c)]
+            if ids:
+                groups.append((title, ids))
+                seen.update(ids)
+
+        workbenches = list(ring.workbenches)
+        if rc.SKETCH in ring.edit_types:
+            workbenches.insert(0, "SketcherWorkbench")
+        for workbench in workbenches:
+            for title, items in self._workbench_toolbars(workbench).items():
+                if title not in STANDARD_TOOLBARS:
+                    add(QtCore.QCoreApplication.translate("Workbench", title), items)
+        add(translate("Standard"), self._standard)
+        rest = {}
+        for command_id in Gui.listCommands():
+            if command_id not in seen and allowed(command_id):
+                rest.setdefault(command_id.split("_", 1)[0], []).append(command_id)
+        for module in sorted(rest, key=lambda m: (m != "Std", m)):
+            label = translate("Standard") if module == "Std" else module
+            add(translate("More: %s") % label, sorted(rest[module], key=lambda c: command_text(c).casefold()))
+        return groups
 
     def _apply_allowed(self) -> None:
         allowed = self._allowed(self._context)
-        count = len(Gui.listCommands())
-        if count != self._command_count:  # a workbench was loaded just now
-            self._command_count = count
-            self.library.refresh()
-        self.library.set_allowed(allowed)
         self.preview.set_allowed(allowed)
+        self.preview.set_catalog(self._catalog(self._context, allowed))
 
-    # Left: the rings -------------------------------------------------------------------
+    # Ring page ---------------------------------------------------------------------------
 
-    def _build_left(self) -> QtWidgets.QWidget:
-        panel = QtWidgets.QWidget(self)
-        panel.setFixedWidth(300)
-        layout = QtWidgets.QVBoxLayout(panel)
+    def _build_ring_page(self) -> QtWidgets.QWidget:
+        page = QtWidgets.QWidget(self)
+        layout = QtWidgets.QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(_caption(translate("Rings"), panel))
+        top = QtWidgets.QHBoxLayout()
+        all_rings = QtWidgets.QPushButton(translate("All rings…"), page)
+        all_rings.setToolTip(translate("The rings of every workbench; create and delete rings"))
+        all_rings.clicked.connect(self._show_list)
+        top.addStretch(1)
+        top.addWidget(all_rings)
+        layout.addLayout(top)
 
-        self.tree = QtWidgets.QTreeWidget(panel)
+        self.ring_title = QtWidgets.QLabel(page)
+        font = self.ring_title.font()
+        font.setPointSizeF(font.pointSizeF() * 1.3)
+        font.setBold(True)
+        self.ring_title.setFont(font)
+        self.ring_title.setAlignment(QtCore.Qt.AlignmentFlag.AlignHCenter)
+        layout.addWidget(self.ring_title)
+        sentence = QtWidgets.QHBoxLayout()
+        sentence.addStretch(1)
+        self.ring_where = QtWidgets.QLabel(page)
+        _muted(self.ring_where)
+        sentence.addWidget(self.ring_where)
+        self.edit_when = QtWidgets.QToolButton(page)
+        self.edit_when.setText("✎ " + translate("When…"))
+        self.edit_when.setToolTip(translate("When does this ring appear?"))
+        self.edit_when.setAutoRaise(True)
+        self.edit_when.clicked.connect(self._show_when)
+        sentence.addWidget(self.edit_when)
+        sentence.addStretch(1)
+        layout.addLayout(sentence)
+
+        # Workbench without a ring of its own, e.g. an addon.
+        self.notice = QtWidgets.QFrame(page)
+        self.notice.setFrameShape(QtWidgets.QFrame.Shape.StyledPanel)
+        notice = QtWidgets.QHBoxLayout(self.notice)
+        self.notice_text = QtWidgets.QLabel(self.notice)
+        self.notice_text.setWordWrap(True)
+        notice.addWidget(self.notice_text, 1)
+        self.own_ring = QtWidgets.QPushButton(self.notice)
+        own_menu = QtWidgets.QMenu(self.own_ring)
+        own_menu.addAction(translate("With the tools of the workbench"), lambda: self._create_own(True))
+        own_menu.addAction(translate("Empty"), lambda: self._create_own(False))
+        self.own_ring.setMenu(own_menu)
+        notice.addWidget(self.own_ring)
+        layout.addWidget(self.notice)
+
+        self.preview = RingPreview(page)
+        self.preview.changed.connect(self._record)
+        layout.addWidget(self.preview, 1)
+        hint = QtWidgets.QLabel(translate(
+            "Click a button to select it, then ✎ edits and ✕ removes it. "
+            "“+” adds a command or a group. Drag buttons to move them."), page)
+        hint.setWordWrap(True)
+        hint.setAlignment(QtCore.Qt.AlignmentFlag.AlignHCenter)
+        _muted(hint)
+        layout.addWidget(hint)
+        return page
+
+    def _show_current(self) -> None:
+        """Starts with the ring that would open right now."""
+        ring = self._layout.context_for(context.situation())
+        if ring is None:
+            general = [r for r in self._layout.contexts if not r.workbenches and not r.edit_types]
+            ring = general[-1] if general else None
+        self._open_ring(ring)
+
+    def _open_ring(self, ring) -> None:
+        self._context = ring
+        self.pages.setCurrentIndex(RING_PAGE)
+        self.edit_when.setVisible(ring is not None)
+        if ring is None:
+            self.ring_title.setText(translate("No ring"))
+            self.ring_where.setText("")
+            self.preview.set_message(translate("Create a ring under “All rings”."))
+        else:
+            self._update_heading()
+            self.preview.set_ring(ring.items, rc.condition_text(ring, with_scope=False))
+            self._apply_allowed()
+        self._update_notice()
+
+    def _update_heading(self) -> None:
+        ring = self._context
+        self.ring_title.setText(rc.condition_text(ring, with_scope=False))
+        self.ring_where.setText(rc.where_text(ring))
+
+    def _update_notice(self) -> None:
+        """Offers a ring for the active workbench if it has none and a general ring is shown."""
+        name = self._active
+        wanted = (name in Gui.listWorkbenches() and name not in rc.SKIPPED_WORKBENCHES
+                  and not any(name in r.workbenches for r in self._layout.contexts)
+                  and (self._context is None or not self._context.workbenches))
+        self.notice.setVisible(wanted)
+        if wanted:
+            title = rc.workbench_title(name)
+            self.notice_text.setText(translate("%s has no ring of its own yet; this general ring appears there.")
+                                     % title)
+            self.own_ring.setText(translate("+ Ring for %s") % title)
+
+    def _create_own(self, with_tools: bool) -> None:
+        self._create_ring(self._active, {"selection": "none"}, with_tools)
+
+    def _show_when(self) -> None:
+        if self._context is None:
+            return
+        popover = WhenPopover(self, self._context)
+        popover.changed.connect(self._when_changed)
+        popover.show_below(self.edit_when)
+
+    def _when_changed(self) -> None:
+        ring = self._context
+        ring.title = rc.condition_text(ring, with_scope=False)
+        self._insert(ring)
+        self._update_heading()
+        self._apply_allowed()
+        self._record()
+
+    # List page ("All rings") -------------------------------------------------------------
+
+    def _build_list_page(self) -> QtWidgets.QWidget:
+        page = QtWidgets.QWidget(self)
+        layout = QtWidgets.QVBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        top = QtWidgets.QHBoxLayout()
+        back = QtWidgets.QPushButton("‹ " + translate("Back to the ring"), page)
+        back.clicked.connect(lambda: self._open_ring(self._context) if self._context else self._show_current())
+        top.addWidget(back)
+        top.addStretch(1)
+        layout.addLayout(top)
+        layout.addWidget(_caption(translate("All rings"), page))
+        hint = QtWidgets.QLabel(translate("In each workbench the matching ring appears; the rings under "
+                                          "“Every workbench” apply where none matches."), page)
+        hint.setWordWrap(True)
+        _muted(hint)
+        layout.addWidget(hint)
+        self.tree = QtWidgets.QTreeWidget(page)
         self.tree.setHeaderHidden(True)
-        self.tree.currentItemChanged.connect(self._tree_selected)
-        self.tree.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
-        self.tree.customContextMenuRequested.connect(self._tree_menu)
+        self.tree.setColumnCount(2)
+        self.tree.header().setStretchLastSection(False)
+        self.tree.header().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeMode.Stretch)
+        self.tree.header().setSectionResizeMode(1, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
+        self.tree.currentItemChanged.connect(self._list_selected)
+        self.tree.itemDoubleClicked.connect(lambda item, _column: self._open_item(item))
         layout.addWidget(self.tree, 1)
         delete = QtGui.QShortcut(QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Delete), self.tree)
         delete.setContext(QtCore.Qt.ShortcutContext.WidgetShortcut)
-        delete.activated.connect(self._delete_ring)
-
+        delete.activated.connect(lambda: self._delete_item(self.tree.currentItem()))
         row = QtWidgets.QHBoxLayout()
-        self.add_ring = QtWidgets.QPushButton(translate("+ Ring"), panel)
-        self.add_ring.setToolTip(translate("A new ring for the selected group"))
-        self.add_ring_menu = QtWidgets.QMenu(self.add_ring)
-        self.add_ring_menu.aboutToShow.connect(self._fill_add_menu)
-        self.add_ring.setMenu(self.add_ring_menu)
-        row.addWidget(self.add_ring, 1)
-        self.delete_ring = QtWidgets.QPushButton(translate("Delete"), panel)
-        self.delete_ring.clicked.connect(self._delete_ring)
-        row.addWidget(self.delete_ring)
+        self.new_ring = QtWidgets.QPushButton(translate("+ New ring"), page)
+        self.new_ring.clicked.connect(self._show_new_ring)
+        row.addWidget(self.new_ring)
+        row.addStretch(1)
         layout.addLayout(row)
+        return page
 
-        self.more = QtWidgets.QToolButton(panel)
-        self.more.setText(translate("More conditions"))
-        self.more.setCheckable(True)
-        self.more.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.more.setArrowType(QtCore.Qt.ArrowType.RightArrow)
-        self.more.setAutoRaise(True)
-        self.more.toggled.connect(self._toggle_more)
-        layout.addWidget(self.more)
-
-        box = QtWidgets.QWidget(panel)
-        form = QtWidgets.QFormLayout(box)
-        form.setContentsMargins(0, 0, 0, 0)
-        self.edit_mode = QtWidgets.QComboBox(box)
-        self.edit_mode.currentIndexChanged.connect(self._conditions_edited)
-        form.addRow(translate("Edit mode:"), self.edit_mode)
-        self.selection = QtWidgets.QComboBox(box)
-        for key in (None,) + SELECTION_KINDS:
-            self.selection.addItem(translate(SELECTION_LABELS[key]), key)
-        self.selection.currentIndexChanged.connect(self._conditions_edited)
-        form.addRow(translate("Selection:"), self.selection)
-        self.types = QtWidgets.QLineEdit(box)
-        self.types.setPlaceholderText(translate("Any type"))
-        self.types.setToolTip(translate("FreeCAD type names, separated by commas; subtypes count as well"))
-        self.types.editingFinished.connect(self._conditions_edited)
-        form.addRow(translate("Object type:"), self.types)
-        count_row = QtWidgets.QHBoxLayout()
-        self.min_count = _count_box(box)
-        self.max_count = _count_box(box)
-        self.min_count.valueChanged.connect(self._conditions_edited)
-        self.max_count.valueChanged.connect(self._conditions_edited)
-        count_row.addWidget(self.min_count)
-        count_row.addWidget(QtWidgets.QLabel("–", box))
-        count_row.addWidget(self.max_count)
-        form.addRow(translate("Selected:"), count_row)
-        self.body = QtWidgets.QComboBox(box)
-        for key, label in BODY_LABELS:
-            self.body.addItem(translate(label), key)
-        self.body.currentIndexChanged.connect(self._conditions_edited)
-        form.addRow(translate("Body active:"), self.body)
-        box.setVisible(False)
-        self.conditions = box
-        layout.addWidget(box)
-        return panel
-
-    def _toggle_more(self, shown: bool) -> None:
-        self.more.setArrowType(QtCore.Qt.ArrowType.DownArrow if shown else QtCore.Qt.ArrowType.RightArrow)
-        self.conditions.setVisible(shown)
+    def _show_list(self) -> None:
+        self._fill_tree()
+        self.pages.setCurrentIndex(LIST_PAGE)
 
     def _rings_of(self, scope: str) -> list:
         if scope:
@@ -291,10 +342,10 @@ class RingEditor(QtWidgets.QDialog):
     def _fill_tree(self) -> None:
         self.tree.blockSignals(True)
         self.tree.clear()
-        groups = [("", translate("Everywhere"))]
-        names = [n for n in Gui.listWorkbenches() if n not in SKIPPED_WORKBENCHES]
-        groups += sorted(((n, _workbench_title(n)) for n in names), key=lambda g: g[1].casefold())
         muted = QtGui.QBrush(palette.current().muted_text)
+        current = None
+        groups = [("", translate("Every workbench"))]
+        groups += [(n, rc.workbench_title(n)) for n in rc.own_workbenches()]
         for scope, title in groups:
             group = QtWidgets.QTreeWidgetItem([title])
             group.setData(0, ROLE, scope)
@@ -302,212 +353,110 @@ class RingEditor(QtWidgets.QDialog):
             if not rings:
                 group.setForeground(0, muted)
             for ring in rings:
-                child = QtWidgets.QTreeWidgetItem([_condition_text(ring, with_scope=False)])
+                child = QtWidgets.QTreeWidgetItem([rc.condition_text(ring, with_scope=False)])
                 child.setData(0, ROLE, ring)
                 group.addChild(child)
+                if ring is self._context and current is None:
+                    current = child
             self.tree.addTopLevelItem(group)
             group.setExpanded(bool(rings))
         self.tree.blockSignals(False)
+        if current is not None:
+            self.tree.setCurrentItem(current)
+            self.tree.scrollToItem(current)
 
-    def _tree_item(self, ring, scope: str):
-        for row in range(self.tree.topLevelItemCount()):
-            group = self.tree.topLevelItem(row)
-            if group.data(0, ROLE) != scope:
-                continue
-            for n in range(group.childCount()):
-                if group.child(n).data(0, ROLE) is ring:
-                    return group.child(n)
-            return group
-        return None
-
-    def _show(self, ring, scope: str) -> None:
-        """Selects ring (or the group scope) in the tree and shows it."""
-        item = self._tree_item(ring, scope)
-        self.tree.blockSignals(True)
-        if item is not None:
-            if item.parent() is not None:
-                item.parent().setExpanded(True)
-            self.tree.setCurrentItem(item)
-            self.tree.scrollToItem(item)
-        self.tree.blockSignals(False)
-        self._show_context(ring, scope)
-
-    def _tree_selected(self, item, _previous=None) -> None:
-        if item is None:
-            self._show_context(None, "")
-            return
-        data = item.data(0, ROLE)
-        if isinstance(data, model.RingContext):
-            self._show_context(data, item.parent().data(0, ROLE))
-        else:
-            self._show_context(None, data)
-
-    def _show_context(self, ring, scope: str) -> None:
-        self._context = ring
-        self._scope = scope
-        self.delete_ring.setEnabled(ring is not None)
-        # A group has no conditions: hide them instead of showing the last ring's.
-        self.more.setVisible(ring is not None)
-        self.conditions.setVisible(ring is not None and self.more.isChecked())
-        group = translate("Everywhere") if not scope else _workbench_title(scope)
-        if ring is None:
-            self.ring_title.setText(group)
-            self.ring_subtitle.setText("")
-            if self._rings_of(scope):
-                self.preview.set_message(translate("Choose a ring on the left."))
-            else:
-                self.preview.set_message(translate("No ring here yet. Add one with “+ Ring”."))
-            self._apply_allowed()
-            return
-        self._updating = True
-        self.edit_mode.clear()
-        self.edit_mode.addItem(translate("Not editing"), "")
-        self.edit_mode.addItem(translate("Editing a sketch"), SKETCH)
-        for edit_type in ring.edit_types:
-            if edit_type != SKETCH:
-                self.edit_mode.addItem(translate("Editing: %s") % edit_type, edit_type)
-        self.edit_mode.setCurrentIndex(max(0, self.edit_mode.findData(ring.edit_types[0] if ring.edit_types else "")))
-        self.selection.setCurrentIndex(max(0, self.selection.findData(ring.selection)))
-        self.types.setText(", ".join(ring.object_types))
-        self.min_count.setValue(-1 if ring.min_count is None else ring.min_count)
-        self.max_count.setValue(-1 if ring.max_count is None else ring.max_count)
-        self.body.setCurrentIndex(max(0, self.body.findData(ring.active_body)))
-        self._updating = False
-        self.ring_title.setText(_condition_text(ring, with_scope=False))
-        self.ring_subtitle.setText(group)
-        self.preview.set_ring(ring.items, _condition_text(ring, with_scope=False))
-        self._apply_allowed()
-
-    def _tree_menu(self, pos) -> None:
-        item = self.tree.itemAt(pos)
+    def _list_selected(self, item, previous) -> None:
+        """The selected ring gets its ✎ and ✕ beside it."""
+        if previous is not None:
+            self.tree.removeItemWidget(previous, 1)
         if item is None or not isinstance(item.data(0, ROLE), model.RingContext):
             return
-        menu = QtWidgets.QMenu(self.tree)
-        menu.addAction(translate("Delete"), self._delete_ring)
-        menu.exec(self.tree.viewport().mapToGlobal(pos))
+        actions = QtWidgets.QWidget(self.tree)
+        row = QtWidgets.QHBoxLayout(actions)
+        row.setContentsMargins(0, 0, 4, 0)
+        row.setSpacing(2)
+        for text, tooltip, slot in (("✎", translate("Edit"), lambda: self._open_item(item)),
+                                    ("✕", translate("Remove"), lambda: self._delete_item(item))):
+            button = QtWidgets.QToolButton(actions)
+            button.setText(text)
+            button.setToolTip(tooltip)
+            button.setAutoRaise(True)
+            button.clicked.connect(slot)
+            row.addWidget(button)
+        self.tree.setItemWidget(item, 1, actions)
 
-    # New, changed and deleted rings ------------------------------------------------------
+    def _open_item(self, item) -> None:
+        if item is not None and isinstance(item.data(0, ROLE), model.RingContext):
+            self._open_ring(item.data(0, ROLE))
 
-    def _fill_add_menu(self) -> None:
-        menu = self.add_ring_menu
-        menu.clear()
-        scope = self._scope
-        group = translate("Everywhere") if not scope else _workbench_title(scope)
-        menu.addSection(translate("When should the ring appear? (%s)") % group)
-        for key, label in NEW_RING_CHOICES:
-            menu.addAction(translate(label), lambda k=key: self._add_ring(selection=k))
-        current = menu.addAction(translate("Like the current selection"), self._add_from_selection)
-        now = context.situation()
-        current.setEnabled(now.selection != "none")
-        if now.selection != "none":
-            current.setText("%s: %s" % (translate("Like the current selection"),
-                                        _condition_text(self._from_situation(now), with_scope=False)))
-        menu.addAction(translate("Editing a sketch"), lambda: self._add_ring(edit_types=[SKETCH]))
-        if scope:
-            menu.addSeparator()
-            menu.addAction(translate("All tools of this workbench (from its toolbars)"), self._generate)
-
-    def _from_situation(self, now) -> model.RingContext:
-        ring = model.RingContext(id="", title="", selection=now.selection)
-        if now.selection == "object":
-            ring.object_types = list(dict.fromkeys(o.TypeId for o in now.objects))
-        return ring
-
-    def _add_from_selection(self) -> None:
-        template = self._from_situation(context.situation())
-        self._add_ring(selection=template.selection, object_types=template.object_types)
-
-    def _add_ring(self, **conditions) -> None:
-        scope = self._scope
-        ring = model.RingContext(id=self._new_id(), title="", workbenches=[scope] if scope else [],
-                                 load=[scope] if scope else [], **conditions)
-        same = [r for r in self._rings_of(scope) if _conditions(r) == _conditions(ring)]
-        if same:
-            self._show(same[0], scope)  # that ring exists already
+    def _delete_item(self, item) -> None:
+        if item is None or not isinstance(item.data(0, ROLE), model.RingContext):
             return
-        ring.title = _condition_text(ring, with_scope=False)
-        self._insert(ring)
+        ring = item.data(0, ROLE)
+        self._layout.contexts.remove(ring)
+        if ring is self._context:
+            self._context = None
+        self._record()
         self._fill_tree()
-        self._show(ring, scope)
 
-    def _generate(self) -> None:
-        scope = self._scope
-        commands.ensure_loaded([scope])
-        try:
-            toolbars = Gui.getWorkbench(scope).getToolbarItems()
-        except Exception:
-            toolbars = {}
-        ring = model.automatic_context(self._new_id(), scope, translate("Nothing selected"), toolbars)
-        if not ring.items:
-            QtWidgets.QMessageBox.information(self, translate("Edit ring menus"),
-                                              translate("This workbench has no toolbars of its own."))
+    def _selected_scope(self) -> str:
+        item = self.tree.currentItem()
+        if item is None:
+            return ""
+        if item.parent() is not None:
+            item = item.parent()
+        return item.data(0, ROLE) or ""
+
+    def _show_new_ring(self) -> None:
+        popover = NewRingPopover(self, self._selected_scope())
+        popover.create.connect(self._create_ring)
+        popover.show_below(self.new_ring)
+
+    # Creating and ordering rings ------------------------------------------------------------
+
+    def _create_ring(self, scope: str, conditions: dict, with_tools: bool) -> None:
+        existing = [r for r in self._rings_of(scope)
+                    if rc.conditions(r) == rc.conditions(model.RingContext(id="", title="", **conditions))]
+        if existing:
+            self._open_ring(existing[0])  # that ring exists already
             return
-        same = [r for r in self._rings_of(scope) if _conditions(r) == _conditions(ring)]
-        if same and not self._confirm_replace():
-            return
-        for old in same:
-            self._layout.contexts.remove(old)
+        ring = None
+        if with_tools and scope:
+            commands.ensure_loaded([scope])
+            try:
+                toolbars = Gui.getWorkbench(scope).getToolbarItems()
+            except Exception:
+                toolbars = {}
+            ring = model.automatic_context(self._new_id(), scope, "", toolbars)
+            if not ring.items:
+                ring = None
+            else:
+                for key, value in conditions.items():
+                    setattr(ring, key, value)
+        if ring is None:
+            ring = model.RingContext(id=self._new_id(), title="", workbenches=[scope] if scope else [],
+                                     load=[scope] if scope else [], **conditions)
+        ring.title = rc.condition_text(ring, with_scope=False)
         self._insert(ring)
-        self._fill_tree()
-        self._show(ring, scope)
-
-    def _confirm_replace(self) -> bool:
-        answer = QtWidgets.QMessageBox.question(
-            self, translate("Edit ring menus"),
-            translate("This group already has a ring for “Nothing selected”. Replace it?"))
-        return answer == QtWidgets.QMessageBox.StandardButton.Yes
+        self._record()
+        self._open_ring(ring)
 
     def _insert(self, ring) -> None:
-        """Places ring before the rings of its group that are not more specific, else after them.
+        """Places ring before the rings of its workbench that are not more specific, else after them.
 
         Equal ones count too: "Pad selected" must come before "Feature selected"."""
         contexts = self._layout.contexts
         if ring in contexts:
             contexts.remove(ring)
-        members = [r for r in self._rings_of(self._scope) if r is not ring]
-        weaker = [r for r in members if _specificity(r) <= _specificity(ring)]
+        scope = ring.workbenches[0] if ring.workbenches else ""
+        members = [r for r in self._rings_of(scope) if r is not ring]
+        weaker = [r for r in members if rc.specificity(r) <= rc.specificity(ring)]
         if weaker:
             contexts.insert(contexts.index(weaker[0]), ring)
         elif members:
             contexts.insert(contexts.index(members[-1]) + 1, ring)
         else:
             contexts.append(ring)
-
-    def _conditions_edited(self, *_args) -> None:
-        ring = self._context
-        if ring is None or self._updating:
-            return
-        edit_type = self.edit_mode.currentData()
-        ring.edit_types = [edit_type] if edit_type else []
-        ring.selection = self.selection.currentData()
-        ring.object_types = [t.strip() for t in self.types.text().split(",") if t.strip()]
-        low, high = self.min_count.value(), self.max_count.value()
-        ring.min_count = None if low < 0 else low
-        ring.max_count = None if high < 0 else high
-        if ring.min_count is not None and ring.max_count is not None and ring.max_count < ring.min_count:
-            ring.max_count = ring.min_count
-            self._updating = True
-            self.max_count.setValue(ring.max_count)
-            self._updating = False
-        ring.active_body = self.body.currentData()
-        ring.title = _condition_text(ring, with_scope=False)
-        self._insert(ring)
-        self._fill_tree()
-        item = self._tree_item(ring, self._scope)
-        self.tree.blockSignals(True)
-        self.tree.setCurrentItem(item)
-        self.tree.blockSignals(False)
-        self.ring_title.setText(ring.title)
-        self.preview.set_ring(ring.items, ring.title)
-        self._apply_allowed()
-
-    def _delete_ring(self) -> None:
-        if self._context is None:
-            return
-        self._layout.contexts.remove(self._context)
-        scope = self._scope
-        self._fill_tree()
-        self._show(None, scope)
 
     def _new_id(self) -> str:
         ids = {r.id for r in self._layout.contexts}
@@ -516,58 +465,57 @@ class RingEditor(QtWidgets.QDialog):
             n += 1
         return "custom_%d" % n
 
-    # Center: the ring -------------------------------------------------------------------------
+    # Undo ---------------------------------------------------------------------------------
 
-    def _build_center(self) -> QtWidgets.QWidget:
-        panel = QtWidgets.QWidget(self)
-        layout = QtWidgets.QVBoxLayout(panel)
-        layout.setContentsMargins(8, 0, 8, 0)
-        head = QtWidgets.QHBoxLayout()
-        titles = QtWidgets.QVBoxLayout()
-        self.ring_title = QtWidgets.QLabel(panel)
-        font = self.ring_title.font()
-        font.setPointSizeF(font.pointSizeF() * 1.2)
-        font.setBold(True)
-        self.ring_title.setFont(font)
-        titles.addWidget(self.ring_title)
-        self.ring_subtitle = QtWidgets.QLabel(panel)
-        _muted(self.ring_subtitle)
-        titles.addWidget(self.ring_subtitle)
-        head.addLayout(titles, 1)
-        layout.addLayout(head)
+    def _build_footer(self) -> QtWidgets.QHBoxLayout:
+        row = QtWidgets.QHBoxLayout()
+        self.undo = QtWidgets.QPushButton("↶ " + translate("Undo"), self)
+        self.undo.setShortcut(QtGui.QKeySequence.StandardKey.Undo)
+        self.undo.clicked.connect(lambda: self._step(-1))
+        self.redo = QtWidgets.QPushButton("↷ " + translate("Redo"), self)
+        self.redo.setShortcut(QtGui.QKeySequence.StandardKey.Redo)
+        self.redo.clicked.connect(lambda: self._step(1))
+        for button in (self.undo, self.redo):
+            button.setAutoDefault(False)
+            row.addWidget(button)
+        row.addStretch(1)
+        buttons = QtWidgets.QDialogButtonBox(
+            QtWidgets.QDialogButtonBox.StandardButton.Ok | QtWidgets.QDialogButtonBox.StandardButton.Cancel, self
+        )
+        buttons.accepted.connect(self._save)
+        buttons.rejected.connect(self.reject)
+        row.addWidget(buttons)
+        self._update_undo()
+        return row
 
-        self.preview = RingPreview(panel)
-        layout.addWidget(self.preview, 1)
-        hint = QtWidgets.QLabel(translate(
-            "Click a “+” to add a command or a fan with your own commands, or drag commands from the list onto it. "
-            "Drag buttons to move them. Delete removes the selected button; right-click a fan to rename it."),
-            panel)
-        hint.setWordWrap(True)
-        _muted(hint)
-        layout.addWidget(hint)
-        return panel
+    def _record(self) -> None:
+        """Called after every change: a new step that Undo goes back from."""
+        del self._history[self._position + 1:]
+        self._history.append(copy.deepcopy(self._layout))
+        self._position += 1
+        self._update_undo()
+        self._update_notice()
 
-    # Right: library --------------------------------------------------------------------------
+    def _step(self, direction: int) -> None:
+        target = self._position + direction
+        if not 0 <= target < len(self._history):
+            return
+        current_id = self._context.id if self._context is not None else None
+        self._position = target
+        self._layout = copy.deepcopy(self._history[target])
+        ring = next((r for r in self._layout.contexts if r.id == current_id), None)
+        self._update_undo()
+        if self.pages.currentIndex() == LIST_PAGE:
+            self._context = ring
+            self._fill_tree()
+        elif ring is not None:
+            self._open_ring(ring)
+        else:
+            self._show_current()  # the ring shown was created by the step undone
 
-    def _build_right(self) -> QtWidgets.QWidget:
-        panel = QtWidgets.QWidget(self)
-        panel.setFixedWidth(300)
-        layout = QtWidgets.QVBoxLayout(panel)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(_caption(translate("Commands"), panel))
-        self.library = CommandLibrary(panel)
-        self.library.activated.connect(self._library_activated)
-        layout.addWidget(self.library, 1)
-        hint = QtWidgets.QLabel(translate("Only the commands that fit this ring. Drag them onto the ring, or "
-                                          "double-click to add to the open fan or the ring."), panel)
-        hint.setWordWrap(True)
-        _muted(hint)
-        layout.addWidget(hint)
-        return panel
-
-    def _library_activated(self, command_id: str) -> None:
-        if self._context is None or not self.preview.add_command(command_id):
-            QtWidgets.QApplication.beep()
+    def _update_undo(self) -> None:
+        self.undo.setEnabled(self._position > 0)
+        self.redo.setEnabled(self._position < len(self._history) - 1)
 
     # Saving -----------------------------------------------------------------------------------
 
@@ -584,19 +532,6 @@ class RingEditor(QtWidgets.QDialog):
         self.accept()
 
 
-# Helpers ---------------------------------------------------------------------------------------
-
-def _conditions(ring: model.RingContext) -> tuple:
-    return (tuple(ring.edit_types), ring.selection, tuple(sorted(ring.object_types)),
-            ring.min_count, ring.max_count, ring.active_body)
-
-
-def _specificity(ring: model.RingContext) -> int:
-    """How narrow the conditions are; narrower rings must be checked first."""
-    return (2 * bool(ring.edit_types) + bool(ring.object_types) + (ring.selection is not None)
-            + (ring.min_count is not None) + (ring.max_count is not None) + (ring.active_body is not None))
-
-
 def _caption(text: str, parent) -> QtWidgets.QLabel:
     label = QtWidgets.QLabel(text, parent)
     font = label.font()
@@ -606,70 +541,4 @@ def _caption(text: str, parent) -> QtWidgets.QLabel:
 
 
 def _muted(label: QtWidgets.QLabel) -> None:
-    colors = palette.current()
-    label.setStyleSheet("color: %s" % colors.muted_text.name())
-
-
-def _count_box(parent) -> QtWidgets.QSpinBox:
-    box = QtWidgets.QSpinBox(parent)
-    box.setRange(-1, 99)
-    box.setSpecialValueText(translate("any"))
-    box.setValue(-1)
-    return box
-
-
-def _condition_text(ring: model.RingContext, with_scope: bool = True) -> str:
-    parts = []
-    if ring.workbenches and with_scope:
-        parts.append(", ".join(_workbench_title(w) for w in ring.workbenches))
-    if ring.edit_types == [SKETCH]:
-        parts.append(translate("Editing a sketch"))
-    elif ring.edit_types:
-        parts.append(translate("Editing: %s") % ", ".join(t.rsplit("::", 1)[-1] for t in ring.edit_types))
-    labels = {
-        "face": translate("Face selected"),
-        "edge": translate("Edge selected"),
-        "vertex": translate("Vertex selected"),
-        "object": translate("Object selected"),
-        "none": translate("Nothing selected"),
-    }
-    types = ", ".join(_type_title(t) for t in ring.object_types)
-    if ring.object_types and ring.selection in (None, "object"):
-        # "Body selected" instead of "Object selected, Type: Body".
-        parts.append(translate("%s selected") % types)
-    elif ring.selection in labels:
-        parts.append(labels[ring.selection])
-        if ring.object_types:
-            parts.append(translate("Type: %s") % types)
-    elif ring.min_count is not None and ring.min_count > 0:
-        parts.append(translate("Something selected"))
-    low, high = ring.min_count, ring.max_count
-    count = ""
-    if low is not None and low == high:
-        count = "%d" % low
-    elif low is not None and high is not None:
-        count = "%d\u2013%d" % (low, high)
-    elif low is not None and low > 1:
-        count = "%d+" % low
-    elif high is not None and high > 1:
-        count = "\u2264%d" % high
-    elif high is not None:
-        count = "1"
-    if count and parts:
-        parts[-1] += " (%s)" % count
-    elif count:
-        parts.append(count)
-    if ring.active_body is not None:
-        parts.append(translate("Body active") if ring.active_body else translate("No active body"))
-    return ", ".join(parts) or translate("Always")
-
-
-def _type_title(type_id: str) -> str:
-    if type_id in TYPE_LABELS:
-        return translate(TYPE_LABELS[type_id])
-    return type_id.rsplit("::", 1)[-1]
-
-
-def _workbench_title(name: str) -> str:
-    handler = Gui.listWorkbenches().get(name)
-    return (getattr(handler, "MenuText", "") or name) if handler else name
+    label.setStyleSheet("color: %s" % palette.current().muted_text.name())

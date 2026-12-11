@@ -2,16 +2,17 @@
 """Editable preview of one ring for the ring editor.
 
 Shows the ring as the ring menu draws it: eight fixed places, free ones as a
-dashed "+". A click selects a button; a click on a submenu opens its fan,
-which ends in a "+" as well. Commands dragged from the library are dropped:
+dashed "+". The same rules everywhere:
 
-- on a "+": added there;
-- on a command of the ring: both become a fan;
-- on a submenu or into an open fan: added to the fan.
+- a click on a command or group selects it, nothing else; a selected group
+  shows its fan. The center then shows its name with "✎ Edit" and "✕ Remove";
+- "+" is a button: on a free place of the ring it adds a command or a new
+  group, at the end of a fan a command;
+- ✎ opens the panel of the object: which command, or name and icon of a group;
+- shortcuts only: double-click = ✎, Delete = ✕, Esc = deselect, drag = move.
 
-Dragging a button onto a free place moves it there, onto another button of
-the ring swaps the two; buttons also move out of a fan into the ring and back.
-The preview edits the given list of RingItems in place.
+The preview edits the given list of RingItems in place and emits changed()
+after each edit (the editor records it for undo).
 """
 
 import math
@@ -20,8 +21,8 @@ from PySide import QtCore, QtGui, QtWidgets
 
 from ..components.ringmenu import model
 from ..core import commands, icons, palette
-from ..core.i18n import QT_TRANSLATE_NOOP, translate
-from .command_library import MIME, CommandPopup, command_icon, command_text
+from ..core.i18n import translate
+from .ring_popover import CommandPopover, GroupPopover, command_icon, command_text
 
 NODE_MIME = "application/x-nyroui-ring-node"
 SCALE = 1.4
@@ -29,19 +30,11 @@ RING_RADIUS = 68 * SCALE
 FAN_RADIUS = 116 * SCALE
 BUTTON_RADIUS = 20 * SCALE
 BUTTON_GAP = 8 * SCALE
-CENTER_RADIUS = 40 * SCALE
+CENTER_RADIUS = 44 * SCALE  # larger than in the menu: holds name, ✎ and ✕
 ICON_SIZE = int(22 * SCALE)
 FAN_MAX_SPREAD = 300
 DIMMED_OPACITY = 0.3
 SLOTS = model.MAX_ITEMS
-ICON_NAMES = {
-    "star": QT_TRANSLATE_NOOP("NyroUI", "Star"),
-    "heart": QT_TRANSLATE_NOOP("NyroUI", "Heart"),
-    "bolt": QT_TRANSLATE_NOOP("NyroUI", "Bolt"),
-    "bookmark": QT_TRANSLATE_NOOP("NyroUI", "Bookmark"),
-    "wrench": QT_TRANSLATE_NOOP("NyroUI", "Wrench"),
-    "flag": QT_TRANSLATE_NOOP("NyroUI", "Flag"),
-}
 WARNING = "#d9822b"
 ADD = "add"  # the "+" of a fan is ("fan", ADD); a free ring place is ("ring", slot)
 
@@ -68,6 +61,9 @@ class RingPreview(QtWidgets.QWidget):
         self._icon_cache = {}
         self._message = ""      # shown instead of a ring, e.g. when no ring is selected
         self._allowed = lambda _command_id: True
+        self._catalog = []      # (group title, [command ids]) offered in the popover
+        self._edit_button = self._action_button("\u270e", translate("Edit"), self._edit_selected)
+        self._remove_button = self._action_button("\u2715", translate("Remove"), self._remove_selected)
 
     # API ---------------------------------------------------------------------
 
@@ -75,18 +71,14 @@ class RingPreview(QtWidgets.QWidget):
         self._items = []
         self._message = text
         self._open = None
-        self._selected = None
-        self.selection_changed.emit()
-        self.update()
+        self._select(None)
 
     def set_ring(self, items: list, title: str) -> None:
         self._message = ""
         self._items = items
         self._title = title
         self._open = None
-        self._selected = None
-        self.selection_changed.emit()
-        self.update()
+        self._select(None)
 
     def selected(self):
         return self._selected
@@ -96,6 +88,9 @@ class RingPreview(QtWidgets.QWidget):
         self._allowed = allowed
         self.update()
 
+    def set_catalog(self, catalog: list) -> None:
+        self._catalog = catalog
+
     def _fits(self, item: model.RingItem) -> bool:
         if item.is_submenu:
             return all(self._allowed(c.command) for c in item.items)
@@ -103,29 +98,6 @@ class RingPreview(QtWidgets.QWidget):
 
     def is_full(self) -> bool:
         return len(self._items) >= model.MAX_ITEMS
-
-    def add_command(self, command_id: str) -> bool:
-        """Adds a command where the user is working: into the open fan, else into the ring."""
-        if not self._allowed(command_id):
-            return False
-        entry = model.RingItem(command=command_id)
-        if self._open is not None:
-            self._open.items.append(entry)
-        elif not self.is_full():
-            self._place(entry, self._target_slot())
-        else:
-            return False
-        self._select(entry)
-        self._changed()
-        return True
-
-    def add_node(self, title: str, icon: str) -> model.RingItem:
-        node = model.RingItem(title=title, icon=icon)
-        self._place(node, self._target_slot())
-        self._open = node
-        self._select(node)
-        self._changed()
-        return node
 
     def remove(self, item: model.RingItem) -> None:
         container = self._container_of(item)
@@ -149,13 +121,6 @@ class RingPreview(QtWidgets.QWidget):
     def _free_slots(self) -> list:
         used = {i.slot for i in self._items}
         return [s for s in range(SLOTS) if s not in used]
-
-    def _target_slot(self) -> int:
-        """The selected free place, else the first one."""
-        free = self._free_slots()
-        if isinstance(self._selected, tuple) and self._selected[0] == "ring" and self._selected[1] in free:
-            return self._selected[1]
-        return free[0]
 
     def _place(self, item: model.RingItem, slot: int) -> None:
         item.slot = slot
@@ -252,7 +217,7 @@ class RingPreview(QtWidgets.QWidget):
             top = center.y() + FAN_RADIUS + BUTTON_RADIUS
             painter.drawText(QtCore.QRectF(0, top, self.width(), self.height() - top),
                              QtCore.Qt.AlignmentFlag.AlignHCenter | QtCore.Qt.AlignmentFlag.AlignTop,
-                             translate("Drag commands from the list on the right onto a “+”."))
+                             translate("Click a “+” to add a command or a group."))
 
     def _paint_node(self, painter, slot, point: QtCore.QPointF, dimmed: bool) -> None:
         c = self._colors
@@ -301,13 +266,20 @@ class RingPreview(QtWidgets.QWidget):
                                                    point.y() + distance * math.sin(a)), 2, 2)
 
     def _paint_label(self, painter, center: QtCore.QPointF) -> None:
+        """The selected object's name above its ✎ and ✕; without selection the hovered one or the ring."""
         c = self._colors
-        slot = self._hover or self._selected or self._open
+        selected = self._selected if isinstance(self._selected, model.RingItem) else None
+        slot = selected or self._hover or self._open
         text = self._text(slot) if slot is not None else self._title
         painter.setPen(c.text if slot is not None else c.muted_text)
-        side = CENTER_RADIUS * 2 * 0.78
-        rect = QtCore.QRectF(center.x() - side / 2, center.y() - side / 2, side, side)
-        painter.drawText(rect, QtCore.Qt.AlignmentFlag.AlignCenter | QtCore.Qt.TextFlag.TextWordWrap, text)
+        width = CENTER_RADIUS * 1.5
+        if selected is not None:
+            rect = QtCore.QRectF(center.x() - width / 2, center.y() - CENTER_RADIUS * 0.75, width, CENTER_RADIUS * 0.8)
+            flags = QtCore.Qt.AlignmentFlag.AlignHCenter | QtCore.Qt.AlignmentFlag.AlignBottom
+        else:
+            rect = QtCore.QRectF(center.x() - width / 2, center.y() - width / 2, width, width)
+            flags = QtCore.Qt.AlignmentFlag.AlignCenter
+        painter.drawText(rect, flags | QtCore.Qt.TextFlag.TextWordWrap, text)
 
     # Mouse -----------------------------------------------------------------------------
 
@@ -338,43 +310,147 @@ class RingPreview(QtWidgets.QWidget):
             return
         _start, node = self._press
         self._press = None
+        self._clicked(node)
+
+    def mouseDoubleClickEvent(self, event) -> None:  # noqa: N802 - Qt API
+        node = self._node_at(event.position())
+        if node is not None and isinstance(node[0], model.RingItem):
+            self._edit_selected()  # the first click selected it
+
+    def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
+        node = self._node_at(QtCore.QPointF(event.pos()))
+        if node is None or not isinstance(node[0], model.RingItem):
+            return
+        self._clicked(node)
+        menu = QtWidgets.QMenu(self)
+        menu.addAction("\u270e  " + translate("Edit\u2026"), self._edit_selected)
+        menu.addAction("\u2715  " + translate("Remove"), self._remove_selected)
+        menu.exec(event.globalPos())
+
+    def _clicked(self, node) -> None:
+        """Selects; only a "+" acts right away, because it is a button."""
         if node is None:
             self._open = None
             self._select(None)
             return
         slot, _point_, where = node
         if where == "ring":
-            if not isinstance(slot, tuple) and slot.is_submenu:
-                self._open = None if (slot is self._open and slot is self._selected) else slot
-            else:
-                self._open = None
+            self._open = slot if isinstance(slot, model.RingItem) and slot.is_submenu else None
         self._select(slot)
         if isinstance(slot, tuple):
-            self._offer_add(slot, event.globalPosition().toPoint())
+            self._show_add(slot)
 
-    def _offer_add(self, slot, pos: QtCore.QPoint) -> None:
-        """A click on a "+": a free place of the ring takes a command or a new fan, a fan's "+" a command."""
-        if slot[0] == "fan":
-            self._choose_command(pos)
+    # Actions ------------------------------------------------------------------------
+
+    def _action_button(self, text: str, tooltip: str, slot) -> QtWidgets.QToolButton:
+        button = QtWidgets.QToolButton(self)
+        button.setText(text)
+        button.setToolTip(tooltip)
+        button.setAutoRaise(True)
+        button.setFixedSize(28, 28)
+        button.setFocusPolicy(QtCore.Qt.FocusPolicy.NoFocus)
+        button.clicked.connect(slot)
+        button.hide()
+        return button
+
+    def _place_actions(self) -> None:
+        show = isinstance(self._selected, model.RingItem) and not self._message
+        for button in (self._edit_button, self._remove_button):
+            button.setVisible(show)
+        if show:
+            center = self._center()
+            y = int(center.y() + 4)
+            self._edit_button.move(int(center.x()) - 30, y)
+            self._remove_button.move(int(center.x()) + 2, y)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 - Qt API
+        super().resizeEvent(event)
+        self._place_actions()
+
+    def _edit_selected(self) -> None:
+        item = self._selected
+        if not isinstance(item, model.RingItem):
             return
-        menu = QtWidgets.QMenu(self)
-        menu.addAction(translate("Command\u2026"), lambda: self._choose_command(pos))
-        menu.addAction(translate("Fan with your own commands\u2026"), self._new_fan)
-        menu.exec(pos)
+        if item.is_submenu:
+            self._show_group(item)
+            return
+        popover = CommandPopover(self, translate("Replace “%s” with") % command_text(item.command),
+                                 self._catalog, offer_group=False)
+        popover.chosen.connect(lambda command_id: self._replace(item, command_id))
+        popover.show_beside(*self._beside(item))
 
-    def _choose_command(self, pos: QtCore.QPoint) -> None:
-        popup = CommandPopup(self._allowed, self)
-        popup.chosen.connect(self.add_command)
-        popup.popup(pos)
+    def _remove_selected(self) -> None:
+        if isinstance(self._selected, model.RingItem):
+            self.remove(self._selected)
 
-    def _new_fan(self) -> None:
-        node = self.add_node(translate("Favorites"), "star")
-        self._rename(node)
+    def _show_add(self, slot) -> None:
+        if slot[0] == "fan":
+            title = translate("Add to “%s”") % translate(self._open.title)
+        else:
+            title = translate("Add here")
+        popover = CommandPopover(self, title, self._catalog, offer_group=slot[0] == "ring")
+        popover.chosen.connect(lambda command_id: self._add(slot, command_id))
+        popover.new_group.connect(lambda: self._new_group(slot))
+        popover.show_beside(*self._beside(slot))
+
+    def _show_group(self, group: model.RingItem, focus_name: bool = False) -> None:
+        popover = GroupPopover(self, translate(group.title), group.icon, focus_name)
+        popover.renamed.connect(lambda text: self._rename(group, text))
+        popover.icon_chosen.connect(lambda value: self._set_icon(group, value))
+        popover.show_beside(*self._beside(group))
+
+    def _beside(self, slot):
+        """(global point, offset, right side) for a panel beside the ring (or the open fan),
+        at the height of slot's button, so that no button is covered."""
+        center = self._center()
+        reach = RING_RADIUS + BUTTON_RADIUS
+        if self._open is not None:
+            reach = max(reach, _fan_layout(len(self._open.items) + 1)[0] + BUTTON_RADIUS)
+        for entry, point, _where in self._nodes():
+            if entry is slot or (isinstance(slot, tuple) and entry == slot):
+                right = point.x() >= center.x()
+                return self.mapToGlobal(QtCore.QPoint(int(center.x()), int(point.y()))), reach, right
+        return self.mapToGlobal(center.toPoint()), reach, True
+
+    # Edits -----------------------------------------------------------------------------
+
+    def _add(self, slot, command_id: str) -> None:
+        entry = model.RingItem(command=command_id)
+        if slot[0] == "fan":
+            self._open.items.append(entry)
+        else:
+            self._place(entry, slot[1])
+        self._select(entry)
+        self._changed()
+
+    def _replace(self, item: model.RingItem, command_id: str) -> None:
+        item.command = command_id
+        self._changed()
+
+    def _new_group(self, slot) -> None:
+        group = model.RingItem(title=translate("Favorites"), icon="star")
+        self._place(group, slot[1])
+        self._open = group
+        self._select(group)
+        self._changed()
+        self._show_group(group, focus_name=True)
+
+    def _rename(self, item: model.RingItem, text: str) -> None:
+        item.title = text
+        self._changed()
+
+    def _set_icon(self, item: model.RingItem, value) -> None:
+        if value is None:
+            value, _filter = QtWidgets.QFileDialog.getOpenFileName(
+                self, translate("Choose an SVG file"), "", translate("SVG images (*.svg)"))
+            if not value:
+                return
+        item.icon = value
+        self._changed()
 
     def keyPressEvent(self, event) -> None:  # noqa: N802 - Qt API
-        if event.key() in (QtCore.Qt.Key.Key_Delete, QtCore.Qt.Key.Key_Backspace) \
-                and isinstance(self._selected, model.RingItem):
-            self.remove(self._selected)
+        if event.key() in (QtCore.Qt.Key.Key_Delete, QtCore.Qt.Key.Key_Backspace):
+            self._remove_selected()
             return
         if event.key() == QtCore.Qt.Key.Key_Escape and (self._open is not None or self._selected is not None):
             self._open = None
@@ -382,50 +458,9 @@ class RingPreview(QtWidgets.QWidget):
             return
         super().keyPressEvent(event)
 
-    def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
-        node = self._node_at(QtCore.QPointF(event.pos()))
-        if node is None or isinstance(node[0], tuple):
-            return
-        item = node[0]
-        self._select(item)
-        menu = QtWidgets.QMenu(self)
-        if item.is_submenu:
-            menu.addAction(translate("Rename\u2026"), lambda: self._rename(item))
-            icon_menu = menu.addMenu(translate("Icon"))
-            icon_menu.addAction(translate("Icon of the first command"), lambda: self._set_icon(item, ""))
-            for name in icons.NODE_ICONS:
-                icon_menu.addAction(icons.node_icon(name, self._colors.text), translate(ICON_NAMES.get(name, name)),
-                                    lambda n=name: self._set_icon(item, n))
-            icon_menu.addSeparator()
-            icon_menu.addAction(translate("SVG file\u2026"), lambda: self._choose_svg(item))
-            menu.addSeparator()
-        menu.addAction(translate("Remove"), lambda: self.remove(item))
-        menu.exec(event.globalPos())
-
-    def mouseDoubleClickEvent(self, event) -> None:  # noqa: N802 - Qt API
-        node = self._node_at(event.position())
-        if node is not None and not isinstance(node[0], tuple) and node[0].is_submenu:
-            self._rename(node[0])
-
-    def _rename(self, item: model.RingItem) -> None:
-        text, ok = QtWidgets.QInputDialog.getText(self, translate("Rename"), translate("Name:"),
-                                                  text=translate(item.title))
-        if ok and text.strip():
-            item.title = text.strip()
-            self._changed()
-
-    def _set_icon(self, item: model.RingItem, value: str) -> None:
-        item.icon = value
-        self._changed()
-
-    def _choose_svg(self, item: model.RingItem) -> None:
-        path, _filter = QtWidgets.QFileDialog.getOpenFileName(
-            self, translate("Choose an SVG file"), "", translate("SVG images (*.svg)"))
-        if path:
-            self._set_icon(item, path)
-
     def _select(self, slot) -> None:
         self._selected = slot
+        self._place_actions()
         self.selection_changed.emit()
         self.update()
 
@@ -449,9 +484,7 @@ class RingPreview(QtWidgets.QWidget):
         self._dragged = None
 
     def _accepts(self, event) -> bool:
-        return event.mimeData().hasFormat(MIME) or (
-            event.mimeData().hasFormat(NODE_MIME) and getattr(self, "_dragged", None) is not None
-        )
+        return event.mimeData().hasFormat(NODE_MIME) and getattr(self, "_dragged", None) is not None
 
     def dragEnterEvent(self, event) -> None:  # noqa: N802 - Qt API
         if self._accepts(event):
@@ -474,10 +507,8 @@ class RingPreview(QtWidgets.QWidget):
         self._drop = None
         self.update()
 
-    def _drop_allowed(self, event, node) -> bool:
+    def _drop_allowed(self, _event, node) -> bool:
         slot, _point_, where = node
-        if event.mimeData().hasFormat(MIME):
-            return self._allowed(bytes(event.mimeData().data(MIME)).decode())
         dragged = self._dragged
         if slot is dragged:
             return False
@@ -494,31 +525,9 @@ class RingPreview(QtWidgets.QWidget):
         if node is None or not self._drop_allowed(event, node):
             self.update()
             return
-        if event.mimeData().hasFormat(MIME):
-            command_id = bytes(event.mimeData().data(MIME)).decode()
-            self._drop_command(model.RingItem(command=command_id), node)
-        else:
-            self._drop_node(self._dragged, node)
+        self._drop_node(self._dragged, node)
         event.acceptProposedAction()
         self._changed()
-
-    def _drop_command(self, entry: model.RingItem, node) -> None:
-        slot, _point_, where = node
-        if where == "fan":
-            fan = self._open.items
-            fan.insert(len(fan) if isinstance(slot, tuple) else fan.index(slot), entry)
-        elif isinstance(slot, tuple):
-            self._place(entry, slot[1])
-        elif slot.is_submenu:
-            slot.items.append(entry)
-            self._open = slot
-        else:
-            # Dropped on a command: both become a fan at its place, named after the first one.
-            group = model.RingItem(title=command_text(slot.command), items=[slot, entry], slot=slot.slot)
-            self._items[self._items.index(slot)] = group
-            slot.slot = None
-            self._open = group
-        self._select(entry)
 
     def _drop_node(self, item: model.RingItem, node) -> None:
         slot, _point_, where = node

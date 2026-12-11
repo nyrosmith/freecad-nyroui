@@ -52,22 +52,6 @@
       <translation>Tabs, Gruppen und Befehle direkt im Ribbon bearbeiten</translation>
     </message>
     <message>
-      <source>Settings</source>
-      <translation>Einstellungen</translation>
-    </message>
-    <message>
-      <source>Ribbon layout</source>
-      <translation>Ribbon-Layout</translation>
-    </message>
-    <message>
-      <source>Ring menus</source>
-      <translation>Ring-Menüs</translation>
-    </message>
-    <message>
-      <source>Shortcuts</source>
-      <translation>Tastenkürzel</translation>
-    </message>
-    <message>
       <source>Any</source>
       <translation>Beliebig</translation>
     </message>
@@ -124,6 +108,10 @@
       <translation>Objekt ausgewählt</translation>
     </message>
     <message>
+      <source>Editing a sketch</source>
+      <translation>Skizze wird bearbeitet</translation>
+    </message>
+    <message>
       <source>Yes</source>
       <translation>Ja</translation>
     </message>
@@ -132,32 +120,116 @@
       <translation>Nein</translation>
     </message>
     <message>
-      <source>any</source>
-      <translation>beliebig</translation>
+      <source>Appears in every workbench</source>
+      <translation>Erscheint in jeder Workbench</translation>
+    </message>
+    <message>
+      <source>Appears in %s</source>
+      <translation>Erscheint in %s</translation>
     </message>
     <message>
       <source>Always</source>
       <translation>Immer</translation>
     </message>
     <message>
-      <source>Edit ring menus</source>
-      <translation>Ringmenüs bearbeiten</translation>
+      <source>%s selected</source>
+      <translation>%s ausgewählt</translation>
     </message>
     <message>
-      <source>+ Ring</source>
-      <translation>+ Ring</translation>
+      <source>Body active</source>
+      <translation>Körper aktiv</translation>
     </message>
     <message>
-      <source>A new ring for the selected group</source>
-      <translation>Ein neuer Ring für die ausgewählte Gruppe</translation>
+      <source>No active body</source>
+      <translation>Kein aktiver Körper</translation>
     </message>
     <message>
-      <source>Delete</source>
-      <translation>Löschen</translation>
+      <source>Editing: %s</source>
+      <translation>Bearbeitung: %s</translation>
     </message>
     <message>
-      <source>More conditions</source>
-      <translation>Weitere Bedingungen</translation>
+      <source>Something selected</source>
+      <translation>Etwas ausgewählt</translation>
+    </message>
+    <message>
+      <source>Type: %s</source>
+      <translation>Typ: %s</translation>
+    </message>
+    <message>
+      <source>Settings</source>
+      <translation>Einstellungen</translation>
+    </message>
+    <message>
+      <source>Ribbon layout</source>
+      <translation>Ribbon-Layout</translation>
+    </message>
+    <message>
+      <source>Ring menus</source>
+      <translation>Ring-Menüs</translation>
+    </message>
+    <message>
+      <source>Shortcuts</source>
+      <translation>Tastenkürzel</translation>
+    </message>
+    <message>
+      <source>Star</source>
+      <translation>Stern</translation>
+    </message>
+    <message>
+      <source>Heart</source>
+      <translation>Herz</translation>
+    </message>
+    <message>
+      <source>Bolt</source>
+      <translation>Blitz</translation>
+    </message>
+    <message>
+      <source>Bookmark</source>
+      <translation>Lesezeichen</translation>
+    </message>
+    <message>
+      <source>Wrench</source>
+      <translation>Schraubenschlüssel</translation>
+    </message>
+    <message>
+      <source>Flag</source>
+      <translation>Flagge</translation>
+    </message>
+    <message>
+      <source>any</source>
+      <translation>beliebig</translation>
+    </message>
+    <message>
+      <source>Group</source>
+      <translation>Gruppe</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Name:</translation>
+    </message>
+    <message>
+      <source>SVG…</source>
+      <translation>SVG…</translation>
+    </message>
+    <message>
+      <source>Choose an SVG file</source>
+      <translation>SVG-Datei wählen</translation>
+    </message>
+    <message>
+      <source>Icon:</source>
+      <translation>Icon:</translation>
+    </message>
+    <message>
+      <source>When does this ring appear?</source>
+      <translation>Wann erscheint dieser Ring?</translation>
+    </message>
+    <message>
+      <source>Workbench:</source>
+      <translation>Workbench:</translation>
+    </message>
+    <message>
+      <source>Not editing</source>
+      <translation>Keine Bearbeitung</translation>
     </message>
     <message>
       <source>Edit mode:</source>
@@ -176,6 +248,14 @@
       <translation>FreeCAD-Typnamen, durch Kommas getrennt; Untertypen zählen mit</translation>
     </message>
     <message>
+      <source>From selection</source>
+      <translation>Aus Auswahl</translation>
+    </message>
+    <message>
+      <source>Take the types of the objects selected in FreeCAD</source>
+      <translation>Typen der in FreeCAD ausgewählten Objekte übernehmen</translation>
+    </message>
+    <message>
       <source>Object type:</source>
       <translation>Objekttyp:</translation>
     </message>
@@ -188,88 +268,144 @@
       <translation>Körper aktiv:</translation>
     </message>
     <message>
-      <source>Everywhere</source>
-      <translation>Überall</translation>
+      <source>New ring</source>
+      <translation>Neuer Ring</translation>
     </message>
     <message>
-      <source>Not editing</source>
-      <translation>Keine Bearbeitung</translation>
+      <source>Every workbench</source>
+      <translation>Jede Workbench</translation>
     </message>
     <message>
-      <source>Editing a sketch</source>
-      <translation>Skizze wird bearbeitet</translation>
+      <source>Appears in:</source>
+      <translation>Erscheint in:</translation>
     </message>
     <message>
-      <source>Like the current selection</source>
-      <translation>Wie die aktuelle Auswahl</translation>
+      <source>When:</source>
+      <translation>Wann:</translation>
     </message>
     <message>
-      <source>This group already has a ring for “Nothing selected”. Replace it?</source>
-      <translation>Diese Gruppe hat schon einen Ring für „Nichts ausgewählt“. Ersetzen?</translation>
+      <source>Empty</source>
+      <translation>Leer</translation>
     </message>
     <message>
-      <source>Click a “+” to add a command or a fan with your own commands, or drag commands from the list onto it. Drag buttons to move them. Delete removes the selected button; right-click a fan to rename it.</source>
-      <translation>Auf ein „+“ klicken, um einen Befehl oder einen Fächer mit eigenen Befehlen hinzuzufügen, oder Befehle aus der Liste darauf ziehen. Knöpfe zum Verschieben ziehen. Entf entfernt den ausgewählten Knopf; Rechtsklick auf einen Fächer benennt ihn um.</translation>
+      <source>The tools of the workbench</source>
+      <translation>Die Werkzeuge der Workbench</translation>
     </message>
     <message>
-      <source>Only the commands that fit this ring. Drag them onto the ring, or double-click to add to the open fan or the ring.</source>
-      <translation>Nur die Befehle, die zu diesem Ring passen. Auf den Ring ziehen, oder doppelklicken, um sie zum offenen Fächer oder zum Ring hinzuzufügen.</translation>
+      <source>Starts with:</source>
+      <translation>Beginnt mit:</translation>
     </message>
     <message>
-      <source>Rings</source>
-      <translation>Ringe</translation>
+      <source>Create</source>
+      <translation>Erstellen</translation>
     </message>
     <message>
-      <source>When should the ring appear? (%s)</source>
-      <translation>Wann soll der Ring erscheinen? (%s)</translation>
+      <source>New group</source>
+      <translation>Neue Gruppe</translation>
     </message>
     <message>
-      <source>All tools of this workbench (from its toolbars)</source>
-      <translation>Alle Werkzeuge dieser Workbench (aus ihren Werkzeugleisten)</translation>
+      <source>A button that opens several commands of your choice</source>
+      <translation>Ein Knopf, der mehrere frei gewählte Befehle öffnet</translation>
     </message>
     <message>
-      <source>This workbench has no toolbars of its own.</source>
-      <translation>Diese Workbench hat keine eigenen Werkzeugleisten.</translation>
+      <source>Auto</source>
+      <translation>Auto</translation>
     </message>
     <message>
-      <source>Commands</source>
-      <translation>Befehle</translation>
+      <source>Icon of the first command</source>
+      <translation>Icon des ersten Befehls</translation>
     </message>
     <message>
-      <source>%s selected</source>
-      <translation>%s ausgewählt</translation>
+      <source>Like the current selection: %s</source>
+      <translation>Wie die aktuelle Auswahl: %s</translation>
     </message>
     <message>
-      <source>Body active</source>
-      <translation>Körper aktiv</translation>
+      <source>Edit ring menus</source>
+      <translation>Ringmenüs bearbeiten</translation>
     </message>
     <message>
-      <source>No active body</source>
-      <translation>Kein aktiver Körper</translation>
+      <source>Standard</source>
+      <translation>Standard</translation>
     </message>
     <message>
-      <source>Choose a ring on the left.</source>
-      <translation>Links einen Ring wählen.</translation>
+      <source>All rings…</source>
+      <translation>Alle Ringe…</translation>
     </message>
     <message>
-      <source>No ring here yet. Add one with “+ Ring”.</source>
-      <translation>Hier gibt es noch keinen Ring. Mit „+ Ring“ einen anlegen.</translation>
+      <source>The rings of every workbench; create and delete rings</source>
+      <translation>Die Ringe aller Workbenches; Ringe anlegen und löschen</translation>
+    </message>
+    <message>
+      <source>With the tools of the workbench</source>
+      <translation>Mit den Werkzeugen der Workbench</translation>
+    </message>
+    <message>
+      <source>Click a button to select it, then ✎ edits and ✕ removes it. “+” adds a command or a group. Drag buttons to move them.</source>
+      <translation>Einen Knopf anklicken, um ihn auszuwählen; dann bearbeitet ✎ und ✕ entfernt ihn. „+“ fügt einen Befehl oder eine Gruppe hinzu. Knöpfe zum Verschieben ziehen.</translation>
+    </message>
+    <message>
+      <source>In each workbench the matching ring appears; the rings under “Every workbench” apply where none matches.</source>
+      <translation>In jeder Workbench erscheint der passende Ring; die Ringe unter „Jede Workbench“ gelten, wo keiner passt.</translation>
+    </message>
+    <message>
+      <source>+ New ring</source>
+      <translation>+ Neuer Ring</translation>
+    </message>
+    <message>
+      <source>When…</source>
+      <translation>Wann…</translation>
+    </message>
+    <message>
+      <source>No ring</source>
+      <translation>Kein Ring</translation>
+    </message>
+    <message>
+      <source>Create a ring under “All rings”.</source>
+      <translation>Unter „Alle Ringe“ einen Ring anlegen.</translation>
+    </message>
+    <message>
+      <source>Back to the ring</source>
+      <translation>Zurück zum Ring</translation>
+    </message>
+    <message>
+      <source>All rings</source>
+      <translation>Alle Ringe</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Bearbeiten</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Entfernen</translation>
+    </message>
+    <message>
+      <source>Undo</source>
+      <translation>Rückgängig</translation>
+    </message>
+    <message>
+      <source>Redo</source>
+      <translation>Wiederholen</translation>
+    </message>
+    <message>
+      <source>More: %s</source>
+      <translation>Weitere: %s</translation>
+    </message>
+    <message>
+      <source>%s has no ring of its own yet; this general ring appears there.</source>
+      <translation>%s hat noch keinen eigenen Ring; dort erscheint dieser allgemeine Ring.</translation>
+    </message>
+    <message>
+      <source>+ Ring for %s</source>
+      <translation>+ Ring für %s</translation>
     </message>
     <message>
       <source>Saving failed</source>
       <translation>Speichern fehlgeschlagen</translation>
     </message>
     <message>
-      <source>Editing: %s</source>
-      <translation>Bearbeitung: %s</translation>
-    </message>
-    <message>
-      <source>Something selected</source>
-      <translation>Etwas ausgewählt</translation>
-    </message>
-    <message>
-      <source>Type: %s</source>
-      <translation>Typ: %s</translation>
+      <source>Workbench</source>
+      <translation>Arbeitsbereich</translation>
     </message>
     <message>
       <source>General</source>
@@ -544,88 +680,40 @@
       <translation>Ringmenüs bearbeiten...</translation>
     </message>
     <message>
-      <source>Star</source>
-      <translation>Stern</translation>
-    </message>
-    <message>
-      <source>Heart</source>
-      <translation>Herz</translation>
-    </message>
-    <message>
-      <source>Bolt</source>
-      <translation>Blitz</translation>
-    </message>
-    <message>
-      <source>Bookmark</source>
-      <translation>Lesezeichen</translation>
-    </message>
-    <message>
-      <source>Wrench</source>
-      <translation>Schraubenschlüssel</translation>
-    </message>
-    <message>
-      <source>Flag</source>
-      <translation>Flagge</translation>
-    </message>
-    <message>
       <source>Add</source>
       <translation>Hinzufügen</translation>
     </message>
     <message>
-      <source>Command…</source>
-      <translation>Befehl…</translation>
-    </message>
-    <message>
-      <source>Fan with your own commands…</source>
-      <translation>Fächer mit eigenen Befehlen…</translation>
-    </message>
-    <message>
-      <source>Favorites</source>
-      <translation>Favoriten</translation>
-    </message>
-    <message>
-      <source>Remove</source>
-      <translation>Entfernen</translation>
-    </message>
-    <message>
-      <source>Rename</source>
-      <translation>Umbenennen</translation>
-    </message>
-    <message>
-      <source>Name:</source>
-      <translation>Name:</translation>
-    </message>
-    <message>
-      <source>Choose an SVG file</source>
-      <translation>SVG-Datei wählen</translation>
-    </message>
-    <message>
-      <source>SVG images (*.svg)</source>
-      <translation>SVG-Bilder (*.svg)</translation>
+      <source>Add here</source>
+      <translation>Hier hinzufügen</translation>
     </message>
     <message>
       <source>(does not fit this ring)</source>
       <translation>(passt nicht zu diesem Ring)</translation>
     </message>
     <message>
-      <source>Drag commands from the list on the right onto a “+”.</source>
-      <translation>Befehle aus der Liste rechts auf ein „+“ ziehen.</translation>
+      <source>Click a “+” to add a command or a group.</source>
+      <translation>Auf ein „+“ klicken, um einen Befehl oder eine Gruppe hinzuzufügen.</translation>
     </message>
     <message>
-      <source>Rename…</source>
-      <translation>Umbenennen…</translation>
+      <source>Edit…</source>
+      <translation>Bearbeiten…</translation>
     </message>
     <message>
-      <source>Icon</source>
-      <translation>Icon</translation>
+      <source>Replace “%s” with</source>
+      <translation>„%s“ ersetzen durch</translation>
     </message>
     <message>
-      <source>Icon of the first command</source>
-      <translation>Icon des ersten Befehls</translation>
+      <source>Add to “%s”</source>
+      <translation>Zu „%s“ hinzufügen</translation>
     </message>
     <message>
-      <source>SVG file…</source>
-      <translation>SVG-Datei…</translation>
+      <source>Favorites</source>
+      <translation>Favoriten</translation>
+    </message>
+    <message>
+      <source>SVG images (*.svg)</source>
+      <translation>SVG-Bilder (*.svg)</translation>
     </message>
     <message>
       <source>Data</source>
@@ -728,10 +816,6 @@
       <translation>Befehle hinzufügen...</translation>
     </message>
     <message>
-      <source>Undo</source>
-      <translation>Rückgängig</translation>
-    </message>
-    <message>
       <source>Reset to default</source>
       <translation>Standard wiederherstellen</translation>
     </message>
@@ -812,10 +896,6 @@
       <translation>Nur selbst angelegte Gruppen lassen sich löschen; diese stattdessen ausblenden</translation>
     </message>
     <message>
-      <source>New group</source>
-      <translation>Neue Gruppe</translation>
-    </message>
-    <message>
       <source>Tab “%s”</source>
       <translation>Tab „%s“</translation>
     </message>
@@ -846,10 +926,6 @@
     <message>
       <source>Main menu</source>
       <translation>Hauptmenü</translation>
-    </message>
-    <message>
-      <source>Workbench</source>
-      <translation>Arbeitsbereich</translation>
     </message>
     <message>
       <source>Keyboard shortcuts</source>
@@ -950,10 +1026,6 @@
     <message>
       <source>Parametric solid modeling: bodies, sketch-based features, fillets and patterns (Part Design)</source>
       <translation>Parametrische Festkörpermodellierung: Körper, skizzenbasierte Features, Verrundungen und Muster (Part Design)</translation>
-    </message>
-    <message>
-      <source>Create</source>
-      <translation>Erstellen</translation>
     </message>
     <message>
       <source>Modify</source>
