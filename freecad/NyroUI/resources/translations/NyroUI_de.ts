@@ -776,6 +776,10 @@
       <translation>Ansichten</translation>
     </message>
     <message>
+      <source>Datums</source>
+      <translation>Bezugselemente</translation>
+    </message>
+    <message>
       <source>Solid</source>
       <translation>Festkörper</translation>
     </message>

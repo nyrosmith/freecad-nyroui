@@ -389,7 +389,21 @@
           "command": "Std_DrawStyle"
         },
         {
-          "command": "PartDesign_CompDatums"
+          "title": "Datums",
+          "items": [
+            {
+              "command": "PartDesign_Plane"
+            },
+            {
+              "command": "PartDesign_Line"
+            },
+            {
+              "command": "PartDesign_Point"
+            },
+            {
+              "command": "PartDesign_CoordinateSystem"
+            }
+          ]
         },
         {
           "command": "Part_SelectFilter"
