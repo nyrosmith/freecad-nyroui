@@ -58,6 +58,8 @@ def s2():
     center, label = line_point()
     log("tip after drag=%s line below %s" % (App.ActiveDocument.Body.Tip.Name, label))
     log("undo: %s" % App.ActiveDocument.UndoNames[:2])
+    sel=[o.Name for o in Gui.Selection.getSelection()]
+    log("selection after drag=%s%s" % (sel, " ERR expected the previous (empty) selection" if sel else ""))
     shot("after")
 def s3():
     from freecad.NyroUI import mode

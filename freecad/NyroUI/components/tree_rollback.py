@@ -169,9 +169,20 @@ class Rollback:
 def _move_tip(doc_name: str, name: str) -> None:
     if not commands.exists("PartDesign_MoveTip"):
         commands.ensure_loaded(["PartDesignWorkbench"])
+    # The command works on the selection; the user's selection comes back
+    # afterwards, otherwise the whole body would stay highlighted.
+    previous = [(s.DocumentName, s.ObjectName, list(s.SubElementNames) or [""])
+                for s in Gui.Selection.getSelectionEx("", 0)]
     Gui.Selection.clearSelection()
     Gui.Selection.addSelection(doc_name, name)
     Gui.runCommand("PartDesign_MoveTip")
+    Gui.Selection.clearSelection()
+    for doc, obj, subs in previous:
+        for sub in subs:
+            try:
+                Gui.Selection.addSelection(doc, obj, sub)
+            except Exception:  # nosec B112 - the object may be gone
+                continue
 
 
 class RollbackLine(QtWidgets.QWidget):
