@@ -263,6 +263,9 @@ class Overlay:
         if self._own_dock is None:
             self._own_dock = QtWidgets.QDockWidget(translate("Property view"), mw)
             self._own_dock.setObjectName(OWN_PROPERTIES)
+            # FreeCAD gives only its own panels an overlay title bar; without
+            # one Qt draws its title ("Property view ×") inside the card.
+            self._own_dock.setTitleBarWidget(QtWidgets.QWidget(self._own_dock))
             # FreeCAD docks the panel again when it leaves the overlay, after
             # deactivation; it is taken out of the main window then.
             self._own_dock.dockLocationChanged.connect(self._remove_own_dock)

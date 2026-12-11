@@ -35,6 +35,9 @@ def tree_items():
 def embedded_props():
     model=mw.findChild(QtWidgets.QDockWidget,"Model")
     return [w.isVisible() for w in model.findChildren(QtWidgets.QWidget) if w.metaObject().className()=="Gui::PropertyView"] if model else None
+def title_buttons():
+    d=mw.findChild(QtWidgets.QDockWidget,"NyroUIPropertyView")
+    return [b.objectName() for b in d.findChildren(QtWidgets.QAbstractButton) if b.objectName().startswith("qt_dockwidget") and b.isVisible()] if d else []
 def check(cond, msg):
     if not cond: log("ERR " + msg)
 def s0():
@@ -68,8 +71,9 @@ def s2():
     c=compact(); log("selected: compact %s" % (c,))
     check(c==(False, False), "card still compact with a selection: %s" % (c,))
     log("active docks %s params %s header %s" % (docks(), params(), current()))
-    check("Model" in docks() and "Property view" in docks(), "tree and properties not separate: %s" % docks())
-    check(embedded_props()==[False], "property view in the Model panel not hidden: %s" % embedded_props())
+    check("Model" in docks() and "NyroUIPropertyView" in docks(), "tree and properties not separate: %s" % docks())
+    check(embedded_props()==[], "property view not moved out of the Model panel: %s" % embedded_props())
+    check(not title_buttons(), "title bar of the property panel visible: %s" % title_buttons())
     check(tree_items()==[1], "tree does not show the document: %s" % tree_items())
     check(current()==["Data"], "card not on Data")
     Gui.ActiveDocument.setEdit(App.ActiveDocument.getObject("Pad"))
@@ -88,7 +92,7 @@ def s5():
     check(header() is None, "card header left over")
     S["mode"].activate()
 def card_state():
-    h=header(); sp=[s for s in mw.findChildren(QtWidgets.QSplitter) if s.metaObject().className()=="Gui::OverlaySplitter" and s.count() and s.widget(0).objectName() in ("Tasks","Property view")]
+    h=header(); sp=[s for s in mw.findChildren(QtWidgets.QSplitter) if s.metaObject().className()=="Gui::OverlaySplitter" and s.count() and s.widget(0).objectName() in ("Tasks","Property view","NyroUIPropertyView")]
     return {"header": bool(h and h.isVisible()), "splitter": [(s.isVisible(), s.sizes(), [s.widget(i).objectName() for i in range(s.count())]) for s in sp]}
 def s6():
     log("reactivated docks %s header %s card %s" % (docks(), current(), card_state()))
@@ -99,7 +103,7 @@ def s6():
 def s7():
     st=card_state(); log("after reload docks %s params %s card %s" % (docks(), params(), st))
     check(st["header"] and st["splitter"] and st["splitter"][0][0] and max(st["splitter"][0][1]) > 100, "card broken after reload")
-    check("Model" in docks() and "Property view" in docks(), "panels missing after reload")
+    check("Model" in docks() and "NyroUIPropertyView" in docks(), "panels missing after reload: %s" % docks())
     check(tree_items()==[1], "tree lost the document after reload: %s" % tree_items())
     for d in list(App.listDocuments()): App.closeDocument(d)
     app.quit()
