@@ -12,7 +12,7 @@ Ribbon, command search, ring menu and a model tree with rollback. One shortcut t
   <a href="LICENSE"><img src="https://img.shields.io/github/license/nyrosmith/freecad-nyroui" alt="License: MIT"></a>
 </p>
 
-![Nyro UI, dark theme](docs/images/dark_overview.png)
+![FreeCAD's classic interface, then Nyro UI switched on: ribbon, command search, ring menu, rollback in the model tree, double-click on a face](docs/images/demo.gif)
 
 ## What is it?
 

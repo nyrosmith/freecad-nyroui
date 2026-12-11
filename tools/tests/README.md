@@ -64,3 +64,15 @@ NYROUI_SHOT_THEME=light tools/tests/run.sh tools/screenshots.py 1600x1000
 ```
 
 The images are written to `docs/images`.
+
+## README demo
+
+Needs `xdotool` (real mouse buttons) and ImageMagick (`convert`). Records in a fresh profile, so FreeCAD starts with its first start dialog and the classic interface:
+
+```
+tools/tests/reset_profile.sh
+tools/tests/run.sh tools/tests/setup_no_notifications.py
+tools/tests/run.sh tools/demo_gif.py 1280x800
+```
+
+The GIF is written to `docs/images/demo.gif`.
