@@ -115,14 +115,6 @@ def set_theme(value: str) -> None:
         _set_str("Theme", value)
 
 
-def timeline_enabled() -> bool:
-    return _get_bool("Timeline", True)
-
-
-def set_timeline_enabled(value: bool) -> None:
-    _set_bool("Timeline", value)
-
-
 def tree_style_enabled() -> bool:
     return _get_bool("TreeStyle", True)
 
@@ -167,7 +159,6 @@ PROFILE_OPTIONS = {
     "ShowLabels": bool,
     "ShowUnpinned": bool,
     "Theme": str,
-    "Timeline": bool,
     "TreeStyle": bool,
 }
 

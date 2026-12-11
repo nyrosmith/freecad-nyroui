@@ -276,18 +276,6 @@
       <translation>Seitenbereiche:</translation>
     </message>
     <message>
-      <source>Feature timeline</source>
-      <translation>Feature-Zeitleiste</translation>
-    </message>
-    <message>
-      <source>Show the feature timeline of the active PartDesign body below the 3D view</source>
-      <translation>Zeitleiste der Features des aktiven PartDesign-Körpers unter der 3D-Ansicht anzeigen</translation>
-    </message>
-    <message>
-      <source>Below the 3D view:</source>
-      <translation>Unter der 3D-Ansicht:</translation>
-    </message>
-    <message>
       <source>Switch interfaces:</source>
       <translation>Oberfläche wechseln:</translation>
     </message>
@@ -492,36 +480,12 @@
       <translation>Nyro-UI-Tastenkürzel</translation>
     </message>
     <message>
+      <source>End of the body's history. Drag the handle to roll back or forward.</source>
+      <translation>Ende der Historie dieses Körpers. Am Griff ziehen, um zurück- oder vorzurollen.</translation>
+    </message>
+    <message>
       <source>Property view</source>
       <translation>Eigenschaften</translation>
-    </message>
-    <message>
-      <source>Rolled back</source>
-      <translation>Zurückgerollt</translation>
-    </message>
-    <message>
-      <source>Suppressed</source>
-      <translation>Unterdrückt</translation>
-    </message>
-    <message>
-      <source>Error</source>
-      <translation>Fehler</translation>
-    </message>
-    <message>
-      <source>rolled back</source>
-      <translation>zurückgerollt</translation>
-    </message>
-    <message>
-      <source>suppressed</source>
-      <translation>unterdrückt</translation>
-    </message>
-    <message>
-      <source>error</source>
-      <translation>Fehler</translation>
-    </message>
-    <message>
-      <source>Timeline</source>
-      <translation>Zeitleiste</translation>
     </message>
     <message>
       <source>Inherit</source>

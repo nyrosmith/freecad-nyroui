@@ -26,7 +26,7 @@ The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI resto
 - **Fits any window width:** when a page does not fit, groups shrink step by step (large → medium → small → one button with a menu), less important groups first. Tabs that do not fit go into the » menu.
 - **Context menu:** a right click on a command pins it to the ribbon or moves it into the group menu; this also works in the group menus. The context menu also opens *Customize ribbon…* (the layout editor) and *Ribbon settings…*.
 - **Command search** finds every FreeCAD command, including commands that are not in the ribbon, and shows the tab and group where it is located. Commands that can run now come first, those of the current tab at the top; commands that are not available right now are listed below them and open their tab when clicked.
-- **Feature timeline** of the active PartDesign body below the 3D view. Click selects, double-click edits, right-click opens a menu. Dragging the marker moves the tip of the body.
+- **Rollback in the model tree**: a line below a PartDesign body's tip feature marks the end of its history. Drag the handle at its left end (below the body's chevron) to another gap to move the tip there (undo as usual); features after the tip are shown faded.
 - **Overlay panels** (FreeCAD's own overlay mode): the model tree floats over the 3D view on the left; on the right, one card shows **Data**, **View** (the two pages of the property view) or **Tasks**. When a task starts (for example Pad), the card switches to Tasks and back when it ends. With nothing selected, the card shrinks to its buttons and a short hint, so the model stays visible. Drag the card's left edge to change its width; Nyro UI keeps it. The tree is at most 300 px wide (narrower if you made it so); its scroll bar appears while it scrolls.
 - **Light and dark theme** for the whole interface, built on FreeCAD's theme system. Automatic mode follows the selected FreeCAD theme; *Off* keeps the FreeCAD theme.
 - **Quick access** (new, open, save, undo, redo), **main menu** (☰, contains FreeCAD's original menus), **selection filter**, **workbench selector** and a **shortcut overview** (?).
@@ -48,7 +48,7 @@ Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon) ha
 **General**
 
 - Turn Nyro UI on or off
-- Theme: automatic, dark, light or off; overlay panels and timeline on or off
+- Theme: automatic, dark, light or off; overlay panels on or off
 - All shortcuts: switching interfaces, command search, ring menu (checked for conflicts)
 - Profile: export and import the whole setup (settings, ribbon layout, ring menus, shortcuts) as one `.nyroui` file, e.g. for another computer; on import you choose which parts to take over. *Reset everything…* returns all of it to the defaults
 - Recovery: restore the original interface

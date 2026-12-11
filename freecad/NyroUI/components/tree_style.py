@@ -11,6 +11,7 @@ delegate and the tree's own stylesheet are put back.
 from PySide import QtCore, QtGui, QtWidgets
 
 from ..core import context, mainwindow, palette, settings
+from .tree_rollback import Rollback, RollbackLine, index_labels
 
 class Metrics:
     """Sizes of the pills. Docked, the tree is a quiet list; in the overlay
@@ -36,6 +37,7 @@ SCOPE_BAR = 2  # width of the accent edge of items inside the active body/part
 ACTIVE_KINDS = ("pdbody", "part")
 INDENTATION = 20  # per level; FreeCAD uses 12
 CHEVRON_GAP = 4  # free space between the chevron/line and the pill
+ROLLED_BACK_OPACITY = 0.4  # icon and text of features after the Tip
 STATE = QtWidgets.QStyle.StateFlag
 # The view paints hover and selection across the whole row before the delegate
 # runs; this keeps that row band transparent so only the frame shows them. The
@@ -103,10 +105,14 @@ def _alpha(color: QtGui.QColor, opacity: float) -> QtGui.QColor:
 
 class _FrameDelegate(QtWidgets.QStyledItemDelegate):
     def __init__(self, original: QtWidgets.QAbstractItemDelegate, colors: palette.Colors,
-                 metrics: Metrics, parent):
+                 metrics: Metrics, rollback: Rollback, parent: QtWidgets.QTreeView):
         super().__init__(parent)
         self._original = original
         self._m = metrics
+        self._rollback = rollback
+        self._tree = parent
+        self.markers = {}  # {body: persistent index of the Tip's item}, read by the rollback line
+        self.pill_ends = {}  # {(document label, item label): right end of the pill, relative to the item rect}
         self.set_colors(colors)
 
     def set_colors(self, colors: palette.Colors) -> None:
@@ -126,6 +132,10 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         # In edit: a lighter fill but a heavier, dashed edge, so it differs from a selection.
         self._edit_fill = _alpha(strong, 0.14)
         self._edit_frame = strong
+        # Rollback line below the Tip. Features after the Tip get no pill at all
+        # (only faded content), so they differ from hidden objects, which
+        # FreeCAD already greys out.
+        self.line_color = strong
         # Floating: a translucent surface under every pill, so it reads over the model.
         self._surface = _alpha(palette.elevated(colors), self._m.surface) if self._m.surface else None
         if self._surface is not None:
@@ -167,6 +177,9 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
             return
         active, inside = _active_state(index)
         editing = _is_in_edit(index)
+        info = self._rollback.info(index)
+        rolled_back = self._rollback.is_rolled_back(info)
+        marker = info is not None and info.can_be_tip and self._rollback.is_marker(info)
         lead = ACTIVE_BAR + 2 if active else 0  # room for the accent bar
         content = self._original.sizeHint(option, index).width() + self._m.padding + lead
         frame = QtCore.QRect(option.rect)
@@ -182,8 +195,12 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
             fill, border = self._edit_fill, self._edit_frame
         elif hover:
             fill, border = self._hover_fill, self._hover_frame
+        elif marker and self._rollback.is_dragging():
+            fill, border = self._active_fill, self._active_frame  # where the Tip will go
         elif active:
             fill, border = self._active_fill, self._active_frame
+        elif rolled_back:
+            fill = border = QtGui.QColor(QtCore.Qt.GlobalColor.transparent)
         else:
             fill, border = self._fill, self._frame
 
@@ -197,7 +214,10 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         if self._surface is not None:
             painter.setPen(QtCore.Qt.PenStyle.NoPen)
             painter.setBrush(self._surface)
+            if rolled_back:
+                painter.setOpacity(ROLLED_BACK_OPACITY)  # a ghost of the pill: still readable over the model
             painter.drawRoundedRect(shape, radius, radius)
+            painter.setOpacity(1.0)
         painter.setPen(pen)
         painter.setBrush(fill)
         painter.drawRoundedRect(shape, radius, radius)
@@ -213,13 +233,22 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
             painter.setPen(QtCore.Qt.PenStyle.NoPen)
             painter.setBrush(self._scope_bar)
             painter.drawRoundedRect(edge, SCOPE_BAR / 2, SCOPE_BAR / 2)
+        if marker:
+            self.markers[info.body] = QtCore.QPersistentModelIndex(index)
+        self.pill_ends[index_labels(index)] = frame.right() - option.rect.left()
         painter.restore()
 
         # FreeCAD draws icon and text, without its own full-width highlight.
         inner = QtWidgets.QStyleOptionViewItem(option)
         inner.state &= ~(STATE.State_Selected | STATE.State_MouseOver | STATE.State_HasFocus)
         inner.rect = frame.adjusted(self._m.padding // 2 + lead, 0, 0, 0)
-        self._original.paint(painter, inner, index)
+        if rolled_back:
+            painter.save()
+            painter.setOpacity(ROLLED_BACK_OPACITY)
+            self._original.paint(painter, inner, index)
+            painter.restore()
+        else:
+            self._original.paint(painter, inner, index)
 
     def _paint_plain(self, painter, option, index) -> None:
         inner = QtWidgets.QStyleOptionViewItem(option)
@@ -352,13 +381,15 @@ class TreeStyle:
     name = "tree_style"
 
     def __init__(self):
-        self._installed = []  # (tree, delegate, original stylesheet, indentation keeper, click mapper)
+        self._installed = []  # (tree, delegate, original stylesheet, indentation keeper, click mapper, rollback line)
         self._watcher = None
         self._panels = None
+        self._rollback = None
 
     def activate(self) -> None:
         if not settings.tree_style_enabled():
             return
+        self._rollback = Rollback(self._repaint)
         self._install_new()
         self._watcher = palette.PaletteWatcher(self._restyle)
         # FreeCAD may build the tree anew while Nyro UI is active (e.g. when the
@@ -373,14 +404,16 @@ class TreeStyle:
                 continue
             # In the overlay the tree floats over the model (see overlay.py).
             metrics = FLOATING if settings.overlay_enabled() else QUIET
-            delegate = _FrameDelegate(tree.itemDelegate(), colors, metrics, tree)
+            delegate = _FrameDelegate(tree.itemDelegate(), colors, metrics, self._rollback, tree)
             sheet = tree.styleSheet()
             tree.setItemDelegate(delegate)
             tree.setStyleSheet((sheet + "\n" if sheet else "") + NO_ROW_BAND)
             # Wider steps make the levels easier to tell apart.
             keeper = _IndentationKeeper(tree)
             clicks = _ClickMapper(tree, delegate)
-            self._installed.append((tree, delegate, sheet, keeper, clicks))
+            # Installed after the click mapper, so it sees the mouse first.
+            line = RollbackLine(tree, delegate, self._rollback)
+            self._installed.append((tree, delegate, sheet, keeper, clicks, line))
 
     def deactivate(self) -> None:
         if self._panels is not None:
@@ -389,8 +422,10 @@ class TreeStyle:
         if self._watcher is not None:
             self._watcher.stop()
             self._watcher = None
-        for tree, delegate, sheet, keeper, clicks in self._installed:
+        for tree, delegate, sheet, keeper, clicks, line in self._installed:
             try:
+                line.stop()
+                line.deleteLater()
                 keeper.stop()
                 keeper.deleteLater()
                 clicks.stop()
@@ -402,10 +437,21 @@ class TreeStyle:
             except RuntimeError:
                 pass  # the tree (and with it the delegate) was deleted meanwhile
         self._installed = []
+        if self._rollback is not None:
+            self._rollback.stop()
+            self._rollback = None
+
+    def _repaint(self) -> None:
+        for tree, *_rest, line in self._installed:
+            try:
+                tree.viewport().update()
+                line.update()
+            except RuntimeError:
+                pass  # FreeCAD rebuilt the tree meanwhile
 
     def _restyle(self) -> None:
         colors = palette.current()
-        for tree, delegate, _sheet, _keeper, _clicks in self._installed:
+        for tree, delegate, *_rest in self._installed:
             try:
                 delegate.set_colors(colors)
                 tree.viewport().update()

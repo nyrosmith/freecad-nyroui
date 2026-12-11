@@ -45,11 +45,11 @@ tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
 | `restart_part1_quit_active.py`, `restart_part2_check.py` | Quit with Nyro UI active, restart, original state afterwards (run one after the other) | `t6_log.txt` |
 | `ring_menu.py` | Ring menu in all contexts, submenu, selection by release, side button, editor | `<TAG>_log.txt` |
 | `theme_roundtrip.py` | Theme on and off, all parameters unchanged afterwards (`param diff`), property editor without theme leftovers. `VARIANT` = `auto`/`dark`/`light`, `OVERLAY` = `1`/`0` | `<TAG>_log.txt` |
-| `timeline.py` | Timeline: visible only with a body, selection, dragging the tip, double-click edits. `VARIANT` as above | `<TAG>_log.txt` |
+| `tree_rollback.py` | Rollback line below the tip of a body that is not active, dragging it moves the tip, faded features after the tip. `VARIANT` as above | `<TAG>_log.txt`, `<TAG>_before/dragging/after.png` |
 | `ribbon_context_menu.py` | Right click in the ribbon: unpin a command, pin it again from the group menu without running it, disabled button, empty area, *Customize ribbon…* starts the edit mode | `<TAG>_log.txt` |
 | `ribbon_edit_mode.py` | Edit mode: move a command and a group by drag, unpin by dragging across the divider, add a command, undo, cancel (nothing saved), done (saved; a layout equal to the default is stored as no change) | `<TAG>_log.txt`, `<TAG>_enter.png`, `<TAG>_edited.png` |
 | `auto_tabs.py` | Automatic tabs for workbenches not in the layout (Draft, Mesh) and return | `t11_log.txt` |
-| `ux_features.py` | Shortcut overview on first activation, command search (`QUERY`, default "fill"), timeline detail text, locked tabs while sketching, Sketch tab, preferences pages | `<TAG>_log.txt` |
+| `ux_features.py` | Shortcut overview on first activation, command search (`QUERY`, default "fill"), locked tabs while sketching, Sketch tab, preferences pages | `<TAG>_log.txt` |
 
 Expected results are noted as comments or log lines in each script; deviations appear as `ERR` in the log.
 

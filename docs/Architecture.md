@@ -13,8 +13,7 @@ init_gui.py ──► gui_commands.py (commands, menu entries)
                          ├► components/theme/component.py
                          ├► components/overlay.py
                          ├► components/ribbon/component.py
-                         ├► components/ringmenu/component.py
-                         └► components/timeline/component.py
+                         └► components/ringmenu/component.py
                                      │
           all components use ────────┴─► core/* (shared services)
 ```
@@ -45,9 +44,7 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 | `components/ringmenu/ring.py` | The radial menu widget: layout, painting, selection by direction, submenus, selection by releasing the key. Window mask for systems without compositing. |
 | `components/ringmenu/component.py` | Picks the matching context, resolves commands to entries, opens the menu through the command `NyroUI_RingMenu` or a mouse side button (application-wide event filter, only active when a side button is chosen). |
 | `components/tree_style.py` | Model tree items in a frame sized to their content, hover and selection drawn inside it. Wraps FreeCAD's item delegate (FreeCAD still paints icon and text and creates the rename editor); a tree-level stylesheet keeps the view's full-row hover/selection band transparent. Both are put back on deactivation. Setting `TreeStyle`. In the overlay the pills float over the model: larger, further apart and on a solid surface (`FLOATING`); docked they stay quiet (`QUIET`). |
-| `components/timeline/model.py` | Timeline entries from `Body.Group` (no Qt): order, rolled back after `Tip`, errors, suppressed; new tip when the marker is moved. |
-| `components/timeline/widget.py` | Paints the strip with icons and the movable tip marker; reports click, double-click, context menu and marker moves through signals. |
-| `components/timeline/component.py` | Toolbar at the bottom of the main window, only visible with an active PartDesign body. Updated by document, GUI document and selection observers and window changes; several notifications are combined into one repaint. Moves the tip with FreeCAD's command `PartDesign_MoveTip` (visibility and undo as in FreeCAD). |
+| `components/tree_rollback.py` | Part of the tree style: rollback line below the `Tip` of every PartDesign body (active or not, below the Tip's last visible child), features after it faded by the delegate. The line is drawn by a transparent widget over the viewport, a child of the tree so it does not move when the view scrolls. Reads the history from `Body.Group` (cached, invalidated by a document observer) and matches tree items by document and object label. The handle sits in the body's chevron column, which is free below the body's row (away from the features' chevrons and pills), and drags it; it snaps to the gaps after features and moves the tip with FreeCAD's command `PartDesign_MoveTip` (visibility and undo as in FreeCAD). |
 | `prefs/page.py` | Preferences pages *General*, *Ribbon* and *Ring menu* in the group "Nyro UI" (order in `PAGES`, indices in `command_ids.PREFS_PAGE_*` for `Gui.showPreferences`). FreeCAD calls `saveSettings()` of every page; `_apply_later()` then switches the mode or reloads exactly once. |
 | `prefs/ring_editor.py`, `prefs/command_picker.py` | Ring menu editor and its command picker. |
 | `prefs/profile.py` | Export, import and reset of the whole setup. |
@@ -57,7 +54,7 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 | `core/context.py` | Current context: object type in edit mode and kind of selection. Shared by ribbon and ring menu. |
 | `core/params.py` | Reversible changes to FreeCAD parameters: remembers the original value or its absence and restores it exactly. |
 | `core/settings.py` | Scalar settings in FreeCAD's parameter store. |
-| `core/palette.py` | Colors of the active theme; `PaletteWatcher` reports color changes (theme switch) so ribbon and timeline rebuild. |
+| `core/palette.py` | Colors of the active theme; `PaletteWatcher` reports color changes (theme switch) so ribbon and tree style repaint. |
 | `core/icons.py` | Icon lookup with overrides and tinting. |
 | `core/paths.py`, `core/i18n.py` | Paths and translation. |
 
@@ -65,7 +62,7 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 
 Two separate kinds of configuration:
 
-- **Settings** (on/off, theme, sizes, auto-hide, overlay, timeline, ring menu mouse button): FreeCAD parameters under `User parameter:BaseApp/Preferences/Mod/NyroUI` (`core/settings.py`).
+- **Settings** (on/off, theme, sizes, auto-hide, overlay, tree style, ring menu mouse button): FreeCAD parameters under `User parameter:BaseApp/Preferences/Mod/NyroUI` (`core/settings.py`).
 - **Layout data** (contents of ribbon and ring menus): one JSON file per section (`core/config.py`). Each section has a default file `resources/layout/<section>.json`, which is never changed, and optionally a complete user copy `<UserAppData>/NyroUI/<section>.json`. Each component provides the validator for its section; an invalid user file leads to a warning and the default layout.
 
 Reset deletes the user copy.
@@ -93,8 +90,8 @@ Buttons use the original QActions of the commands, so enabled and checked states
 
 ## Theme details
 
-- Component order: chrome → theme → overlay → ribbon → ring menu → timeline. On deactivation the panels leave the overlay first, then FreeCAD reloads the original theme.
-- FreeCAD loads themes with a delay. Ribbon and timeline rebuild through `PaletteWatcher` once the colors of the main window have changed.
+- Component order: chrome → theme → overlay → tree style → ribbon → ring menu. On deactivation the panels leave the overlay first, then FreeCAD reloads the original theme.
+- FreeCAD loads themes with a delay. Ribbon and tree style rebuild through `PaletteWatcher` once the colors of the main window have changed.
 - *Automatic* reads the brightness from the parameter file of the theme selected in FreeCAD, not from the running palette (which can still show the Nyro UI theme while switching).
 - FreeCAD quirks worked around:
   - `View/BackgroundColor` has different defaults in the 3D view and in the stylesheet (stylesheet: black). If the parameter was not set before, it is set to the 3D view default on restore instead of being removed.
@@ -111,7 +108,6 @@ Buttons use the original QActions of the commands, so enabled and checked states
 - `workbenchActivated` can arrive before FreeCAD has finished switching; Nyro UI evaluates the change afterwards.
 - `GetContents()` of a parameter group reports the type "Unsigned Long", while the setters are called "Unsigned".
 - `Gui.isCommandActive` can crash (segmentation fault) for some commands; the command search does not call it.
-- `getSelectionEx(doc, 0)` returns the body for features of a body; the timeline uses the resolved selection.
 
 ## Decisions
 
@@ -127,4 +123,5 @@ Buttons use the original QActions of the commands, so enabled and checked states
 - **No context toolbar on selection:** FreeCAD 26.3 shows its own *Face Tools* panel when a face is selected.
 - **Preferences split by subject:** one page per part of the interface (General, Ribbon, Ring menu) instead of one long page, so everything about one part is in one place and each page fits without scrolling. The shortcuts stay together on *General*.
 - **Focused ribbon:** the default layout pins one or two commands per group (three for the Part booleans), shown as large buttons with labels; everything else is in the menu behind the group title, as in Fusion. Showing unpinned commands whenever there is room is opt-in, because it brings back the density of the classic toolbars. Exception: the *Edit Sketch* context tab keeps the drawing, constraint and modify tools visible as icon grids without labels, because they are used constantly while sketching.
+- **Rollback in the model tree, no timeline bar:** in FreeCAD the body in the tree already is the history, so a separate strip below the 3D view repeated it and took height from the model. The tip is marked in the tree, as SolidWorks, Onshape and Inventor do; it works for every body, not only the active one.
 - **Clean room:** no code taken from other ribbon or pie menu addons.
