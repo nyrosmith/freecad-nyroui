@@ -12,7 +12,7 @@ Triggers:
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from ...core import commands, config, context, icons, palette, settings
+from ...core import commands, config, context, icons, mainwindow, palette, settings
 from ...core.i18n import translate
 from . import model
 from .ring import Entry, RingMenu
@@ -53,6 +53,8 @@ class RingMenuComponent(QtCore.QObject):
     def open(self, from_shortcut: bool = False) -> None:
         if self._layout is None or self._menu is not None:
             return
+        if not mainwindow.is_3d_view_active():
+            return  # start page, drawings, spreadsheets: the contexts are about the 3D model
         ring = self._layout.context_for(context.situation())
         if ring is None:
             return
