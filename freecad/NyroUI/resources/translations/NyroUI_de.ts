@@ -448,6 +448,22 @@
       <translation>Ringmenüs bearbeiten...</translation>
     </message>
     <message>
+      <source>Data</source>
+      <translation>Daten</translation>
+    </message>
+    <message>
+      <source>View</source>
+      <translation>Ansicht</translation>
+    </message>
+    <message>
+      <source>Tasks</source>
+      <translation>Aufgaben</translation>
+    </message>
+    <message>
+      <source>Select an object to see its properties.</source>
+      <translation>Ein Objekt auswählen, um seine Eigenschaften zu sehen.</translation>
+    </message>
+    <message>
       <source>Switch between Nyro UI and the original FreeCAD interface</source>
       <translation>Zwischen Nyro UI und der originalen FreeCAD-Oberfläche wechseln</translation>
     </message>
@@ -858,18 +874,6 @@
     <message>
       <source>Check</source>
       <translation>Prüfen</translation>
-    </message>
-    <message>
-      <source>View</source>
-      <translation>Ansicht</translation>
-    </message>
-    <message>
-      <source>Data</source>
-      <translation>Daten</translation>
-    </message>
-    <message>
-      <source>Tasks</source>
-      <translation>Aufgaben</translation>
     </message>
     <message>
       <source>Edit Sketch</source>

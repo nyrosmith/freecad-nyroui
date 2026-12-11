@@ -109,6 +109,28 @@ def overlay_title_bars() -> list:
     return [b for b in bars if b.metaObject().className() == "Gui::OverlayTitleBar"]
 
 
+def reset_overlay_slide(overlay_name: str) -> None:
+    """Shows an overlay area fully again. When its last panel leaves (Nyro UI
+    switched off), FreeCAD slides the area out (property "animation" = 1) and
+    does not slide it back in when panels return, so the tree would stay
+    outside the window after switching on again."""
+    tab = main_window().findChild(QtWidgets.QTabWidget, overlay_name)
+    if tab is not None and tab.property("animation"):
+        tab.setProperty("animation", 0.0)
+
+
+def set_embedded_property_view_visible(dock_name: str, visible: bool) -> None:
+    """Shows or hides the property view inside FreeCAD's combined panel
+    (tree above, properties below in a splitter)."""
+    dock = main_window().findChild(QtWidgets.QDockWidget, dock_name)
+    if dock is None:
+        return
+    for widget in dock.findChildren(QtWidgets.QWidget):
+        if (widget.metaObject().className() == "Gui::PropertyView"
+                and isinstance(widget.parentWidget(), QtWidgets.QSplitter)):
+            widget.setVisible(visible)
+
+
 def overlay_splitter(overlay_name: str):
     """The splitter that stacks the panels of one overlay area, or None."""
     tab = main_window().findChild(QtWidgets.QTabWidget, overlay_name)

@@ -9,6 +9,9 @@ splitter:
 - Tasks: the task panel.
 When a task dialog opens (e.g. Pad), the card switches to Tasks; when it
 closes, back to where it was (FreeCAD's task panel signals both).
+With nothing to show (Data or View, nothing selected, no task) the card
+shrinks to its button row and a hint; a mask lets the mouse reach the 3D view
+in the area the card no longer covers.
 
 Only FreeCAD's widgets are arranged, none are replaced. The button row takes
 the place of the overlay's title bar (hidden by the overlay component); the
@@ -22,6 +25,7 @@ from ..core import mainwindow, palette
 from ..core.i18n import QT_TRANSLATE_NOOP, translate
 
 HEADER_HEIGHT = 40
+HINT_HEIGHT = 30  # hint line of the compact card
 MARGIN = 12  # free space around the card inside the overlay area (shadow, gap to the edges)
 RADIUS = 12
 SHADOW_STEPS = 8  # rings of the soft shadow, drawn in MARGIN
@@ -45,13 +49,17 @@ class _CardFrame(QtWidgets.QWidget):
         self._surface = QtGui.QColor()
         self._border = QtGui.QColor()
         self._shadow = QtGui.QColor()
+        self.compact_height = 0  # card height while compact, 0 = full height
 
     def set_colors(self, surface, border, shadow) -> None:
         self._surface, self._border, self._shadow = surface, border, shadow
         self.update()
 
     def card_rect(self) -> QtCore.QRectF:
-        return QtCore.QRectF(self.rect()).adjusted(MARGIN, MARGIN // 2, -MARGIN, -MARGIN)
+        card = QtCore.QRectF(self.rect()).adjusted(MARGIN, MARGIN // 2, -MARGIN, -MARGIN)
+        if self.compact_height:
+            card.setHeight(min(card.height(), self.compact_height))
+        return card
 
     def paintEvent(self, _event) -> None:  # noqa: N802 - Qt API
         painter = QtGui.QPainter(self)
@@ -113,6 +121,29 @@ class _Header(QtWidgets.QWidget):
         )
 
 
+def _has_selection() -> bool:
+    return bool(Gui.Selection.getSelectionEx("*", 0))
+
+
+class _SelectionObserver:
+    """FreeCAD selection observer: any change may empty or fill the card."""
+
+    def __init__(self, on_change):
+        self._on_change = on_change
+
+    def addSelection(self, *_args):  # noqa: N802 - FreeCAD API
+        self._on_change()
+
+    def removeSelection(self, *_args):  # noqa: N802 - FreeCAD API
+        self._on_change()
+
+    def setSelection(self, *_args):  # noqa: N802 - FreeCAD API
+        self._on_change()
+
+    def clearSelection(self, *_args):  # noqa: N802 - FreeCAD API
+        self._on_change()
+
+
 class PanelCard(QtCore.QObject):
     """Created by the overlay component; install() is called again whenever
     FreeCAD rebuilt panels, remove() on deactivation."""
@@ -131,6 +162,9 @@ class PanelCard(QtCore.QObject):
         self._fixing = False
         self._keep_hidden = []  # splitter handles and the property view's tab bar
         self._splitter_sheet = ""
+        self._hint = None
+        self._selection = None
+        self._compact = False
 
     # Setup ---------------------------------------------------------------------------
 
@@ -148,6 +182,11 @@ class PanelCard(QtCore.QObject):
         self._frame.lower()
         self._header = _Header(tab, self.select)
         self._header.show()
+        self._hint = QtWidgets.QLabel(translate("Select an object to see its properties."), tab)
+        self._hint.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+        self._hint.setAttribute(QtCore.Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self._selection = _SelectionObserver(self._schedule_layout)
+        Gui.Selection.addObserver(self._selection)
         tab.installEventFilter(self)
         splitter.installEventFilter(self)
         self._keep_hidden = [splitter.handle(i) for i in range(splitter.count())]
@@ -170,6 +209,9 @@ class PanelCard(QtCore.QObject):
     def remove(self) -> None:
         mainwindow.disconnect(self._task_connection)
         self._task_connection = None
+        if self._selection is not None:
+            Gui.Selection.removeObserver(self._selection)
+            self._selection = None
         if self._palette is not None:
             self._palette.stop()
             self._palette = None
@@ -183,16 +225,19 @@ class PanelCard(QtCore.QObject):
                 widget.show()
             if self._splitter is not None:
                 self._splitter.setStyleSheet(self._splitter_sheet)
+            if self._tab is not None:
+                self._tab.clearMask()
         except RuntimeError:
             pass  # FreeCAD deleted the widgets meanwhile
-        for widget in (self._header, self._frame):
+        for widget in (self._header, self._frame, self._hint):
             if widget is not None:
                 try:
                     widget.deleteLater()
                 except RuntimeError:
                     pass
-        self._tab = self._splitter = self._header = self._frame = None
+        self._tab = self._splitter = self._header = self._frame = self._hint = None
         self._keep_hidden = []
+        self._compact = False
 
     def _restyle(self) -> None:
         """A solid card, so properties and task fields stay readable over the
@@ -200,6 +245,7 @@ class PanelCard(QtCore.QObject):
         the splitter on top of it stays transparent."""
         self._header.restyle()
         colors = palette.current()
+        self._hint.setStyleSheet("background: transparent; color: %s;" % colors.muted_text.name())
         shadow = QtGui.QColor(0, 0, 0, 150 if colors.is_dark else 70)
         self._frame.set_colors(palette.elevated(colors), colors.border, shadow)
         # Lists inside (property editor) take the card's surface instead of
@@ -220,6 +266,7 @@ class PanelCard(QtCore.QObject):
             self._before_task = key
         self._header.set_current(key)
         self._apply_sizes()
+        self._schedule_layout()
         if key in PROPERTY_TABS:
             property_tab = self._property_tab()
             if property_tab is not None:
@@ -254,6 +301,14 @@ class PanelCard(QtCore.QObject):
 
     # Layout --------------------------------------------------------------------------
 
+    def _schedule_layout(self) -> None:
+        if self._tab is not None and not self._fixing:
+            QtCore.QTimer.singleShot(0, self._layout)
+
+    def _nothing_to_show(self) -> bool:
+        """Data or View with nothing selected: the property view is empty."""
+        return self._current in PROPERTY_TABS and not self._in_task and not _has_selection()
+
     def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
         kind = event.type()
         if kind == QtCore.QEvent.Type.Show and watched in self._keep_hidden:
@@ -273,17 +328,31 @@ class PanelCard(QtCore.QObject):
             return
         try:
             self._fixing = True
+            compact = self._nothing_to_show()
+            self._frame.compact_height = HEADER_HEIGHT + HINT_HEIGHT + RADIUS // 2 if compact else 0
             self._frame.setGeometry(self._tab.rect())
             self._frame.lower()
+            self._frame.update()
             card = self._frame.card_rect().toRect()
             self._header.setGeometry(card.left(), card.top(), card.width(), HEADER_HEIGHT)
             self._header.raise_()
+            self._hint.setGeometry(card.left(), card.top() + HEADER_HEIGHT, card.width(), HINT_HEIGHT)
+            self._hint.setVisible(compact)
+            self._hint.raise_()
             # Panels inside the card, below the header, clear of the rounded corners.
             inner = QtCore.QRect(card.left() + 4, card.top() + HEADER_HEIGHT,
                                  card.width() - 8, card.height() - HEADER_HEIGHT - RADIUS // 2)
+            if compact:
+                inner.setHeight(0)  # the empty property view takes no room
             if self._splitter.geometry() != inner:
                 self._splitter.setGeometry(inner)
             self._apply_sizes()
+            if compact:
+                # Below the compact card the mouse reaches the 3D view again.
+                self._tab.setMask(QtGui.QRegion(card.adjusted(-MARGIN, -MARGIN // 2, MARGIN, MARGIN)))
+            elif self._compact:
+                self._tab.clearMask()
+            self._compact = compact
         except RuntimeError:
             self.remove()
         finally:

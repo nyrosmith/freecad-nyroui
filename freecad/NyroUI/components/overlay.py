@@ -7,9 +7,11 @@ key "Widgets") and applies changes to these parameters immediately. All
 changes go through ParamChanges and are undone on deactivation.
 
 Layout while active:
-- Model tree and property view become separate panels (FreeCAD's
-  "independent" tree mode, applied live by FreeCAD): the tree gets the full
-  height on the left, the property view goes to the right next to the tasks.
+- The model tree keeps its panel (usually FreeCAD's combined "Model" panel,
+  whose property view is hidden) with the full height on the left; a property
+  view of its own goes to the right next to the tasks. The tree panel is not
+  rebuilt on purpose: a tree FreeCAD builds anew stays empty for documents
+  that are already open.
 - The left overlay stays transparent while the mouse is over it, so the tree
   floats over the model (FreeCAD's transparent mode of that overlay).
 - FreeCAD's overlay title bar (panel name and buttons) is kept hidden; Nyro
@@ -40,11 +42,13 @@ COMBINED = "Model"  # tree and property view in one panel
 TREE = "Tree view"
 PROPERTIES = "Property view"
 TASKS = "Tasks"
-# Where the main panels go, in this order within each area.
-MAIN_PANELS = {"OverlayLeft": [TREE], "OverlayRight": [TASKS, PROPERTIES]}
+# Where the main panels go, in this order within each area (the tree panel
+# is added to the left one, see _tree_panel).
+MAIN_PANELS = {"OverlayLeft": [], "OverlayRight": [TASKS, PROPERTIES]}
 # FreeCAD's defaults of the tree mode parameters (used when absent).
 TREE_MODE_DEFAULTS = {"TreeView": False, "PropertyView": False, "ComboView": True}
 SCROLLBAR_SHOWN_MS = 900  # how long the bar stays after scrolling
+TREE_WIDTH = 300  # widest tree overlay while Nyro UI is active
 
 
 def _widgets(overlay: str) -> list:
@@ -184,10 +188,12 @@ class Overlay:
         self._scrollbars = _ScrollBarPeek()
         self._card = PanelCard()
         self._watch = None
+        self._tree_panel = COMBINED
 
     def activate(self) -> None:
         if not settings.overlay_enabled():
             return
+        self._tree_panel = _tree_panel()
         mw = mainwindow.main_window()
         # Other docked, visible panels go into the overlay of their dock area.
         additions = {}
@@ -215,23 +221,34 @@ class Overlay:
         # (FreeCAD: Offset1 = top, Offset3 = side).
         self._changes.set(OVERLAY_BASE + "OverlayLeft", "Integer", "Offset1", 6)
         self._changes.set(OVERLAY_BASE + "OverlayLeft", "Integer", "Offset3", 8)
+        # The tree panel only as wide as the pills need, so its scroll bar is
+        # near them; a narrower width chosen by the user is kept.
+        width = App.ParamGet(OVERLAY_BASE + "OverlayLeft").GetInt("Width", 0)
+        if width <= 0 or width > TREE_WIDTH:
+            self._changes.set(OVERLAY_BASE + "OverlayLeft", "Integer", "Width", TREE_WIDTH)
         self._changes.set(OVERLAY_BASE + "OverlayRight", "Boolean", "Transparent", False)
         self._changes.set(OVERLAY_BASE + "OverlayRight", "Boolean", "TaskShow", False)
         for overlay in AREA_TO_OVERLAY.values():
-            main = MAIN_PANELS.get(overlay, [])
+            main = MAIN_PANELS.get(overlay, []) + ([self._tree_panel] if overlay == "OverlayLeft" else [])
             current = [w for w in _widgets(overlay) if w not in (COMBINED, TREE, PROPERTIES, TASKS)]
             names = main + current + [n for n in additions.get(overlay, []) if n not in current]
             self._changes.set(OVERLAY_BASE + overlay, "String", "Widgets", _joined(names))
-        # Separate tree and property view. FreeCAD rebuilds the panels shortly
-        # after these parameters change and places them by the lists above.
-        self._changes.set(DOCK_PREFS + "ComboView", "Boolean", "Enabled", False)
-        self._changes.set(DOCK_PREFS + "TreeView", "Boolean", "Enabled", True)
+        # A property view of its own for the card. The tree panel stays as it
+        # is: FreeCAD builds panels anew when the tree mode changes, and a new
+        # tree does not show the documents already open. The property view
+        # inside the combined panel is hidden instead (see _panels_changed).
+        if self._tree_panel == COMBINED:
+            self._changes.set(DOCK_PREFS + "ComboView", "Boolean", "Enabled", True)
         self._changes.set(DOCK_PREFS + "PropertyView", "Boolean", "Enabled", True)
 
         self._watch = mainwindow.PanelWatcher(self._panels_changed)
         self._panels_changed()
 
     def _panels_changed(self) -> None:
+        for overlay in MAIN_PANELS:
+            mainwindow.reset_overlay_slide(overlay)
+        if self._tree_panel == COMBINED:
+            mainwindow.set_embedded_property_view_visible(COMBINED, False)
         self._titles.install()
         self._scrollbars.install()
         self._card.install()
@@ -240,6 +257,8 @@ class Overlay:
         if self._watch is not None:
             self._watch.stop()
             self._watch = None
+        if self._tree_panel == COMBINED:
+            mainwindow.set_embedded_property_view_visible(COMBINED, True)
         self._card.remove()
         self._titles.remove()
         self._scrollbars.remove()
@@ -248,6 +267,14 @@ class Overlay:
         # FreeCAD may apply the overlay style once more while the panel leaves
         # the overlay; restore after that has happened.
         QtCore.QTimer.singleShot(0, lambda: _restore_properties(properties))
+
+
+def _tree_panel() -> str:
+    """The panel holding the model tree: its own when the user chose a
+    separate tree view, otherwise the combined one."""
+    def enabled(key):
+        return App.ParamGet(DOCK_PREFS + key).GetBool("Enabled", TREE_MODE_DEFAULTS[key])
+    return TREE if enabled("TreeView") and not enabled("ComboView") else COMBINED
 
 
 def _restore_properties(properties: list) -> None:

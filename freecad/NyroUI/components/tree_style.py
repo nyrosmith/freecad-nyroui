@@ -134,6 +134,15 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
     def original(self) -> QtWidgets.QAbstractItemDelegate:
         return self._original
 
+    def content_shift(self, index) -> int:
+        """How far icon and text are drawn right of where FreeCAD puts them
+        (pill gap, padding, accent bar). FreeCAD's own hit tests, e.g. the
+        visibility eye, still use the unshifted position."""
+        if index.column() != 0 or (not index.parent().isValid() and self._surface is None):
+            return 0
+        lead = ACTIVE_BAR + 2 if _active_state(index)[0] else 0
+        return CHEVRON_GAP + self._m.padding // 2 + lead
+
     # Painting -----------------------------------------------------------------
 
     def _compact(self, option) -> QtWidgets.QStyleOptionViewItem:
@@ -247,6 +256,53 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         return self._original.helpEvent(event, view, option, index)
 
 
+class _ClickMapper(QtCore.QObject):
+    """Maps clicks on the drawn item content to where FreeCAD expects it.
+
+    The pill draws icon and text further right than FreeCAD lays them out,
+    but FreeCAD's hit tests (e.g. the visibility eye) use its own layout. So a
+    click is moved left by the same amount; a click on the pill's left
+    padding goes onto the text, so it selects instead of hiding the object."""
+
+    TYPES = (QtCore.QEvent.Type.MouseButtonPress, QtCore.QEvent.Type.MouseButtonRelease,
+             QtCore.QEvent.Type.MouseButtonDblClick)
+
+    def __init__(self, tree, delegate):
+        super().__init__(tree)
+        self._tree = tree
+        self._delegate = delegate
+        self._sending = False
+        tree.viewport().installEventFilter(self)
+
+    def eventFilter(self, _watched, event) -> bool:  # noqa: N802 - Qt API
+        if self._sending or event.type() not in self.TYPES:
+            return False
+        pos = event.position().toPoint()
+        index = self._tree.indexAt(pos)
+        if not index.isValid() or index.column() != 0:
+            return False
+        shift = self._delegate.content_shift(index)
+        if not shift:
+            return False
+        rect = self._tree.visualRect(index)
+        if pos.x() - rect.left() >= shift:
+            x = pos.x() - shift
+        else:
+            x = rect.center().x()  # on the text: select
+        mapped = QtCore.QPointF(x, event.position().y())
+        clone = QtGui.QMouseEvent(event.type(), mapped, self._tree.viewport().mapToGlobal(mapped),
+                                  event.button(), event.buttons(), event.modifiers())
+        self._sending = True
+        try:
+            QtWidgets.QApplication.sendEvent(self._tree.viewport(), clone)
+        finally:
+            self._sending = False
+        return True
+
+    def stop(self) -> None:
+        self._tree.viewport().removeEventFilter(self)
+
+
 class _IndentationKeeper(QtCore.QObject):
     """Keeps the wider indentation: FreeCAD sets its own value again whenever the
     stylesheet is applied (StyleChange), e.g. when the theme switches or a
@@ -293,7 +349,7 @@ class TreeStyle:
     name = "tree_style"
 
     def __init__(self):
-        self._installed = []  # (tree, delegate, original stylesheet, indentation keeper)
+        self._installed = []  # (tree, delegate, original stylesheet, indentation keeper, click mapper)
         self._watcher = None
         self._panels = None
 
@@ -320,7 +376,8 @@ class TreeStyle:
             tree.setStyleSheet((sheet + "\n" if sheet else "") + NO_ROW_BAND)
             # Wider steps make the levels easier to tell apart.
             keeper = _IndentationKeeper(tree)
-            self._installed.append((tree, delegate, sheet, keeper))
+            clicks = _ClickMapper(tree, delegate)
+            self._installed.append((tree, delegate, sheet, keeper, clicks))
 
     def deactivate(self) -> None:
         if self._panels is not None:
@@ -329,10 +386,12 @@ class TreeStyle:
         if self._watcher is not None:
             self._watcher.stop()
             self._watcher = None
-        for tree, delegate, sheet, keeper in self._installed:
+        for tree, delegate, sheet, keeper, clicks in self._installed:
             try:
                 keeper.stop()
                 keeper.deleteLater()
+                clicks.stop()
+                clicks.deleteLater()
                 if tree.itemDelegate() is delegate:
                     tree.setItemDelegate(delegate.original)
                 tree.setStyleSheet(sheet)
@@ -343,7 +402,7 @@ class TreeStyle:
 
     def _restyle(self) -> None:
         colors = palette.current()
-        for tree, delegate, _sheet, _keeper in self._installed:
+        for tree, delegate, _sheet, _keeper, _clicks in self._installed:
             try:
                 delegate.set_colors(colors)
                 tree.viewport().update()
