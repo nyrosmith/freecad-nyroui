@@ -34,11 +34,13 @@ class LayoutEditor(QtWidgets.QDialog):
         self._layout = copy.deepcopy(model.parse(self._store.load()))
 
         outer = QtWidgets.QVBoxLayout(self)
-        hint = QtWidgets.QLabel(translate("Preview of the selected tab. Click a group or command to edit it."), self)
+        hint = QtWidgets.QLabel(translate("Preview of the selected tab. Click a group or command to edit it, drag it to move it."), self)
         hint.setEnabled(False)
         outer.addWidget(hint)
         self.preview = RibbonPreview(self)
         self.preview.picked.connect(self._on_preview_picked)
+        self.preview.command_moved.connect(self._on_command_moved)
+        self.preview.group_moved.connect(self._on_group_moved)
         outer.addWidget(self.preview)
         self._preview_tab = None
         root = QtWidgets.QHBoxLayout()
@@ -200,6 +202,33 @@ class LayoutEditor(QtWidgets.QDialog):
         item = next((i for i in group.items if i.command == command_id), None) if group and command_id else None
         if item or group:
             self._select(item or group)
+
+    def _preview_group(self, group_id: str):
+        tab = self._preview_tab
+        return next((g for g in tab.groups if g.id == group_id), None) if tab else None
+
+    def _on_command_moved(self, from_id: str, command: str, to_id: str, anchor: str, after: bool) -> None:
+        source, target = self._preview_group(from_id), self._preview_group(to_id)
+        entry = next((i for i in source.items if i.command == command), None) if source else None
+        if entry is None or target is None:
+            return
+        source.items.remove(entry)
+        anchor_item = next((i for i in target.items if i.command == anchor), None)
+        if anchor_item is None:
+            target.items.append(entry)
+        else:
+            target.items.insert(target.items.index(anchor_item) + (1 if after else 0), entry)
+        self._rebuild(select=entry)
+
+    def _on_group_moved(self, group_id: str, before_id: str) -> None:
+        tab = self._preview_tab
+        group = self._preview_group(group_id)
+        if tab is None or group is None:
+            return
+        tab.groups.remove(group)
+        before = self._preview_group(before_id)
+        tab.groups.insert(tab.groups.index(before) if before is not None else len(tab.groups), group)
+        self._rebuild(select=group)
 
     def done(self, result) -> None:  # noqa: N802 - Qt API
         self.preview.dispose()
