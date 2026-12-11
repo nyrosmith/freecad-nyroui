@@ -227,6 +227,8 @@ class Overlay:
         if width <= 0 or width > TREE_WIDTH:
             self._changes.set(OVERLAY_BASE + "OverlayLeft", "Integer", "Width", TREE_WIDTH)
         self._changes.set(OVERLAY_BASE + "OverlayRight", "Boolean", "Transparent", False)
+        # The card sets its own width inside this area (see panel_card.py).
+        self._changes.set(OVERLAY_BASE + "OverlayRight", "Integer", "Width", settings.CARD_WIDTH_MAX)
         self._changes.set(OVERLAY_BASE + "OverlayRight", "Boolean", "TaskShow", False)
         for overlay in AREA_TO_OVERLAY.values():
             main = MAIN_PANELS.get(overlay, []) + ([self._tree_panel] if overlay == "OverlayLeft" else [])

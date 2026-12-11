@@ -5,7 +5,7 @@
 # does not fill a rebuilt tree), that switching to the original interface
 # brings back FreeCAD's combined "Model" panel with all overlay parameters, that the card shrinks to its
 # buttons (and lets the mouse through below) while nothing is selected, that
-# the tree overlay is at most 300 px wide, that switching back works, and
+# the tree overlay is at most 300 px wide, the card is cut to its own width, that switching back works, and
 # that a reload (e.g. after the preferences changed) keeps the card intact.
 # Env: TAG (default "panels"), NYROUI_TEST_OUT.
 import os, FreeCAD as App, FreeCADGui as Gui
@@ -51,7 +51,8 @@ def s1():
 def compact():
     tab=mw.findChild(QtWidgets.QTabWidget,"OverlayRight")
     hint=[l for l in tab.findChildren(QtWidgets.QLabel) if l.isVisible() and "Select an object" in l.text()] if tab else []
-    return bool(hint), (not tab.mask().isEmpty()) if tab else None
+    # The mask always cuts the card out (the area is wider); compact, it is also short.
+    return bool(hint), (tab.mask().boundingRect().height() < tab.height() // 2) if tab else None
 def s1b():
     Gui.Selection.clearSelection()
     QtWidgets.QApplication.processEvents()
@@ -60,6 +61,8 @@ def s1c():
     log("nothing selected: compact %s tree overlay width %s" % (c, left.width() if left else None))
     check(c==(True, True), "card not compact without selection: %s" % (c,))
     check(left is not None and left.width() <= 300, "tree overlay too wide: %s" % (left.width() if left else None))
+    right=mw.findChild(QtWidgets.QTabWidget,"OverlayRight")
+    check(right is not None and 0 < right.mask().boundingRect().width() <= 330, "card not cut to its width: %s" % (right.mask().boundingRect() if right else None))
     Gui.Selection.addSelection(App.ActiveDocument.getObject("Body"))
 def s2():
     c=compact(); log("selected: compact %s" % (c,))

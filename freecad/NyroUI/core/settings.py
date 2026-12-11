@@ -140,6 +140,21 @@ def set_shortcut_help_shown(value: bool) -> None:
     _set_bool("ShortcutHelpShown", value)
 
 
+# Width of the card on the right (overlay area incl. its margin), set by dragging its edge.
+CARD_WIDTH_DEFAULT = 320
+CARD_WIDTH_MIN = 240
+CARD_WIDTH_MAX = 720
+
+
+def card_width() -> int:
+    width = _group().GetInt("CardWidth", CARD_WIDTH_DEFAULT)
+    return max(CARD_WIDTH_MIN, min(CARD_WIDTH_MAX, width))
+
+
+def set_card_width(value: int) -> None:
+    _group().SetInt("CardWidth", max(CARD_WIDTH_MIN, min(CARD_WIDTH_MAX, int(value))))
+
+
 # Profile (export/import between computers) -----------------------------------------
 
 # Options that describe how the user wants the interface. Not included: whether

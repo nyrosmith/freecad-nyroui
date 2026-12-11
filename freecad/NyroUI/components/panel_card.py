@@ -13,6 +13,13 @@ With nothing to show (Data or View, nothing selected, no task) the card
 shrinks to its button row and a hint; a mask lets the mouse reach the 3D view
 in the area the card no longer covers.
 
+The overlay area is always CARD_WIDTH_MAX wide (set by the overlay
+component); the card is drawn right-aligned in the width the user chose and a
+mask cuts the rest away, so the mouse reaches the 3D view there. Changing
+FreeCAD's width parameter instead would make FreeCAD hide, restyle and show
+all overlay areas (the tree flickers). The card's left edge is a grip:
+dragging it resizes the card live; the width is kept in the settings.
+
 Only FreeCAD's widgets are arranged, none are replaced. The button row takes
 the place of the overlay's title bar (hidden by the overlay component); the
 splitter is moved down by the extra height after each layout by FreeCAD.
@@ -21,14 +28,17 @@ splitter is moved down by the extra height after each layout by FreeCAD.
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from ..core import mainwindow, palette
+from ..core import mainwindow, palette, settings
 from ..core.i18n import QT_TRANSLATE_NOOP, translate
 
-HEADER_HEIGHT = 40
-HINT_HEIGHT = 30  # hint line of the compact card
-MARGIN = 12  # free space around the card inside the overlay area (shadow, gap to the edges)
-RADIUS = 12
-SHADOW_STEPS = 8  # rings of the soft shadow, drawn in MARGIN
+HEADER_HEIGHT = 32
+HINT_HEIGHT = 28  # hint line of the compact card
+MARGIN = 10  # free space around the card inside the overlay area (shadow, gap to the edges)
+RADIUS = 8
+SHADOW_STEPS = 6  # rings of the soft shadow, drawn in MARGIN
+SURFACE_OPACITY = 0.9  # the model shows faintly through the card
+GRIP_WIDTH = 8  # grab area on the card's left edge
+FONT_SCALE = 0.92  # as the model tree
 DATA, VIEW, TASKS = "data", "view", "tasks"
 LABELS = (
     (DATA, QT_TRANSLATE_NOOP("NyroUI", "Data")),
@@ -50,13 +60,16 @@ class _CardFrame(QtWidgets.QWidget):
         self._border = QtGui.QColor()
         self._shadow = QtGui.QColor()
         self.compact_height = 0  # card height while compact, 0 = full height
+        self.width = settings.CARD_WIDTH_DEFAULT  # card incl. MARGIN on both sides
 
     def set_colors(self, surface, border, shadow) -> None:
         self._surface, self._border, self._shadow = surface, border, shadow
         self.update()
 
     def card_rect(self) -> QtCore.QRectF:
-        card = QtCore.QRectF(self.rect()).adjusted(MARGIN, MARGIN // 2, -MARGIN, -MARGIN)
+        area = QtCore.QRectF(self.rect())
+        area.setLeft(max(area.left(), area.right() - self.width))
+        card = area.adjusted(MARGIN, MARGIN // 2, -MARGIN, -MARGIN)
         if self.compact_height:
             card.setHeight(min(card.height(), self.compact_height))
         return card
@@ -69,7 +82,7 @@ class _CardFrame(QtWidgets.QWidget):
         # Shadow: rings growing outwards, fading out, slightly lower than the card.
         for step in range(SHADOW_STEPS, 0, -1):
             color = QtGui.QColor(self._shadow)
-            color.setAlphaF(self._shadow.alphaF() * (1 - step / (SHADOW_STEPS + 1)) / 3)
+            color.setAlphaF(self._shadow.alphaF() * (1 - step / (SHADOW_STEPS + 1)) / 4)
             painter.setBrush(color)
             grow = step * (MARGIN - 2) / SHADOW_STEPS
             painter.drawRoundedRect(card.adjusted(-grow, -grow + 2, grow, grow + 2), RADIUS + grow, RADIUS + grow)
@@ -78,13 +91,74 @@ class _CardFrame(QtWidgets.QWidget):
         painter.drawRoundedRect(card.adjusted(0.5, 0.5, -0.5, -0.5), RADIUS, RADIUS)
 
 
+class _Grip(QtWidgets.QWidget):
+    """The card's left edge: drag to change the width. Shows a thin accent
+    line while the mouse is over it or while dragging."""
+
+    def __init__(self, parent, on_drag, on_done):
+        super().__init__(parent)
+        self.setObjectName("NyroUIPanelCardGrip")
+        self.setCursor(QtCore.Qt.CursorShape.SizeHorCursor)
+        self.setMouseTracking(True)
+        self._on_drag = on_drag
+        self._on_done = on_done
+        self._hover = False
+        self._dragging = False
+        self._line = QtGui.QColor()
+
+    def set_color(self, color: QtGui.QColor) -> None:
+        self._line = color
+        self.update()
+
+    def _width_at(self, global_x: int) -> int:
+        tab = self.parentWidget()
+        right = tab.mapToGlobal(tab.rect().topRight()).x()
+        width = right - global_x + MARGIN
+        return max(settings.CARD_WIDTH_MIN, min(settings.CARD_WIDTH_MAX, width))
+
+    def enterEvent(self, _event) -> None:  # noqa: N802 - Qt API
+        self._hover = True
+        self.update()
+
+    def leaveEvent(self, _event) -> None:  # noqa: N802 - Qt API
+        self._hover = False
+        self.update()
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if event.button() == QtCore.Qt.MouseButton.LeftButton:
+            self._dragging = True
+            self.update()
+            event.accept()
+
+    def mouseMoveEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if self._dragging:
+            self._on_drag(self._width_at(event.globalPosition().toPoint().x()))
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if self._dragging and event.button() == QtCore.Qt.MouseButton.LeftButton:
+            self._dragging = False
+            self._on_drag(self._width_at(event.globalPosition().toPoint().x()))
+            self._on_done()
+            self.update()
+
+    def paintEvent(self, _event) -> None:  # noqa: N802 - Qt API
+        if not (self._hover or self._dragging):
+            return
+        painter = QtGui.QPainter(self)
+        painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
+        painter.setPen(QtCore.Qt.PenStyle.NoPen)
+        painter.setBrush(self._line)
+        x = self.width() / 2 - 1
+        painter.drawRoundedRect(QtCore.QRectF(x, RADIUS, 2, self.height() - 2 * RADIUS), 1, 1)
+
+
 class _Header(QtWidgets.QWidget):
     def __init__(self, parent, on_select):
         super().__init__(parent)
         self.setObjectName("NyroUIPanelCardHeader")
         layout = QtWidgets.QHBoxLayout(self)
-        layout.setContentsMargins(8, 8, 8, 4)
-        layout.setSpacing(4)
+        layout.setContentsMargins(6, 6, 6, 2)
+        layout.setSpacing(3)
         self._buttons = {}
         group = QtWidgets.QButtonGroup(self)
         group.setExclusive(True)
@@ -92,6 +166,9 @@ class _Header(QtWidgets.QWidget):
             button = QtWidgets.QToolButton(self)
             button.setText(translate(label))
             button.setCheckable(True)
+            font = QtGui.QFont(button.font())
+            font.setPointSizeF(font.pointSizeF() * FONT_SCALE)
+            button.setFont(font)
             button.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
             button.clicked.connect(lambda _checked=False, k=key: on_select(k, True))
             group.addButton(button)
@@ -108,7 +185,7 @@ class _Header(QtWidgets.QWidget):
         surface = palette.elevated(colors)
         self.setStyleSheet(
             "#NyroUIPanelCardHeader { background: transparent; }"
-            " QToolButton { border: none; border-radius: 7px; padding: 5px 8px; color: %(text)s;"
+            " QToolButton { border: none; border-radius: 4px; padding: 3px 8px; color: %(text)s;"
             " background: %(button)s; }"
             " QToolButton:hover { background: %(hover)s; }"
             " QToolButton:checked { background: %(accent)s; color: #ffffff; font-weight: 600; }"
@@ -150,6 +227,8 @@ class PanelCard(QtCore.QObject):
 
     def __init__(self):
         super().__init__()
+        self._width = settings.card_width()
+        self._grip = None
         self._tab = None
         self._splitter = None
         self._header = None
@@ -164,7 +243,6 @@ class PanelCard(QtCore.QObject):
         self._splitter_sheet = ""
         self._hint = None
         self._selection = None
-        self._compact = False
 
     # Setup ---------------------------------------------------------------------------
 
@@ -182,6 +260,8 @@ class PanelCard(QtCore.QObject):
         self._frame.lower()
         self._header = _Header(tab, self.select)
         self._header.show()
+        self._grip = _Grip(tab, self._drag_width, self._save_width)
+        self._grip.show()
         self._hint = QtWidgets.QLabel(translate("Select an object to see its properties."), tab)
         self._hint.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self._hint.setAttribute(QtCore.Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
@@ -229,25 +309,28 @@ class PanelCard(QtCore.QObject):
                 self._tab.clearMask()
         except RuntimeError:
             pass  # FreeCAD deleted the widgets meanwhile
-        for widget in (self._header, self._frame, self._hint):
+        for widget in (self._header, self._frame, self._hint, self._grip):
             if widget is not None:
                 try:
                     widget.deleteLater()
                 except RuntimeError:
                     pass
-        self._tab = self._splitter = self._header = self._frame = self._hint = None
+        self._tab = self._splitter = self._header = self._frame = self._hint = self._grip = None
+        self._width = settings.card_width()
         self._keep_hidden = []
-        self._compact = False
 
     def _restyle(self) -> None:
-        """A solid card, so properties and task fields stay readable over the
+        """A nearly opaque card, so properties and task fields stay readable over the
         model (FreeCAD's overlay style is see-through). The frame draws it;
         the splitter on top of it stays transparent."""
         self._header.restyle()
         colors = palette.current()
         self._hint.setStyleSheet("background: transparent; color: %s;" % colors.muted_text.name())
         shadow = QtGui.QColor(0, 0, 0, 150 if colors.is_dark else 70)
-        self._frame.set_colors(palette.elevated(colors), colors.border, shadow)
+        surface = QtGui.QColor(palette.elevated(colors))
+        surface.setAlphaF(SURFACE_OPACITY)
+        self._frame.set_colors(surface, colors.border, shadow)
+        self._grip.set_color(palette.strong_accent(colors))
         # Lists inside (property editor) take the card's surface instead of
         # their own row background, so the card reads as one surface.
         self._splitter.setStyleSheet(
@@ -255,6 +338,14 @@ class PanelCard(QtCore.QObject):
             " QAbstractItemView { background: transparent; alternate-background-color: transparent; }"
             " Gui--PropertyEditor--PropertyEditor { qproperty-itemBackground: transparent; }"
         )
+
+    def _drag_width(self, width: int) -> None:
+        if width != self._width:
+            self._width = width
+            self._layout()
+
+    def _save_width(self) -> None:
+        settings.set_card_width(self._width)
 
     # Switching -----------------------------------------------------------------------
 
@@ -330,6 +421,7 @@ class PanelCard(QtCore.QObject):
             self._fixing = True
             compact = self._nothing_to_show()
             self._frame.compact_height = HEADER_HEIGHT + HINT_HEIGHT + RADIUS // 2 if compact else 0
+            self._frame.width = self._width
             self._frame.setGeometry(self._tab.rect())
             self._frame.lower()
             self._frame.update()
@@ -339,6 +431,8 @@ class PanelCard(QtCore.QObject):
             self._hint.setGeometry(card.left(), card.top() + HEADER_HEIGHT, card.width(), HINT_HEIGHT)
             self._hint.setVisible(compact)
             self._hint.raise_()
+            self._grip.setGeometry(card.left() - GRIP_WIDTH // 2, card.top(), GRIP_WIDTH, card.height())
+            self._grip.raise_()
             # Panels inside the card, below the header, clear of the rounded corners.
             inner = QtCore.QRect(card.left() + 4, card.top() + HEADER_HEIGHT,
                                  card.width() - 8, card.height() - HEADER_HEIGHT - RADIUS // 2)
@@ -347,12 +441,8 @@ class PanelCard(QtCore.QObject):
             if self._splitter.geometry() != inner:
                 self._splitter.setGeometry(inner)
             self._apply_sizes()
-            if compact:
-                # Below the compact card the mouse reaches the 3D view again.
-                self._tab.setMask(QtGui.QRegion(card.adjusted(-MARGIN, -MARGIN // 2, MARGIN, MARGIN)))
-            elif self._compact:
-                self._tab.clearMask()
-            self._compact = compact
+            # Beside (and below the compact) card the mouse reaches the 3D view.
+            self._tab.setMask(QtGui.QRegion(card.adjusted(-MARGIN, -MARGIN // 2, MARGIN, MARGIN)))
         except RuntimeError:
             self.remove()
         finally:

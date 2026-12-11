@@ -26,6 +26,7 @@
 - Overlay: properties and tasks share one floating card on the right (rounded, with a gap to the edges and a soft shadow) with the buttons Data, View and Tasks; the card switches to Tasks while a task runs. While Nyro UI is active the property view gets a panel of its own and the one in FreeCAD's Model panel is hidden; the Model panel itself stays, so the tree keeps showing open documents however often Nyro UI is switched on and off
 - Overlay: the model tree's scroll bar appears only while it scrolls; the tree overlay is at most 300 px wide, so the bar stays near the items
 - Overlay: with nothing selected, the card shrinks to its buttons and a hint instead of showing an empty panel
+- Overlay: the card is narrower (320 px), lighter (smaller buttons and corners, the model shows faintly through) and can be resized by dragging its left edge; the width is kept
 - Fixed: the property view in the overlay was invisible unless the mouse was over it
 - Fixed: the eye in a model tree item did not react; clicks went to FreeCAD's position of the eye, left of where the pill draws it
 - Fixed: the model tree stayed outside the window after switching Nyro UI off and on again
