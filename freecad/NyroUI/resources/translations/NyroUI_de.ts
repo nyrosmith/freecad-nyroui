@@ -52,6 +52,14 @@
       <translation>Tabs, Gruppen und Befehle direkt im Ribbon bearbeiten</translation>
     </message>
     <message>
+      <source>Nyro UI</source>
+      <translation>Nyro UI</translation>
+    </message>
+    <message>
+      <source>Nyro UI commands</source>
+      <translation>Nyro-UI-Befehle</translation>
+    </message>
+    <message>
       <source>Add command</source>
       <translation>Befehl hinzufügen</translation>
     </message>
@@ -230,10 +238,6 @@
     <message>
       <source>Import</source>
       <translation>Importieren</translation>
-    </message>
-    <message>
-      <source>Nyro UI</source>
-      <translation>Nyro UI</translation>
     </message>
     <message>
       <source>Use Nyro UI</source>
