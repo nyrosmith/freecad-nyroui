@@ -3,36 +3,44 @@
     {
       "id": "sketch_edit",
       "title": "Sketch",
-      "edit_types": [
-        "Sketcher::SketchObject"
-      ],
       "load": [
         "SketcherWorkbench"
       ],
+      "edit_types": [
+        "Sketcher::SketchObject"
+      ],
       "items": [
         {
-          "command": "Sketcher_CreatePolyline"
+          "command": "Sketcher_CreatePolyline",
+          "slot": 0
         },
         {
-          "command": "Sketcher_CreateRectangle"
+          "command": "Sketcher_CreateRectangle",
+          "slot": 1
         },
         {
-          "command": "Sketcher_CreateCircle"
+          "command": "Sketcher_CreateCircle",
+          "slot": 2
         },
         {
-          "command": "Sketcher_CreateArc"
+          "command": "Sketcher_CreateArc",
+          "slot": 3
         },
         {
-          "command": "Sketcher_Dimension"
+          "command": "Sketcher_Dimension",
+          "slot": 4
         },
         {
-          "command": "Sketcher_ConstrainCoincidentUnified"
+          "command": "Sketcher_ConstrainCoincidentUnified",
+          "slot": 5
         },
         {
-          "command": "Sketcher_Trimming"
+          "command": "Sketcher_Trimming",
+          "slot": 6
         },
         {
           "title": "Constraints",
+          "slot": 7,
           "items": [
             {
               "command": "Sketcher_ConstrainHorVer"
@@ -65,6 +73,10 @@
     {
       "id": "sketches",
       "title": "Sketches",
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
       "workbenches": [
         "PartDesignWorkbench"
       ],
@@ -73,37 +85,44 @@
         "Sketcher::SketchObject"
       ],
       "min_count": 2,
-      "load": [
-        "PartDesignWorkbench",
-        "SketcherWorkbench"
-      ],
       "items": [
         {
-          "command": "PartDesign_AdditiveLoft"
+          "command": "PartDesign_AdditiveLoft",
+          "slot": 0
         },
         {
-          "command": "PartDesign_AdditivePipe"
+          "command": "PartDesign_AdditivePipe",
+          "slot": 1
         },
         {
-          "command": "PartDesign_SubtractiveLoft"
+          "command": "PartDesign_SubtractiveLoft",
+          "slot": 2
         },
         {
-          "command": "PartDesign_SubtractivePipe"
+          "command": "PartDesign_SubtractivePipe",
+          "slot": 3
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 5
         },
         {
-          "command": "Std_ViewFitSelection"
+          "command": "Std_ViewFitSelection",
+          "slot": 6
         },
         {
-          "command": "Std_Delete"
+          "command": "Std_Delete",
+          "slot": 7
         }
       ]
     },
     {
       "id": "sketch",
       "title": "Sketch",
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
       "workbenches": [
         "PartDesignWorkbench",
         "SketcherWorkbench"
@@ -113,40 +132,48 @@
         "Sketcher::SketchObject"
       ],
       "max_count": 1,
-      "load": [
-        "PartDesignWorkbench",
-        "SketcherWorkbench"
-      ],
       "items": [
         {
-          "command": "Sketcher_EditSketch"
+          "command": "Sketcher_EditSketch",
+          "slot": 0
         },
         {
-          "command": "PartDesign_Pad"
+          "command": "PartDesign_Pad",
+          "slot": 1
         },
         {
-          "command": "PartDesign_Pocket"
+          "command": "PartDesign_Pocket",
+          "slot": 2
         },
         {
-          "command": "PartDesign_Revolution"
+          "command": "PartDesign_Revolution",
+          "slot": 3
         },
         {
-          "command": "PartDesign_Groove"
+          "command": "PartDesign_Groove",
+          "slot": 4
         },
         {
-          "command": "Sketcher_MapSketch"
+          "command": "Sketcher_MapSketch",
+          "slot": 5
         },
         {
-          "command": "Sketcher_ValidateSketch"
+          "command": "Sketcher_ValidateSketch",
+          "slot": 6
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 7
         }
       ]
     },
     {
       "id": "body",
       "title": "Body",
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
       "workbenches": [
         "PartDesignWorkbench"
       ],
@@ -155,37 +182,44 @@
         "PartDesign::Body"
       ],
       "max_count": 1,
-      "load": [
-        "PartDesignWorkbench",
-        "SketcherWorkbench"
-      ],
       "items": [
         {
-          "command": "PartDesign_NewSketch"
+          "command": "PartDesign_NewSketch",
+          "slot": 0
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 1
         },
         {
-          "command": "Std_ViewFitSelection"
+          "command": "Std_ViewFitSelection",
+          "slot": 2
         },
         {
-          "command": "Std_Placement"
+          "command": "Std_Placement",
+          "slot": 3
         },
         {
-          "command": "Std_SetAppearance"
+          "command": "Std_SetAppearance",
+          "slot": 5
         },
         {
-          "command": "Std_ToggleTransparency"
+          "command": "Std_ToggleTransparency",
+          "slot": 6
         },
         {
-          "command": "Std_Delete"
+          "command": "Std_Delete",
+          "slot": 7
         }
       ]
     },
     {
       "id": "feature",
       "title": "Feature",
+      "load": [
+        "PartDesignWorkbench",
+        "SketcherWorkbench"
+      ],
       "workbenches": [
         "PartDesignWorkbench"
       ],
@@ -193,19 +227,18 @@
       "object_types": [
         "PartDesign::Feature"
       ],
-      "load": [
-        "PartDesignWorkbench",
-        "SketcherWorkbench"
-      ],
       "items": [
         {
-          "command": "Std_Edit"
+          "command": "Std_Edit",
+          "slot": 0
         },
         {
-          "command": "PartDesign_MoveTip"
+          "command": "PartDesign_MoveTip",
+          "slot": 1
         },
         {
           "title": "Patterns",
+          "slot": 2,
           "items": [
             {
               "command": "PartDesign_Mirrored"
@@ -222,113 +255,135 @@
           ]
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 3
         },
         {
-          "command": "Std_ViewFitSelection"
+          "command": "Std_ViewFitSelection",
+          "slot": 5
         },
         {
-          "command": "Std_SetAppearance"
+          "command": "Std_SetAppearance",
+          "slot": 6
         },
         {
-          "command": "Std_Delete"
+          "command": "Std_Delete",
+          "slot": 7
         }
       ]
     },
     {
       "id": "pd_face",
       "title": "Face",
-      "workbenches": [
-        "PartDesignWorkbench"
-      ],
-      "selection": "face",
       "load": [
         "PartDesignWorkbench",
         "SketcherWorkbench"
       ],
+      "workbenches": [
+        "PartDesignWorkbench"
+      ],
+      "selection": "face",
       "items": [
         {
-          "command": "PartDesign_NewSketch"
+          "command": "PartDesign_NewSketch",
+          "slot": 0
         },
         {
-          "command": "PartDesign_Pad"
+          "command": "PartDesign_Pad",
+          "slot": 1
         },
         {
-          "command": "PartDesign_Pocket"
+          "command": "PartDesign_Pocket",
+          "slot": 2
         },
         {
-          "command": "PartDesign_Hole"
+          "command": "PartDesign_Hole",
+          "slot": 3
         },
         {
-          "command": "PartDesign_Thickness"
+          "command": "PartDesign_Thickness",
+          "slot": 4
         },
         {
-          "command": "PartDesign_Draft"
+          "command": "PartDesign_Draft",
+          "slot": 5
         },
         {
-          "command": "Std_AlignToSelection"
+          "command": "Std_AlignToSelection",
+          "slot": 6
         },
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 7
         }
       ]
     },
     {
       "id": "pd_edge",
       "title": "Edge",
-      "workbenches": [
-        "PartDesignWorkbench"
-      ],
-      "selection": "edge",
       "load": [
         "PartDesignWorkbench",
         "SketcherWorkbench"
       ],
+      "workbenches": [
+        "PartDesignWorkbench"
+      ],
+      "selection": "edge",
       "items": [
         {
-          "command": "PartDesign_Fillet"
+          "command": "PartDesign_Fillet",
+          "slot": 0
         },
         {
-          "command": "PartDesign_Chamfer"
+          "command": "PartDesign_Chamfer",
+          "slot": 2
         },
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 3
         },
         {
-          "command": "Std_ViewFitSelection"
+          "command": "Std_ViewFitSelection",
+          "slot": 5
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 6
         }
       ]
     },
     {
       "id": "pd_general_body",
       "title": "General",
-      "workbenches": [
-        "PartDesignWorkbench"
-      ],
-      "active_body": true,
-      "selection": "none",
       "load": [
         "PartDesignWorkbench",
         "SketcherWorkbench"
       ],
+      "workbenches": [
+        "PartDesignWorkbench"
+      ],
+      "selection": "none",
+      "active_body": true,
       "items": [
         {
-          "command": "PartDesign_NewSketch"
+          "command": "PartDesign_NewSketch",
+          "slot": 0
         },
         {
-          "command": "Std_ViewFitAll"
+          "command": "Std_ViewFitAll",
+          "slot": 1
         },
         {
-          "command": "PartDesign_CompPrimitiveAdditive"
+          "command": "PartDesign_CompPrimitiveAdditive",
+          "slot": 2
         },
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 3
         },
         {
           "title": "Views",
+          "slot": 4,
           "items": [
             {
               "command": "Std_ViewIsometric"
@@ -354,10 +409,12 @@
           ]
         },
         {
-          "command": "Std_DrawStyle"
+          "command": "Std_DrawStyle",
+          "slot": 5
         },
         {
           "title": "Datums",
+          "slot": 6,
           "items": [
             {
               "command": "PartDesign_Plane"
@@ -374,36 +431,42 @@
           ]
         },
         {
-          "command": "Part_SelectFilter"
+          "command": "Part_SelectFilter",
+          "slot": 7
         }
       ]
     },
     {
       "id": "pd_general",
       "title": "General",
-      "workbenches": [
-        "PartDesignWorkbench"
-      ],
-      "selection": "none",
       "load": [
         "PartDesignWorkbench",
         "SketcherWorkbench"
       ],
+      "workbenches": [
+        "PartDesignWorkbench"
+      ],
+      "selection": "none",
       "items": [
         {
-          "command": "PartDesign_Body"
+          "command": "PartDesign_Body",
+          "slot": 0
         },
         {
-          "command": "PartDesign_NewSketch"
+          "command": "PartDesign_NewSketch",
+          "slot": 1
         },
         {
-          "command": "Std_ViewFitAll"
+          "command": "Std_ViewFitAll",
+          "slot": 2
         },
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 3
         },
         {
           "title": "Views",
+          "slot": 5,
           "items": [
             {
               "command": "Std_ViewIsometric"
@@ -429,16 +492,22 @@
           ]
         },
         {
-          "command": "Std_DrawStyle"
+          "command": "Std_DrawStyle",
+          "slot": 6
         },
         {
-          "command": "Part_SelectFilter"
+          "command": "Part_SelectFilter",
+          "slot": 7
         }
       ]
     },
     {
       "id": "part_profile",
       "title": "Profile",
+      "load": [
+        "PartWorkbench",
+        "SketcherWorkbench"
+      ],
       "workbenches": [
         "PartWorkbench"
       ],
@@ -447,189 +516,221 @@
         "Part::Part2DObject"
       ],
       "max_count": 1,
-      "load": [
-        "PartWorkbench",
-        "SketcherWorkbench"
-      ],
       "items": [
         {
-          "command": "Part_Extrude"
+          "command": "Part_Extrude",
+          "slot": 0
         },
         {
-          "command": "Part_Revolve"
+          "command": "Part_Revolve",
+          "slot": 1
         },
         {
-          "command": "Part_MakeFace"
+          "command": "Part_MakeFace",
+          "slot": 2
         },
         {
-          "command": "Sketcher_EditSketch"
+          "command": "Sketcher_EditSketch",
+          "slot": 3
         },
         {
-          "command": "Sketcher_MapSketch"
+          "command": "Sketcher_MapSketch",
+          "slot": 4
         },
         {
-          "command": "Part_Mirror"
+          "command": "Part_Mirror",
+          "slot": 5
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 6
         },
         {
-          "command": "Std_Delete"
+          "command": "Std_Delete",
+          "slot": 7
         }
       ]
     },
     {
       "id": "part_objects",
       "title": "Objects",
+      "load": [
+        "PartWorkbench",
+        "SketcherWorkbench"
+      ],
       "workbenches": [
         "PartWorkbench"
       ],
       "selection": "object",
       "min_count": 2,
-      "load": [
-        "PartWorkbench",
-        "SketcherWorkbench"
-      ],
       "items": [
         {
-          "command": "Part_Cut"
+          "command": "Part_Cut",
+          "slot": 0
         },
         {
-          "command": "Part_Fuse"
+          "command": "Part_Fuse",
+          "slot": 1
         },
         {
-          "command": "Part_Common"
+          "command": "Part_Common",
+          "slot": 2
         },
         {
-          "command": "Part_Section"
+          "command": "Part_Section",
+          "slot": 3
         },
         {
-          "command": "Part_Loft"
+          "command": "Part_Loft",
+          "slot": 4
         },
         {
-          "command": "Part_CompCompoundTools"
+          "command": "Part_CompCompoundTools",
+          "slot": 5
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 6
         },
         {
-          "command": "Std_Delete"
+          "command": "Std_Delete",
+          "slot": 7
         }
       ]
     },
     {
       "id": "part_face",
       "title": "Face",
-      "workbenches": [
-        "PartWorkbench"
-      ],
-      "selection": "face",
       "load": [
         "PartWorkbench",
         "SketcherWorkbench"
       ],
+      "workbenches": [
+        "PartWorkbench"
+      ],
+      "selection": "face",
       "items": [
         {
-          "command": "Sketcher_NewSketch"
+          "command": "Sketcher_NewSketch",
+          "slot": 0
         },
         {
-          "command": "Part_Extrude"
+          "command": "Part_Extrude",
+          "slot": 1
         },
         {
-          "command": "Part_CompOffset"
+          "command": "Part_CompOffset",
+          "slot": 3
         },
         {
-          "command": "Part_Thickness"
+          "command": "Part_Thickness",
+          "slot": 4
         },
         {
-          "command": "Std_AlignToSelection"
+          "command": "Std_AlignToSelection",
+          "slot": 5
         },
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 7
         }
       ]
     },
     {
       "id": "part_edge",
       "title": "Edge",
-      "workbenches": [
-        "PartWorkbench"
-      ],
-      "selection": "edge",
       "load": [
         "PartWorkbench",
         "SketcherWorkbench"
       ],
+      "workbenches": [
+        "PartWorkbench"
+      ],
+      "selection": "edge",
       "items": [
         {
-          "command": "Part_Fillet"
+          "command": "Part_Fillet",
+          "slot": 0
         },
         {
-          "command": "Part_Chamfer"
+          "command": "Part_Chamfer",
+          "slot": 2
         },
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 3
         },
         {
-          "command": "Std_ViewFitSelection"
+          "command": "Std_ViewFitSelection",
+          "slot": 5
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 6
         }
       ]
     },
     {
       "id": "part_object",
       "title": "Object",
-      "workbenches": [
-        "PartWorkbench"
-      ],
-      "selection": "object",
       "load": [
         "PartWorkbench",
         "SketcherWorkbench"
       ],
+      "workbenches": [
+        "PartWorkbench"
+      ],
+      "selection": "object",
       "items": [
         {
-          "command": "Std_Placement"
+          "command": "Std_Placement",
+          "slot": 0
         },
         {
-          "command": "Part_Mirror"
+          "command": "Part_Mirror",
+          "slot": 1
         },
         {
-          "command": "Part_Scale"
+          "command": "Part_Scale",
+          "slot": 2
         },
         {
-          "command": "Part_Fillet"
+          "command": "Part_Fillet",
+          "slot": 3
         },
         {
-          "command": "Part_Chamfer"
+          "command": "Part_Chamfer",
+          "slot": 4
         },
         {
-          "command": "Std_SetAppearance"
+          "command": "Std_SetAppearance",
+          "slot": 5
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 6
         },
         {
-          "command": "Std_Delete"
+          "command": "Std_Delete",
+          "slot": 7
         }
       ]
     },
     {
       "id": "part_general",
       "title": "General",
-      "workbenches": [
-        "PartWorkbench"
-      ],
-      "selection": "none",
       "load": [
         "PartWorkbench",
         "SketcherWorkbench"
       ],
+      "workbenches": [
+        "PartWorkbench"
+      ],
+      "selection": "none",
       "items": [
         {
           "title": "Primitives",
+          "slot": 0,
           "items": [
             {
               "command": "Part_Box"
@@ -655,16 +756,20 @@
           ]
         },
         {
-          "command": "Sketcher_NewSketch"
+          "command": "Sketcher_NewSketch",
+          "slot": 1
         },
         {
-          "command": "Std_ViewFitAll"
+          "command": "Std_ViewFitAll",
+          "slot": 2
         },
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 3
         },
         {
           "title": "Views",
+          "slot": 4,
           "items": [
             {
               "command": "Std_ViewIsometric"
@@ -690,87 +795,106 @@
           ]
         },
         {
-          "command": "Std_DrawStyle"
+          "command": "Std_DrawStyle",
+          "slot": 5
         },
         {
-          "command": "Part_Builder"
+          "command": "Part_Builder",
+          "slot": 6
         },
         {
-          "command": "Part_SelectFilter"
+          "command": "Part_SelectFilter",
+          "slot": 7
         }
       ]
     },
     {
       "id": "draft_object",
       "title": "Object",
+      "load": [
+        "DraftWorkbench"
+      ],
       "workbenches": [
         "DraftWorkbench"
       ],
       "selection": "object",
-      "load": [
-        "DraftWorkbench"
-      ],
       "items": [
         {
-          "command": "Draft_Move"
+          "command": "Draft_Move",
+          "slot": 0
         },
         {
-          "command": "Draft_Rotate"
+          "command": "Draft_Rotate",
+          "slot": 1
         },
         {
-          "command": "Draft_Scale"
+          "command": "Draft_Scale",
+          "slot": 2
         },
         {
-          "command": "Draft_Offset"
+          "command": "Draft_Offset",
+          "slot": 3
         },
         {
-          "command": "Draft_Mirror"
+          "command": "Draft_Mirror",
+          "slot": 4
         },
         {
-          "command": "Draft_ArrayTools"
+          "command": "Draft_ArrayTools",
+          "slot": 5
         },
         {
-          "command": "Draft_Edit"
+          "command": "Draft_Edit",
+          "slot": 6
         },
         {
-          "command": "Std_Delete"
+          "command": "Std_Delete",
+          "slot": 7
         }
       ]
     },
     {
       "id": "draft_general",
       "title": "General",
+      "load": [
+        "DraftWorkbench"
+      ],
       "workbenches": [
         "DraftWorkbench"
       ],
       "selection": "none",
-      "load": [
-        "DraftWorkbench"
-      ],
       "items": [
         {
-          "command": "Draft_Line"
+          "command": "Draft_Line",
+          "slot": 0
         },
         {
-          "command": "Draft_Wire"
+          "command": "Draft_Wire",
+          "slot": 1
         },
         {
-          "command": "Draft_ArcTools"
+          "command": "Draft_ArcTools",
+          "slot": 2
         },
         {
-          "command": "Draft_Circle"
+          "command": "Draft_Circle",
+          "slot": 3
         },
         {
-          "command": "Draft_Rectangle"
+          "command": "Draft_Rectangle",
+          "slot": 4
         },
         {
-          "command": "Draft_Text"
+          "command": "Draft_Text",
+          "slot": 5
         },
         {
-          "command": "Draft_Dimension"
+          "command": "Draft_Dimension",
+          "slot": 6
         },
         {
           "title": "Snap",
+          "slot": 7,
           "items": [
             {
               "command": "Draft_Snap_Lock"
@@ -803,34 +927,41 @@
     {
       "id": "assembly_selection",
       "title": "Joints",
+      "load": [
+        "AssemblyWorkbench"
+      ],
       "workbenches": [
         "AssemblyWorkbench"
       ],
       "min_count": 1,
-      "load": [
-        "AssemblyWorkbench"
-      ],
       "items": [
         {
-          "command": "Assembly_CreateJointFixed"
+          "command": "Assembly_CreateJointFixed",
+          "slot": 0
         },
         {
-          "command": "Assembly_CreateJointRevolute"
+          "command": "Assembly_CreateJointRevolute",
+          "slot": 1
         },
         {
-          "command": "Assembly_CreateJointCylindrical"
+          "command": "Assembly_CreateJointCylindrical",
+          "slot": 2
         },
         {
-          "command": "Assembly_CreateJointSlider"
+          "command": "Assembly_CreateJointSlider",
+          "slot": 3
         },
         {
-          "command": "Assembly_CreateJointBall"
+          "command": "Assembly_CreateJointBall",
+          "slot": 4
         },
         {
-          "command": "Assembly_CreateJointDistance"
+          "command": "Assembly_CreateJointDistance",
+          "slot": 5
         },
         {
           "title": "More joints",
+          "slot": 6,
           "items": [
             {
               "command": "Assembly_CreateJointParallel"
@@ -856,35 +987,41 @@
           ]
         },
         {
-          "command": "Assembly_ToggleGrounded"
+          "command": "Assembly_ToggleGrounded",
+          "slot": 7
         }
       ]
     },
     {
       "id": "assembly_general",
       "title": "General",
+      "load": [
+        "AssemblyWorkbench"
+      ],
       "workbenches": [
         "AssemblyWorkbench"
       ],
       "selection": "none",
-      "load": [
-        "AssemblyWorkbench"
-      ],
       "items": [
         {
-          "command": "Assembly_Insert"
+          "command": "Assembly_Insert",
+          "slot": 0
         },
         {
-          "command": "Assembly_CreateAssembly"
+          "command": "Assembly_CreateAssembly",
+          "slot": 1
         },
         {
-          "command": "Assembly_SolveAssembly"
+          "command": "Assembly_SolveAssembly",
+          "slot": 2
         },
         {
-          "command": "Std_ViewFitAll"
+          "command": "Std_ViewFitAll",
+          "slot": 3
         },
         {
           "title": "Views",
+          "slot": 4,
           "items": [
             {
               "command": "Std_ViewIsometric"
@@ -910,105 +1047,125 @@
           ]
         },
         {
-          "command": "Assembly_CreateView"
+          "command": "Assembly_CreateView",
+          "slot": 5
         },
         {
-          "command": "Assembly_CreateBom"
+          "command": "Assembly_CreateBom",
+          "slot": 6
         },
         {
-          "command": "Assembly_CreateSimulation"
+          "command": "Assembly_CreateSimulation",
+          "slot": 7
         }
       ]
     },
     {
       "id": "face",
       "title": "Face",
-      "selection": "face",
       "load": [
         "PartWorkbench"
       ],
+      "selection": "face",
       "items": [
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 0
         },
         {
-          "command": "Std_AlignToSelection"
+          "command": "Std_AlignToSelection",
+          "slot": 2
         },
         {
-          "command": "Std_ViewFitSelection"
+          "command": "Std_ViewFitSelection",
+          "slot": 4
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 6
         }
       ]
     },
     {
       "id": "edge",
       "title": "Edge",
-      "selection": "edge",
       "load": [
         "PartWorkbench"
       ],
+      "selection": "edge",
       "items": [
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 0
         },
         {
-          "command": "Std_ViewFitSelection"
+          "command": "Std_ViewFitSelection",
+          "slot": 3
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 5
         }
       ]
     },
     {
       "id": "vertex",
       "title": "Vertex",
-      "selection": "vertex",
       "load": [
         "PartDesignWorkbench",
         "SketcherWorkbench"
       ],
+      "selection": "vertex",
       "items": [
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 0
         },
         {
-          "command": "Std_ViewFitSelection"
+          "command": "Std_ViewFitSelection",
+          "slot": 3
         },
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 5
         }
       ]
     },
     {
       "id": "object",
       "title": "Object",
-      "selection": "object",
       "load": [
         "PartWorkbench"
       ],
+      "selection": "object",
       "items": [
         {
-          "command": "Std_ToggleVisibility"
+          "command": "Std_ToggleVisibility",
+          "slot": 0
         },
         {
-          "command": "Std_ViewFitSelection"
+          "command": "Std_ViewFitSelection",
+          "slot": 1
         },
         {
-          "command": "Std_Placement"
+          "command": "Std_Placement",
+          "slot": 2
         },
         {
-          "command": "Std_SetAppearance"
+          "command": "Std_SetAppearance",
+          "slot": 3
         },
         {
-          "command": "Std_ToggleTransparency"
+          "command": "Std_ToggleTransparency",
+          "slot": 5
         },
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 6
         },
         {
-          "command": "Std_Delete"
+          "command": "Std_Delete",
+          "slot": 7
         }
       ]
     },
@@ -1020,13 +1177,16 @@
       ],
       "items": [
         {
-          "command": "Std_ViewFitAll"
+          "command": "Std_ViewFitAll",
+          "slot": 0
         },
         {
-          "command": "Std_Measure"
+          "command": "Std_Measure",
+          "slot": 2
         },
         {
           "title": "Views",
+          "slot": 3,
           "items": [
             {
               "command": "Std_ViewIsometric"
@@ -1052,10 +1212,12 @@
           ]
         },
         {
-          "command": "Std_DrawStyle"
+          "command": "Std_DrawStyle",
+          "slot": 5
         },
         {
-          "command": "Part_SelectFilter"
+          "command": "Part_SelectFilter",
+          "slot": 6
         }
       ]
     }

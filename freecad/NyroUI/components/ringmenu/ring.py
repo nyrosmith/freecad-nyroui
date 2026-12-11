@@ -35,6 +35,8 @@ DOT_SPACING = 16      # degrees between the three dots, seen from the button
 MARGIN = 4
 LABEL_LINES = 3
 DIMMED_OPACITY = 0.3  # icons of the other ring buttons while a fan is open
+SLOTS = 8             # fixed places of the ring, clockwise from the top
+PLACEHOLDER_RADIUS = 3  # marks a free place, so the places stay recognisable
 
 
 @dataclass
@@ -43,6 +45,7 @@ class Entry:
     icon: QtGui.QIcon
     action: Optional[QtGui.QAction] = None
     children: list = field(default_factory=list)
+    slot: int = -1  # fixed place in the ring (0 = top); -1: spread evenly
 
     @property
     def enabled(self) -> bool:
@@ -106,6 +109,8 @@ class RingMenu(QtWidgets.QWidget):
                     region = region.united(_disc(dot, DOT_RADIUS + 1))
         for index in range(len(self._fan())):
             region = region.united(_disc(self._fan_center(index), BUTTON_RADIUS + 1))
+        for point in self._free_places():
+            region = region.united(_disc(point, PLACEHOLDER_RADIUS + 1))
         self.setMask(region)
 
     # Geometry ---------------------------------------------------------------
@@ -114,7 +119,17 @@ class RingMenu(QtWidgets.QWidget):
         return QtCore.QPointF(self.width() / 2, self.height() / 2)
 
     def _ring_angle(self, index: int) -> float:
+        slot = self._entries[index].slot
+        if slot >= 0:
+            return _slot_angle(slot)
         return -math.pi / 2 + 2 * math.pi * index / max(1, len(self._entries))
+
+    def _free_places(self) -> list:
+        """Centers of the unused fixed places."""
+        used = {e.slot for e in self._entries}
+        if -1 in used:
+            return []
+        return [self._point(_slot_angle(s), RING_RADIUS) for s in range(SLOTS) if s not in used]
 
     def _point(self, angle: float, radius: float) -> QtCore.QPointF:
         center = self._center()
@@ -170,6 +185,10 @@ class RingMenu(QtWidgets.QWidget):
         painter.setPen(QtGui.QPen(c.border, 1))
         painter.setBrush(self._surface)
         painter.drawEllipse(center, CENTER_RADIUS, CENTER_RADIUS)
+        painter.setPen(QtCore.Qt.PenStyle.NoPen)
+        painter.setBrush(mix(c.muted_text, self._surface, 0.4))
+        for point in self._free_places():
+            painter.drawEllipse(point, PLACEHOLDER_RADIUS, PLACEHOLDER_RADIUS)
         for index, entry in enumerate(self._entries):
             hovered = self._hover == ("ring", index)
             # With a fan open, the other ring buttons step back (still clickable).
@@ -290,6 +309,10 @@ class RingMenu(QtWidgets.QWidget):
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt API
         self.closed.emit()
         super().closeEvent(event)
+
+
+def _slot_angle(slot: int) -> float:
+    return -math.pi / 2 + 2 * math.pi * slot / SLOTS
 
 
 def _fan_entries(entry: Entry) -> list:

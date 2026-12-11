@@ -68,7 +68,8 @@ Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon) ha
 
 **Ring menu**
 
-- Mouse button, **Edit ring menus…** (commands and submenus per situation), reset. The shortcut is shown here and changed on the General page.
+- Mouse button, **Edit ring menus…**, reset. The shortcut is shown here and changed on the General page.
+- The ring editor: on the left pick *All workbenches* or one workbench, then a situation (the first matching one wins; drag to sort) and set when it is shown. In the middle is the ring itself: drag commands from the list on the right onto a “+” or onto a button (on a command both become a fan), the ring has eight fixed places, so a button keeps its place when others are removed: drag it onto a free place to move it, onto another button to swap the two, or in and out of a fan; right-click to remove. In the ring menu, free places show as small dots. *+ Custom node* adds a button with a name and icon of your choice whose fan holds your favourite commands. Workbenches without a ring of their own get one with *Create ring from toolbars*.
 
 The ribbon and the ring menus are JSON files. The default files are in `freecad/NyroUI/resources/layout/` (`ribbon.json`, `ringmenu.json`) and are never changed. Your changes are stored under the same name in the folder `NyroUI` of FreeCAD's user data folder.
 

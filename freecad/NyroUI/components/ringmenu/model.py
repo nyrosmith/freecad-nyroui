@@ -13,8 +13,18 @@ JSON structure (resources/layout/ringmenu.json):
                "min_count"?: int, "max_count"?: int,  # number of selected elements
                "active_body"?: true|false,        # a PartDesign body is active
                "items": [ ITEM, ... ]}
-    ITEM    = {"command": id}                      # a FreeCAD command
-            | {"title", "items": [ {"command"}, ... ]}   # second level
+    ITEM    = {"command": id, "slot"?}             # a FreeCAD command
+            | {"title", "icon"?, "slot"?, "items": [ {"command"}, ... ]}   # second level (a fan)
+
+"slot" (0-7) is the fixed place of an item in the ring, clockwise from the
+top (0 top, 2 right, 4 bottom, 6 left), so items keep their place when others
+are removed. Items without one take free places: spread evenly if no item of
+the ring has a slot, else the free places in order. Items of a fan have no
+slot; a fan opens towards its button.
+
+"icon" of a submenu is the name of a bundled node icon (resources/icons/ring)
+or the path of an SVG file; without it the submenu shows its first command's
+icon.
 
 Which context is used: edit-mode contexts come first, then those of the
 active workbench, then those without "workbenches" (global). Within each of
@@ -30,24 +40,27 @@ without conditions.
 from dataclasses import dataclass, field
 from typing import Optional
 
+from ...command_ids import STANDARD_TOOLBARS
 from ...core.config import ConfigError, optional, require
 from ...core.context import SELECTION_KINDS, Situation
 
 MAX_ITEMS = 8
 
 
-@dataclass
+@dataclass(eq=False)  # editors find items by identity, two equal commands are still two items
 class RingItem:
     command: str = ""
     title: str = ""
     items: list = field(default_factory=list)
+    icon: str = ""
+    slot: Optional[int] = None  # place in the ring, items of a fan have none
 
     @property
     def is_submenu(self) -> bool:
         return not self.command
 
 
-@dataclass
+@dataclass(eq=False)
 class RingContext:
     id: str
     title: str
@@ -107,15 +120,52 @@ def _strings(data, key: str, where: str) -> list:
 def _parse_item(data, where: str, depth: int) -> RingItem:
     if not isinstance(data, dict):
         raise ConfigError("%s: item must be an object" % where)
+    slot = _slot(data, where, depth)
     if "command" in data:
-        return RingItem(command=require(data, "command", str, where))
+        return RingItem(command=require(data, "command", str, where), slot=slot)
     if depth > 0:
         raise ConfigError("%s: only two menu levels are supported" % where)
     children = require(data, "items", list, where)
     return RingItem(
         title=require(data, "title", str, where),
         items=[_parse_item(c, "%s/%d" % (where, n), depth + 1) for n, c in enumerate(children)],
+        icon=optional(data, "icon", str, "", where),
+        slot=slot,
     )
+
+
+def _slot(data, where: str, depth: int) -> Optional[int]:
+    value = data.get("slot")
+    if value is None:
+        return None
+    if depth > 0:
+        raise ConfigError("%s: items of a submenu have no slot" % where)
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value < MAX_ITEMS:
+        raise ConfigError("%s: 'slot' must be 0 to %d" % (where, MAX_ITEMS - 1))
+    return value
+
+
+def assign_slots(items: list) -> None:
+    """Gives every item of a ring a slot (see the module docstring)."""
+    taken = [i.slot for i in items if i.slot is not None]
+    if not taken:
+        for n, item in enumerate(items):
+            item.slot = round(n * MAX_ITEMS / len(items)) % MAX_ITEMS
+        return
+    free = [s for s in range(MAX_ITEMS) if s not in taken]
+    for item in items:
+        if item.slot is None:
+            item.slot = free.pop(0)
+    items.sort(key=lambda i: i.slot)
+
+
+def _ring_items(data: list, where: str) -> list:
+    items = [_parse_item(i, "%s/item %d" % (where, n), 0) for n, i in enumerate(data)]
+    slots = [i.slot for i in items if i.slot is not None]
+    if len(slots) != len(set(slots)):
+        raise ConfigError("%s: two items share a slot" % where)
+    assign_slots(items)
+    return items
 
 
 def _parse_context(data, where: str) -> RingContext:
@@ -135,7 +185,7 @@ def _parse_context(data, where: str) -> RingContext:
     return RingContext(
         id=cid,
         title=require(data, "title", str, where),
-        items=[_parse_item(i, "%s/item %d" % (where, n), 0) for n, i in enumerate(items)],
+        items=_ring_items(items, where),
         load=list(optional(data, "load", list, [], where)),
         edit_types=_strings(data, "edit_types", where),
         selection=selection,
@@ -173,9 +223,14 @@ def validate(data) -> dict:
 
 
 def _item_dict(item: RingItem) -> dict:
-    if not item.is_submenu:
-        return {"command": item.command}
-    return {"title": item.title, "items": [_item_dict(i) for i in item.items]}
+    data = {"command": item.command} if not item.is_submenu else {"title": item.title}
+    if item.slot is not None:
+        data["slot"] = item.slot
+    if item.is_submenu:
+        if item.icon:
+            data["icon"] = item.icon
+        data["items"] = [_item_dict(i) for i in item.items]
+    return data
 
 
 def to_dict(layout: RingLayout) -> dict:
@@ -198,6 +253,27 @@ def to_dict(layout: RingLayout) -> dict:
             data["max_count"] = ring.max_count
         if ring.active_body is not None:
             data["active_body"] = ring.active_body
-        data["items"] = [_item_dict(i) for i in ring.items]
+        data["items"] = [_item_dict(i) for i in sorted(ring.items, key=lambda i: i.slot if i.slot is not None else 0)]
         contexts.append(data)
     return {"contexts": contexts}
+
+
+def automatic_context(context_id: str, workbench: str, title: str, toolbar_items: dict) -> RingContext:
+    """General ring of a workbench built from its own toolbars, as a start for
+    workbenches without a ring of their own: one fan per toolbar, or the
+    commands themselves if the workbench has a single toolbar."""
+    toolbars = []
+    for toolbar, commands in toolbar_items.items():
+        if toolbar in STANDARD_TOOLBARS:
+            continue
+        commands = [c for c in commands if c != "Separator"]
+        if commands:
+            toolbars.append((toolbar, commands))
+    if len(toolbars) == 1:
+        items = [RingItem(command=c) for c in toolbars[0][1][:MAX_ITEMS]]
+    else:
+        items = [RingItem(title=name, items=[RingItem(command=c) for c in commands])
+                 for name, commands in toolbars[:MAX_ITEMS]]
+    assign_slots(items)
+    return RingContext(id=context_id, title=title, items=items, load=[workbench],
+                       workbenches=[workbench], selection="none")

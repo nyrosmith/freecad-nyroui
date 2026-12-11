@@ -60,7 +60,12 @@ class RingMenuComponent(QtCore.QObject):
             return
         commands.ensure_loaded(ring.load)
         colors = palette.current()
-        entries = [e for e in (self._entry(item, colors) for item in ring.items) if e is not None]
+        entries = []
+        for item in ring.items:
+            entry = self._entry(item, colors)
+            if entry is not None:
+                entry.slot = item.slot if item.slot is not None else -1
+                entries.append(entry)
         if not entries:
             return
         trigger_key = _shortcut_key() if from_shortcut else 0
@@ -76,7 +81,8 @@ class RingMenuComponent(QtCore.QObject):
             children = [e for e in (self._entry(child, colors) for child in item.items) if e is not None]
             if not children:
                 return None
-            return Entry(translate(item.title), children[0].icon, children=children)
+            icon = icons.node_icon(item.icon, colors.text) if item.icon else QtGui.QIcon()
+            return Entry(translate(item.title), children[0].icon if icon.isNull() else icon, children=children)
         actions = commands.actions(item.command)
         if not actions:
             return None
