@@ -14,8 +14,8 @@ from ..core import context, mainwindow, palette, settings
 
 class Metrics:
     """Sizes of the pills. Docked, the tree is a quiet list; in the overlay
-    the pills float over the model, so they are larger, further apart and
-    get a solid surface (see FLOATING)."""
+    the pills float over the model: same sizes, plus a translucent surface so
+    they read over the model without hiding it (see FLOATING)."""
 
     def __init__(self, radius, padding, gap, inner, icon, font_scale, surface):
         self.radius = radius  # corner radius of a pill
@@ -28,7 +28,7 @@ class Metrics:
 
 
 QUIET = Metrics(radius=4, padding=8, gap=1, inner=2, icon=14, font_scale=0.92, surface=0.0)
-FLOATING = Metrics(radius=7, padding=18, gap=3, inner=4, icon=16, font_scale=1.0, surface=0.88)
+FLOATING = Metrics(radius=4, padding=8, gap=1, inner=2, icon=14, font_scale=0.92, surface=0.6)
 
 ACTIVE_BAR = 4  # width of the accent bar of the active body/part
 SCOPE_BAR = 2  # width of the accent edge of items inside the active body/part
@@ -125,7 +125,7 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         # In edit: a lighter fill but a heavier, dashed edge, so it differs from a selection.
         self._edit_fill = _alpha(strong, 0.14)
         self._edit_frame = strong
-        # Floating: a solid surface under every pill, so it reads over the model.
+        # Floating: a translucent surface under every pill, so it reads over the model.
         self._surface = _alpha(palette.elevated(colors), self._m.surface) if self._m.surface else None
         if self._surface is not None:
             self._frame = _alpha(colors.text, 0.14)
