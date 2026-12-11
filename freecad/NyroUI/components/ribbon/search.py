@@ -200,6 +200,7 @@ class SearchField(QtWidgets.QLineEdit):
         origin = self.mapToGlobal(QtCore.QPoint(self.width() - width, self.height() + 2))
         self._popup.move(origin)
         self._popup.show()
+        self._popup.move(origin)  # X11: the first move before show can be lost
         self._popup.raise_()
 
     def _run(self, row: int) -> None:
