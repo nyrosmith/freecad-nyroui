@@ -15,7 +15,7 @@ Layout while active:
 - FreeCAD's overlay title bar (panel name and buttons) is kept hidden; Nyro
   UI arranges the panels itself.
 - The tree's scroll bar is hidden (FreeCAD's default in the overlay) and shown
-  as a thin bar while the mouse is over the tree or it scrolls.
+  as a thin bar while it scrolls.
 Other panels that are docked and visible are added to the overlay of their
 dock area as before.
 """
@@ -102,8 +102,9 @@ class _TitleBarHider(QtCore.QObject):
 
 
 class _ScrollBarPeek(QtCore.QObject):
-    """Shows the hidden scroll bar of the model tree as a thin bar while the
-    mouse is over the tree or while it scrolls. FreeCAD hides the bar in the
+    """Shows the hidden scroll bar of the model tree as a thin bar while it
+    scrolls (the panel is wider than its items, so a permanent bar would
+    stand apart from them). FreeCAD hides the bar in the
     overlay with a stylesheet and sets that again whenever the overlay state
     changes; the thin style is put back after each such change."""
 
@@ -147,16 +148,14 @@ class _ScrollBarPeek(QtCore.QObject):
 
     def _update(self, tree, scrolling: bool = False) -> None:
         bar = tree.verticalScrollBar()
-        show = scrolling or self._hide_timer.isActive() or tree.underMouse()
+        show = scrolling or self._hide_timer.isActive()
         wanted = self._style if show else "*{width:0}"
         if bar.styleSheet() != wanted:
             bar.setStyleSheet(wanted)
 
     def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
         kind = event.type()
-        if kind in (QtCore.QEvent.Type.Enter, QtCore.QEvent.Type.Leave):
-            QtCore.QTimer.singleShot(0, self._update_all)
-        elif kind == QtCore.QEvent.Type.StyleChange and isinstance(watched, QtWidgets.QScrollBar):
+        if kind == QtCore.QEvent.Type.StyleChange and isinstance(watched, QtWidgets.QScrollBar):
             # FreeCAD set its own style again; ours follows after its change.
             QtCore.QTimer.singleShot(0, self._update_all)
         return False
@@ -212,6 +211,10 @@ class Overlay:
         # The tree floats: its overlay stays transparent on hover. The right
         # overlay is a solid card (property view and tasks), always shown.
         self._changes.set(OVERLAY_BASE + "OverlayLeft", "Boolean", "Transparent", True)
+        # A little room around the tree, so it does not stick to the window edge
+        # (FreeCAD: Offset1 = top, Offset3 = side).
+        self._changes.set(OVERLAY_BASE + "OverlayLeft", "Integer", "Offset1", 6)
+        self._changes.set(OVERLAY_BASE + "OverlayLeft", "Integer", "Offset3", 8)
         self._changes.set(OVERLAY_BASE + "OverlayRight", "Boolean", "Transparent", False)
         self._changes.set(OVERLAY_BASE + "OverlayRight", "Boolean", "TaskShow", False)
         for overlay in AREA_TO_OVERLAY.values():

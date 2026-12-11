@@ -55,6 +55,21 @@ def current() -> Colors:
     )
 
 
+def elevated(colors: Colors) -> QtGui.QColor:
+    """Surface of things that float over the 3D view (overlay card, tree
+    pills). Raised surfaces are lighter than what is below them: in dark
+    themes a step towards the text color, in light themes the base color
+    (white), since the window color is close to the 3D view's background."""
+    if colors.is_dark:
+        return _mix(colors.window, colors.text, 0.09)
+    return mainwindow.main_window().palette().color(QtGui.QPalette.ColorRole.Base)
+
+
+def mix(a: QtGui.QColor, b: QtGui.QColor, t: float) -> QtGui.QColor:
+    """a moved by the fraction t towards b."""
+    return _mix(a, b, t)
+
+
 THEMES = "User parameter:BaseApp/Preferences/Themes"
 
 

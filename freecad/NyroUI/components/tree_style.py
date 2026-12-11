@@ -12,17 +12,29 @@ from PySide import QtCore, QtGui, QtWidgets
 
 from ..core import context, mainwindow, palette, settings
 
-FRAME_RADIUS = 4
-FRAME_PADDING = 8  # added to the content width
-VERTICAL_GAP = 1  # free pixels above and below each frame
-INNER_PADDING = 2  # between frame and content, top and bottom
+class Metrics:
+    """Sizes of the pills. Docked, the tree is a quiet list; in the overlay
+    the pills float over the model, so they are larger, further apart and
+    get a solid surface (see FLOATING)."""
+
+    def __init__(self, radius, padding, gap, inner, icon, font_scale, surface):
+        self.radius = radius  # corner radius of a pill
+        self.padding = padding  # added to the content width
+        self.gap = gap  # free pixels above and below each pill
+        self.inner = inner  # between pill and content, top and bottom
+        self.icon = icon
+        self.font_scale = font_scale
+        self.surface = surface  # opacity of the solid surface under each pill, 0 = none
+
+
+QUIET = Metrics(radius=4, padding=8, gap=1, inner=2, icon=14, font_scale=0.92, surface=0.0)
+FLOATING = Metrics(radius=7, padding=18, gap=3, inner=4, icon=16, font_scale=1.0, surface=0.88)
+
 ACTIVE_BAR = 4  # width of the accent bar of the active body/part
 SCOPE_BAR = 2  # width of the accent edge of items inside the active body/part
 ACTIVE_KINDS = ("pdbody", "part")
-ICON_SIZE = 14
 INDENTATION = 20  # per level; FreeCAD uses 12
 CHEVRON_GAP = 4  # free space between the chevron/line and the pill
-FONT_SCALE = 0.92
 STATE = QtWidgets.QStyle.StateFlag
 # The view paints hover and selection across the whole row before the delegate
 # runs; this keeps that row band transparent so only the frame shows them. The
@@ -89,9 +101,11 @@ def _alpha(color: QtGui.QColor, opacity: float) -> QtGui.QColor:
 
 
 class _FrameDelegate(QtWidgets.QStyledItemDelegate):
-    def __init__(self, original: QtWidgets.QAbstractItemDelegate, colors: palette.Colors, parent):
+    def __init__(self, original: QtWidgets.QAbstractItemDelegate, colors: palette.Colors,
+                 metrics: Metrics, parent):
         super().__init__(parent)
         self._original = original
+        self._m = metrics
         self.set_colors(colors)
 
     def set_colors(self, colors: palette.Colors) -> None:
@@ -111,6 +125,10 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         # In edit: a lighter fill but a heavier, dashed edge, so it differs from a selection.
         self._edit_fill = _alpha(strong, 0.14)
         self._edit_frame = strong
+        # Floating: a solid surface under every pill, so it reads over the model.
+        self._surface = _alpha(palette.elevated(colors), self._m.surface) if self._m.surface else None
+        if self._surface is not None:
+            self._frame = _alpha(colors.text, 0.14)
 
     @property
     def original(self) -> QtWidgets.QAbstractItemDelegate:
@@ -118,14 +136,13 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
 
     # Painting -----------------------------------------------------------------
 
-    @staticmethod
-    def _compact(option) -> QtWidgets.QStyleOptionViewItem:
+    def _compact(self, option) -> QtWidgets.QStyleOptionViewItem:
         compact = QtWidgets.QStyleOptionViewItem(option)
         font = QtGui.QFont(option.font)
-        font.setPointSizeF(font.pointSizeF() * FONT_SCALE)
+        font.setPointSizeF(font.pointSizeF() * self._m.font_scale)
         compact.font = font
         compact.fontMetrics = QtGui.QFontMetrics(font)
-        compact.decorationSize = QtCore.QSize(ICON_SIZE, ICON_SIZE)
+        compact.decorationSize = QtCore.QSize(self._m.icon, self._m.icon)
         return compact
 
     def paint(self, painter, option, index) -> None:
@@ -133,18 +150,19 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
             self._original.paint(painter, option, index)
             return
         option = self._compact(option)
-        if not index.parent().isValid():
-            # The document: a heading without a pill.
+        if not index.parent().isValid() and self._surface is None:
+            # The document: a heading without a pill (floating: with one,
+            # otherwise it would not read over the model).
             self._paint_plain(painter, option, index)
             return
         active, inside = _active_state(index)
         editing = _is_in_edit(index)
         lead = ACTIVE_BAR + 2 if active else 0  # room for the accent bar
-        content = self._original.sizeHint(option, index).width() + FRAME_PADDING + lead
+        content = self._original.sizeHint(option, index).width() + self._m.padding + lead
         frame = QtCore.QRect(option.rect)
         frame.setLeft(option.rect.left() + CHEVRON_GAP)
         frame.setWidth(min(content, option.rect.width() - CHEVRON_GAP - 2))
-        frame.adjust(0, VERTICAL_GAP, 0, -VERTICAL_GAP)
+        frame.adjust(0, self._m.gap, 0, -self._m.gap)
 
         selected = bool(option.state & STATE.State_Selected)
         hover = bool(option.state & STATE.State_MouseOver)
@@ -164,9 +182,15 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         pen = QtGui.QPen(border, 1.5 if editing and not selected else 1)
         if editing and not selected:
             pen.setStyle(QtCore.Qt.PenStyle.DashLine)
+        shape = QtCore.QRectF(frame).adjusted(0.5, 0.5, -0.5, -0.5)
+        radius = self._m.radius
+        if self._surface is not None:
+            painter.setPen(QtCore.Qt.PenStyle.NoPen)
+            painter.setBrush(self._surface)
+            painter.drawRoundedRect(shape, radius, radius)
         painter.setPen(pen)
         painter.setBrush(fill)
-        painter.drawRoundedRect(QtCore.QRectF(frame).adjusted(0.5, 0.5, -0.5, -0.5), FRAME_RADIUS, FRAME_RADIUS)
+        painter.drawRoundedRect(shape, radius, radius)
         if active:
             # The body/part new features go into: an accent bar along the pill's left edge.
             bar = QtCore.QRectF(frame.left() + 2, frame.top() + 3, ACTIVE_BAR, frame.height() - 6)
@@ -184,7 +208,7 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         # FreeCAD draws icon and text, without its own full-width highlight.
         inner = QtWidgets.QStyleOptionViewItem(option)
         inner.state &= ~(STATE.State_Selected | STATE.State_MouseOver | STATE.State_HasFocus)
-        inner.rect = frame.adjusted(FRAME_PADDING // 2 + lead, 0, 0, 0)
+        inner.rect = frame.adjusted(self._m.padding // 2 + lead, 0, 0, 0)
         self._original.paint(painter, inner, index)
 
     def _paint_plain(self, painter, option, index) -> None:
@@ -197,9 +221,9 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
             return self._original.sizeHint(option, index)
         option = self._compact(option)
         size = self._original.sizeHint(option, index)
-        content = max(option.fontMetrics.height(), ICON_SIZE)
+        content = max(option.fontMetrics.height(), self._m.icon)
         return QtCore.QSize(
-            size.width() + FRAME_PADDING + CHEVRON_GAP, content + 2 * (INNER_PADDING + VERTICAL_GAP)
+            size.width() + self._m.padding + CHEVRON_GAP, content + 2 * (self._m.inner + self._m.gap)
         )
 
     # Editing stays FreeCAD's ----------------------------------------------------
@@ -288,7 +312,9 @@ class TreeStyle:
         for tree in mainwindow.model_trees():
             if tree in styled:
                 continue
-            delegate = _FrameDelegate(tree.itemDelegate(), colors, tree)
+            # In the overlay the tree floats over the model (see overlay.py).
+            metrics = FLOATING if settings.overlay_enabled() else QUIET
+            delegate = _FrameDelegate(tree.itemDelegate(), colors, metrics, tree)
             sheet = tree.styleSheet()
             tree.setItemDelegate(delegate)
             tree.setStyleSheet((sheet + "\n" if sheet else "") + NO_ROW_BAND)

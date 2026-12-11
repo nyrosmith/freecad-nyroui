@@ -22,8 +22,9 @@
 - Fixed: clicking into the search logged "Cannot find icon: Test1"
 - Fixed: overlay panels lost their transparent style when a theme addon's overlay stylesheet was missing; the Nyro UI theme now selects FreeCAD's overlay stylesheet while active
 - Overlay: the model tree gets the full height on the left and stays transparent when the mouse is over it; FreeCAD's title bar with panel name and buttons no longer appears
-- Overlay: properties and tasks share one card on the right with the buttons Data, View and Tasks; the card switches to Tasks while a task runs. Tree and property view become separate panels while Nyro UI is active (FreeCAD's "independent" tree mode); switching back restores FreeCAD's combined Model panel
-- Overlay: the model tree's scroll bar appears only while the mouse is over the tree or it scrolls
+- Overlay: tree items float over the model as larger pills on a solid surface, with a small gap to the window edge
+- Overlay: properties and tasks share one floating card on the right (rounded, with a gap to the edges and a soft shadow) with the buttons Data, View and Tasks; the card switches to Tasks while a task runs. Tree and property view become separate panels while Nyro UI is active (FreeCAD's "independent" tree mode); switching back restores FreeCAD's combined Model panel
+- Overlay: the model tree's scroll bar appears only while it scrolls
 - Fixed: the property view in the overlay was invisible unless the mouse was over it
 
 ## 1.1.0 – 2026-12-08
