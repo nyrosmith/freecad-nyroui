@@ -138,3 +138,55 @@ def shortcut_help_shown() -> bool:
 
 def set_shortcut_help_shown(value: bool) -> None:
     _set_bool("ShortcutHelpShown", value)
+
+
+# Profile (export/import between computers) -----------------------------------------
+
+# Options that describe how the user wants the interface. Not included: whether
+# Nyro UI is on (Enabled) and one-time state such as ShortcutHelpShown.
+PROFILE_OPTIONS = {
+    "AutoHide": bool,
+    "ButtonSize": str,
+    "Overlay": bool,
+    "RingMouseButton": str,
+    "ShowLabels": bool,
+    "ShowUnpinned": bool,
+    "Theme": str,
+    "Timeline": bool,
+    "TreeStyle": bool,
+}
+
+
+def profile_values() -> dict:
+    """The profile options the user has set (unset ones keep their default)."""
+    group = _group()
+    values = {}
+    for name, kind in PROFILE_OPTIONS.items():
+        if kind is bool and name in group.GetBools():
+            values[name] = group.GetBool(name)
+        elif kind is str and name in group.GetStrings():
+            values[name] = group.GetString(name)
+    return values
+
+
+def validate_profile_values(values) -> dict:
+    """Known options with the right type; anything else is dropped."""
+    if not isinstance(values, dict):
+        raise ValueError("settings must be an object")
+    return {k: v for k, v in values.items() if k in PROFILE_OPTIONS and type(v) is PROFILE_OPTIONS[k]}
+
+
+def set_profile_values(values: dict) -> None:
+    """Replaces all profile options: given ones are set, the others reset."""
+    reset_profile_values()
+    for name, value in validate_profile_values(values).items():
+        (_set_bool if PROFILE_OPTIONS[name] is bool else _set_str)(name, value)
+
+
+def reset_profile_values() -> None:
+    group = _group()
+    for name, kind in PROFILE_OPTIONS.items():
+        if kind is bool:
+            group.RemBool(name)
+        else:
+            group.RemString(name)

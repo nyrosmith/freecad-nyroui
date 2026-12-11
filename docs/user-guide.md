@@ -50,13 +50,14 @@ Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon) ha
 - Turn Nyro UI on or off
 - Theme: automatic, dark, light or off; overlay panels and timeline on or off
 - All shortcuts: switching interfaces, command search, ring menu (checked for conflicts)
+- Profile: export and import the whole setup (settings, ribbon layout, ring menus, shortcuts) as one `.nyroui` file, e.g. for another computer; on import you choose which parts to take over. *Reset everything…* returns all of it to the defaults
 - Recovery: restore the original interface
 
 **Ribbon**
 
 - Default button size, button labels, unpinned commands when there is room, auto-hide
 - **Edit layout…** (also *Customize ribbon…* in the ribbon's context menu and the Tools menu): order of tabs, groups and commands; hide tabs and groups; button size per tab, group and command; pin commands (always visible) or move them into the menu behind the group title; custom groups with any commands
-- Import, export and reset the layout
+- Reset the layout
 
 **Ring menu**
 

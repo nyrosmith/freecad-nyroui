@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: MIT
 """Nyro UI pages in FreeCAD's preferences dialog (group "Nyro UI").
 
-Three pages: General (on/off, appearance, all shortcuts, recovery), Ribbon
+Three pages: General (on/off, appearance, all shortcuts, profile, recovery), Ribbon
 (display and layout) and Ring menu. FreeCAD calls saveSettings() of every
 page it created; the changes are applied once afterwards (_apply_later).
 """
+
+import weakref
 
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
@@ -14,6 +16,7 @@ from ..components.ribbon import component as ribbon_component
 from ..components.ringmenu import component as ringmenu_component
 from ..core import commands, settings
 from ..core.i18n import QT_TRANSLATE_NOOP, translate
+from . import profile
 
 SIZE_LABELS = (
     ("large", QT_TRANSLATE_NOOP("NyroUI", "Large")),
@@ -123,6 +126,19 @@ def _shortcut_text(command_id: str) -> str:
 
 # Pages ------------------------------------------------------------------------------
 
+# Pages that are open in the preferences dialog: after a profile import or a
+# reset they show the new values, otherwise OK would save the old ones again.
+_open_pages = weakref.WeakSet()
+
+
+def _reload_open_pages() -> None:
+    for page in list(_open_pages):
+        try:
+            page.loadSettings()
+        except RuntimeError:
+            pass  # dialog already closed
+
+
 class _Page:
     """Common layout of a page: titled groups whose label columns line up.
     FreeCAD calls loadSettings()/saveSettings() and shows self.form."""
@@ -130,6 +146,7 @@ class _Page:
     title = ""
 
     def __init__(self, parent=None):
+        _open_pages.add(self)
         self.form = QtWidgets.QWidget(parent)
         self.form.setWindowTitle(translate(self.title))
         self._layout = QtWidgets.QVBoxLayout(self.form)
@@ -205,6 +222,43 @@ class _Page:
         return answer == QtWidgets.QMessageBox.StandardButton.Yes
 
 
+def _profile_filter() -> str:
+    return translate("Nyro UI profile (*.%s)") % profile.EXTENSION
+
+
+class _ImportDialog(QtWidgets.QDialog):
+    """Which parts of a profile to import; all that the file contains by default."""
+
+    def __init__(self, data: dict, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(translate("Import profile"))
+        layout = QtWidgets.QVBoxLayout(self)
+        layout.addWidget(QtWidgets.QLabel(translate("Replace these parts with the ones from the file:"), self))
+        self._boxes = {}
+        for section, label in profile.SECTIONS:
+            box = QtWidgets.QCheckBox(translate(label), self)
+            box.setChecked(section in data)
+            box.setEnabled(section in data)
+            if section not in data:
+                box.setToolTip(translate("Not contained in the file"))
+            layout.addWidget(box)
+            self._boxes[section] = box
+        buttons = QtWidgets.QDialogButtonBox(
+            QtWidgets.QDialogButtonBox.StandardButton.Ok | QtWidgets.QDialogButtonBox.StandardButton.Cancel, self
+        )
+        buttons.button(QtWidgets.QDialogButtonBox.StandardButton.Ok).setText(translate("Import"))
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    @classmethod
+    def choose(cls, data: dict, parent) -> list:
+        dialog = cls(data, parent)
+        if not dialog.exec():
+            return []
+        return [section for section, box in dialog._boxes.items() if box.isChecked()]
+
+
 class NyroUIPrefsGeneral(_Page):
     """On/off, appearance, all Nyro UI shortcuts, recovery."""
 
@@ -244,6 +298,17 @@ class NyroUIPrefsGeneral(_Page):
         self.ring_shortcut = ShortcutField(ids.RING_MENU, self.form)
         self.ring_shortcut.add_to(form, translate("Ring menu:"))
 
+        form = self._group(translate("Profile"))
+        form.addRow("", self._note(
+            translate("Settings, ribbon layout, ring menus and shortcuts as one file, "
+                      "e.g. to use the same setup on another computer.")
+        ))
+        form.addRow("", self._buttons((
+            (QT_TRANSLATE_NOOP("NyroUI", "Export profile..."), self._export_profile),
+            (QT_TRANSLATE_NOOP("NyroUI", "Import profile..."), self._import_profile),
+            (QT_TRANSLATE_NOOP("NyroUI", "Reset everything..."), self._reset_everything),
+        )))
+
         form = self._group(translate("Recovery"))
         form.addRow("", self._note(
             translate("If the interface is in an unusable state: turns Nyro UI off and shows "
@@ -271,6 +336,49 @@ class NyroUIPrefsGeneral(_Page):
         self.search_shortcut.save()
         self.ring_shortcut.save()
         _apply_later(self.enabled.isChecked())
+
+    def _export_profile(self) -> None:
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(
+            self.form, translate("Export profile"), "nyroui-profile." + profile.EXTENSION, _profile_filter()
+        )
+        if not path:
+            return
+        try:
+            profile.export_to(path)
+        except OSError as exc:
+            QtWidgets.QMessageBox.warning(self.form, translate("Export failed"), str(exc))
+
+    def _import_profile(self) -> None:
+        path, _ = QtWidgets.QFileDialog.getOpenFileName(
+            self.form, translate("Import profile"), "", _profile_filter()
+        )
+        if not path:
+            return
+        try:
+            data = profile.read(path)
+        except (OSError, ValueError) as exc:
+            QtWidgets.QMessageBox.warning(self.form, translate("Import failed"), str(exc))
+            return
+        sections = _ImportDialog.choose(data, self.form)
+        if not sections:
+            return
+        skipped = profile.apply(data, sections)
+        _reload_open_pages()
+        mode.instance().reload()
+        if skipped:
+            QtWidgets.QMessageBox.information(
+                self.form, translate("Import profile"),
+                translate("These shortcuts were not changed because other commands use them: %s")
+                % ", ".join(skipped),
+            )
+
+    def _reset_everything(self) -> None:
+        if self._confirm(translate("Reset everything"),
+                         translate("Reset all Nyro UI settings, the ribbon layout, the ring menus and the "
+                                   "shortcuts to their defaults?")):
+            profile.reset_all()
+            _reload_open_pages()
+            mode.instance().reload()
 
     def _restore_original(self) -> None:
         mode.instance().restore_original()
@@ -301,10 +409,8 @@ class NyroUIPrefsRibbon(_Page):
             translate("Order and contents of tabs, groups and commands. Tip: right-click a group "
                       "or command in the ribbon to edit it directly.")
         ))
-        form.addRow(translate("Layout file:"), self._buttons((
-            (QT_TRANSLATE_NOOP("NyroUI", "Import..."), self._import_layout),
-            (QT_TRANSLATE_NOOP("NyroUI", "Export..."), self._export_layout),
-            (QT_TRANSLATE_NOOP("NyroUI", "Reset to default"), self._reset_layout),
+        form.addRow("", self._buttons((
+            (QT_TRANSLATE_NOOP("NyroUI", "Reset layout to default"), self._reset_layout),
         )))
 
     def loadSettings(self):  # noqa: N802 - FreeCAD API
@@ -325,31 +431,6 @@ class NyroUIPrefsRibbon(_Page):
 
         if LayoutEditor(self.form).exec():
             mode.instance().reload()
-
-    def _import_layout(self) -> None:
-        path, _ = QtWidgets.QFileDialog.getOpenFileName(
-            self.form, translate("Import ribbon layout"), "", translate("Ribbon layout (*.json)")
-        )
-        if not path:
-            return
-        try:
-            ribbon_component.store().import_from(path)
-        except (OSError, ValueError) as exc:
-            QtWidgets.QMessageBox.warning(self.form, translate("Import failed"), str(exc))
-            return
-        mode.instance().reload()
-
-    def _export_layout(self) -> None:
-        path, _ = QtWidgets.QFileDialog.getSaveFileName(
-            self.form, translate("Export ribbon layout"), "ribbon.json", translate("Ribbon layout (*.json)")
-        )
-        if not path:
-            return
-        store = ribbon_component.store()
-        try:
-            store.export_to(path, store.load())
-        except OSError as exc:
-            QtWidgets.QMessageBox.warning(self.form, translate("Export failed"), str(exc))
 
     def _reset_layout(self) -> None:
         if self._confirm(translate("Reset ribbon layout"),

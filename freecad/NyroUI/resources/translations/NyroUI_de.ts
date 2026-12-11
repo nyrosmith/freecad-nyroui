@@ -64,6 +64,22 @@
       <translation>Befehle aller Arbeitsbereiche laden</translation>
     </message>
     <message>
+      <source>Settings</source>
+      <translation>Einstellungen</translation>
+    </message>
+    <message>
+      <source>Ribbon layout</source>
+      <translation>Ribbon-Layout</translation>
+    </message>
+    <message>
+      <source>Ring menus</source>
+      <translation>Ring-Menüs</translation>
+    </message>
+    <message>
+      <source>Shortcuts</source>
+      <translation>Tastenkürzel</translation>
+    </message>
+    <message>
       <source>Move up</source>
       <translation>Nach oben</translation>
     </message>
@@ -200,8 +216,20 @@
       <translation>keins</translation>
     </message>
     <message>
+      <source>Nyro UI profile (*.%s)</source>
+      <translation>Nyro-UI-Profil (*.%s)</translation>
+    </message>
+    <message>
       <source>Default</source>
       <translation>Standard</translation>
+    </message>
+    <message>
+      <source>Import profile</source>
+      <translation>Profil importieren</translation>
+    </message>
+    <message>
+      <source>Import</source>
+      <translation>Importieren</translation>
     </message>
     <message>
       <source>Nyro UI</source>
@@ -260,10 +288,6 @@
       <translation>Unter der 3D-Ansicht:</translation>
     </message>
     <message>
-      <source>Shortcuts</source>
-      <translation>Tastenkürzel</translation>
-    </message>
-    <message>
       <source>Switch interfaces:</source>
       <translation>Oberfläche wechseln:</translation>
     </message>
@@ -276,8 +300,24 @@
       <translation>Ringmenü:</translation>
     </message>
     <message>
+      <source>Profile</source>
+      <translation>Profil</translation>
+    </message>
+    <message>
       <source>Recovery</source>
       <translation>Wiederherstellung</translation>
+    </message>
+    <message>
+      <source>Export profile</source>
+      <translation>Profil exportieren</translation>
+    </message>
+    <message>
+      <source>Reset everything</source>
+      <translation>Alles zurücksetzen</translation>
+    </message>
+    <message>
+      <source>Reset all Nyro UI settings, the ribbon layout, the ring menus and the shortcuts to their defaults?</source>
+      <translation>Alle Nyro-UI-Einstellungen, das Ribbon-Layout, die Ring-Menüs und die Tastenkürzel auf die Standardwerte zurücksetzen?</translation>
     </message>
     <message>
       <source>Display</source>
@@ -312,22 +352,6 @@
       <translation>Layout</translation>
     </message>
     <message>
-      <source>Layout file:</source>
-      <translation>Layout-Datei:</translation>
-    </message>
-    <message>
-      <source>Import ribbon layout</source>
-      <translation>Ribbon-Layout importieren</translation>
-    </message>
-    <message>
-      <source>Ribbon layout (*.json)</source>
-      <translation>Ribbon-Layout (*.json)</translation>
-    </message>
-    <message>
-      <source>Export ribbon layout</source>
-      <translation>Ribbon-Layout exportieren</translation>
-    </message>
-    <message>
       <source>Reset ribbon layout</source>
       <translation>Ribbon-Layout zurücksetzen</translation>
     </message>
@@ -356,6 +380,14 @@
       <translation>Alle Änderungen an den Ringmenüs verwerfen und die Standard-Ringmenüs verwenden?</translation>
     </message>
     <message>
+      <source>Replace these parts with the ones from the file:</source>
+      <translation>Diese Teile durch die aus der Datei ersetzen:</translation>
+    </message>
+    <message>
+      <source>Settings, ribbon layout, ring menus and shortcuts as one file, e.g. to use the same setup on another computer.</source>
+      <translation>Einstellungen, Ribbon-Layout, Ring-Menüs und Tastenkürzel als eine Datei, z. B. um dasselbe Setup auf einem anderen Rechner zu nutzen.</translation>
+    </message>
+    <message>
       <source>If the interface is in an unusable state: turns Nyro UI off and shows the menu bar and all standard toolbars again.</source>
       <translation>Falls die Oberfläche unbenutzbar ist: schaltet Nyro UI aus und zeigt Menüleiste und alle Standard-Werkzeugleisten wieder an.</translation>
     </message>
@@ -368,32 +400,44 @@
       <translation>Bereits verwendet von: %s. Das Tastenkürzel wird nicht geändert.</translation>
     </message>
     <message>
-      <source>Import failed</source>
-      <translation>Import fehlgeschlagen</translation>
+      <source>Not contained in the file</source>
+      <translation>Nicht in der Datei enthalten</translation>
     </message>
     <message>
       <source>Export failed</source>
       <translation>Export fehlgeschlagen</translation>
     </message>
     <message>
+      <source>Import failed</source>
+      <translation>Import fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>These shortcuts were not changed because other commands use them: %s</source>
+      <translation>Diese Tastenkürzel wurden nicht geändert, weil andere Befehle sie verwenden: %s</translation>
+    </message>
+    <message>
       <source>change under General</source>
       <translation>änderbar unter Allgemein</translation>
+    </message>
+    <message>
+      <source>Export profile...</source>
+      <translation>Profil exportieren...</translation>
+    </message>
+    <message>
+      <source>Import profile...</source>
+      <translation>Profil importieren...</translation>
+    </message>
+    <message>
+      <source>Reset everything...</source>
+      <translation>Alles zurücksetzen...</translation>
     </message>
     <message>
       <source>Edit layout...</source>
       <translation>Layout bearbeiten...</translation>
     </message>
     <message>
-      <source>Import...</source>
-      <translation>Importieren...</translation>
-    </message>
-    <message>
-      <source>Export...</source>
-      <translation>Exportieren...</translation>
-    </message>
-    <message>
-      <source>Reset to default</source>
-      <translation>Auf Standard zurücksetzen</translation>
+      <source>Reset layout to default</source>
+      <translation>Layout zurücksetzen</translation>
     </message>
     <message>
       <source>Edit ring menus...</source>

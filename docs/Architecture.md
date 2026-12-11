@@ -66,7 +66,9 @@ Two separate kinds of configuration:
 - **Settings** (on/off, theme, sizes, auto-hide, overlay, timeline, ring menu mouse button): FreeCAD parameters under `User parameter:BaseApp/Preferences/Mod/NyroUI` (`core/settings.py`).
 - **Layout data** (contents of ribbon and ring menus): one JSON file per section (`core/config.py`). Each section has a default file `resources/layout/<section>.json`, which is never changed, and optionally a complete user copy `<UserAppData>/NyroUI/<section>.json`. Each component provides the validator for its section; an invalid user file leads to a warning and the default layout.
 
-Reset deletes the user copy. Import validates the file before using it.
+Reset deletes the user copy.
+
+**Profile** (`prefs/profile.py`): settings, both layout sections and the shortcuts of the Nyro UI commands in one JSON file (`format: nyroui-profile`). Not included: on/off and one-time state (`settings.PROFILE_OPTIONS`). A layout section without user changes is exported as `null`, so importing it resets to the bundled default and keeps following its updates. Import validates every section before anything is written; shortcuts already used by other commands are skipped. Open preference pages reload their values afterwards, otherwise OK would save the old ones again.
 
 ## Ribbon flow
 

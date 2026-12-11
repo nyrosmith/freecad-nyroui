@@ -14,6 +14,7 @@
 - Model tree: each item in a quiet frame sized to its content, hover and selection inside the frame instead of across the row; lines connect items with their parent in the Nyro UI theme. New setting on the General page
 - Model tree: the active body or part has an accent bar in FreeCAD's theme accent color, the items inside it a thin accent edge; replaces FreeCAD's green highlight while the tree style is on
 - Model tree: the object in edit has a dashed accent frame, selection uses the theme accent, the document is shown as a heading
+- Profile: export and import the whole setup (settings, ribbon layout, ring menus, shortcuts) as one file, choosing which parts to import; "Reset everything" on the General page. Replaces the ribbon-only import/export
 - Layout editor: live preview of the selected tab above the list; clicking a group or command in it selects it for editing, dragging moves it
 - Settings: short option names with the details in tooltips, overlay and timeline in their own group, "Edit layout..." as the main button of the ribbon page
 - "Customize ribbon..." from the ribbon's context menu opens the layout editor at the right-clicked group or command
