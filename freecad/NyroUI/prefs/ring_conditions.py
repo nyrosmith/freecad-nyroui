@@ -62,7 +62,7 @@ UNSUITABLE = {
     "Std_TreeMultiDocument",
     # Files and document
     "Std_New", "Std_Open", "Std_OpenGroup", "Std_RecentFiles", "Std_RecentMacros", "Std_SaveAs", "Std_SaveAll",
-    "Std_SaveCopy", "Std_SaveGroup", "Std_Revert", "Std_MergeProjects", "Std_Import", "Std_Export", "Std_Print",
+    "Std_SaveCopy", "Std_SaveGroup", "Std_Revert", "Std_MergeProjects", "Std_Import", "Std_Print",
     "Std_PrintPreview", "Std_PrintPdf", "Std_ProjectInfo", "Std_OpenMacrosFolder", "Std_Workbench",
     # Tree view internals
     "Std_TreeDrag", "Std_TreePreSelection", "Std_TreeRecordSelection", "Std_TreeSyncPlacement",
