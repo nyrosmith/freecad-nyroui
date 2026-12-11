@@ -9,7 +9,7 @@ widgets, so actions of the hidden menus and toolbars that have a shortcut are
 added to the main window while Nyro UI is active.
 """
 
-from PySide import QtCore
+from PySide import QtCore, QtWidgets
 
 from ..core import mainwindow
 
@@ -80,9 +80,15 @@ class Chrome(QtCore.QObject):
             return False
         kind = event.type()
         if kind == QtCore.QEvent.Type.Show and watched is not mainwindow.main_window():
-            QtCore.QTimer.singleShot(0, self._hide_native_toolbars)
+            # Hide at once: hidden only later, the toolbar takes room in the layout
+            # for a moment and the ribbon is laid out narrow (visible flicker).
+            self._hide_native_toolbars()
         elif kind == QtCore.QEvent.Type.ChildAdded and watched is mainwindow.main_window():
-            # Workbenches create toolbars lazily; catch new ones as well.
+            # Workbenches create toolbars lazily; watch new ones before FreeCAD
+            # shows them. They get their name only later, so sweep again then.
+            child = event.child()
+            if isinstance(child, QtWidgets.QToolBar):
+                child.installEventFilter(self)
             QtCore.QTimer.singleShot(0, self._hide_native_toolbars)
         return False
 
