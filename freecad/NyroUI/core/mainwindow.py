@@ -54,6 +54,17 @@ def model_trees() -> list:
     ]
 
 
+def view3d_mouse_widgets() -> list:
+    """The widgets of FreeCAD's 3D views that receive the mouse (the OpenGL
+    widget inside each Gui::View3DInventorViewer)."""
+    return [
+        w for w in main_window().findChildren(QtWidgets.QWidget)
+        if w.parentWidget() is not None
+        and w.parentWidget().metaObject().className() == "Gui::View3DInventorViewer"
+        and w.metaObject().className() == "QOpenGLWidget"
+    ]
+
+
 def overlay_tab_widgets() -> list:
     mw = main_window()
     widgets = []

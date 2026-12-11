@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Double-click on a face of a PartDesign body in the 3D view edits the feature that created it (Pad, Pocket, Fillet, ...)
 - Fixed: after switching overlay panels in the preferences a few times, the model tree was empty, also with Nyro UI off; FreeCAD's own preferences page stored the panel mode Nyro UI had changed. Nyro UI no longer changes FreeCAD's tree mode parameters (if your FreeCAD now shows tree and properties as separate panels, set *Preferences → General → Tree view mode* back to *Combo View*)
 - Model tree: a line below the tip of every PartDesign body marks the end of its history; dragging the handle at its left end to another gap moves the tip (no active body needed), features after the tip are shown faded. Replaces the feature timeline below the 3D view and its setting
 - Ribbon: calmer default layout. Each group shows only its one or two most used commands as large buttons with labels; the others are in the menu behind the group title. *Edit Sketch* keeps its drawing and constraint tools visible as icon grids

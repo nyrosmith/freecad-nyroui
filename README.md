@@ -25,6 +25,7 @@ FreeCAD is powerful, but its interface is dense: dozens of toolbars spread over 
 - **Ribbon with task tabs** (Solid, Sketch, Assembly, Drawing…) instead of toolbars sorted by workbench. Each group shows only its most used commands; the rest is one click away in the group menu. It adapts to any window width.
 - **Command search** (`Ctrl+F`) finds every FreeCAD command, even ones that aren't in the ribbon.
 - **Ring menu** at the mouse cursor offers the commands that fit what you have selected.
+- **Double-click a face** to edit the feature that made it.
 - **Rollback in the model tree**: a line below the tip of each body; drag its handle to roll back.
 - **Light and dark theme** for the whole interface, plus floating overlay panels for the model tree and properties.
 - **Fully customizable:** right-click a command to pin it to the ribbon or move it into the group menu; a layout editor for tabs, groups, commands and ring menus.

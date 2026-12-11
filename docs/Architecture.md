@@ -13,7 +13,8 @@ init_gui.py ──► gui_commands.py (commands, menu entries)
                          ├► components/theme/component.py
                          ├► components/overlay.py
                          ├► components/ribbon/component.py
-                         └► components/ringmenu/component.py
+                         ├► components/ringmenu/component.py
+                         └► components/face_edit.py
                                      │
           all components use ────────┴─► core/* (shared services)
 ```
@@ -43,6 +44,7 @@ Dependencies point downwards only: components use `core`, `core` knows no compon
 | `components/ringmenu/model.py` | Data model and validation of the ring menus (no Qt): contexts with conditions (edit mode, kind of selection), entries, second level. |
 | `components/ringmenu/ring.py` | The radial menu widget: layout, painting, selection by direction, submenus, selection by releasing the key. Window mask for systems without compositing. |
 | `components/ringmenu/component.py` | Picks the matching context, resolves commands to entries, opens the menu through the command `NyroUI_RingMenu` or a mouse side button (application-wide event filter, only active when a side button is chosen). |
+| `components/face_edit.py` | Double-click on a face in the 3D view edits the PartDesign feature that created it. Event filter on the 3D views' OpenGL widgets (new views on view activation). The creating feature is found by geometry: going back through `BaseFeature`, the first feature whose base does not have the picked point on its boundary. Edit mode, open tasks, empty space and other objects are left to FreeCAD. |
 | `components/tree_style.py` | Model tree items in a frame sized to their content, hover and selection drawn inside it. Wraps FreeCAD's item delegate (FreeCAD still paints icon and text and creates the rename editor); a tree-level stylesheet keeps the view's full-row hover/selection band transparent. Both are put back on deactivation. Setting `TreeStyle`. In the overlay the pills float over the model: larger, further apart and on a solid surface (`FLOATING`); docked they stay quiet (`QUIET`). |
 | `components/tree_rollback.py` | Part of the tree style: rollback line below the `Tip` of every PartDesign body (active or not, below the Tip's last visible child), features after it faded by the delegate. The line is drawn by a transparent widget over the viewport, a child of the tree so it does not move when the view scrolls. Reads the history from `Body.Group` (cached, invalidated by a document observer) and matches tree items by document and object label. The handle sits in the body's chevron column, which is free below the body's row (away from the features' chevrons and pills), and drags it; it snaps to the gaps after features and moves the tip with FreeCAD's command `PartDesign_MoveTip` (visibility and undo as in FreeCAD). |
 | `prefs/page.py` | Preferences pages *General*, *Ribbon* and *Ring menu* in the group "Nyro UI" (order in `PAGES`, indices in `command_ids.PREFS_PAGE_*` for `Gui.showPreferences`). FreeCAD calls `saveSettings()` of every page; `_apply_later()` then switches the mode or reloads exactly once. |
@@ -90,7 +92,7 @@ Buttons use the original QActions of the commands, so enabled and checked states
 
 ## Theme details
 
-- Component order: chrome → theme → overlay → tree style → ribbon → ring menu. On deactivation the panels leave the overlay first, then FreeCAD reloads the original theme.
+- Component order: chrome → theme → overlay → tree style → ribbon → ring menu → face edit. On deactivation the panels leave the overlay first, then FreeCAD reloads the original theme.
 - FreeCAD loads themes with a delay. Ribbon and tree style rebuild through `PaletteWatcher` once the colors of the main window have changed.
 - *Automatic* reads the brightness from the parameter file of the theme selected in FreeCAD, not from the running palette (which can still show the Nyro UI theme while switching).
 - FreeCAD quirks worked around:
