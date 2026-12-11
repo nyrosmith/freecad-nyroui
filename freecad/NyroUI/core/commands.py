@@ -66,6 +66,9 @@ def ensure_loaded(workbenches) -> None:
                 App.Console.PrintWarning("Nyro UI: could not load %s: %s\n" % (workbench, exc))
         if previous:
             Gui.activateWorkbench(previous)
+        # Finish the main window layout while updates are still off, so it is
+        # never painted with toolbars that were visible during the switch.
+        QtCore.QCoreApplication.sendPostedEvents(None, QtCore.QEvent.Type.LayoutRequest)
     finally:
         _loading = False
         mw.setUpdatesEnabled(True)
