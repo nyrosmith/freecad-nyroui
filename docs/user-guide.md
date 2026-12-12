@@ -14,6 +14,9 @@
 | Customize the ribbon | right click in the ribbon → Customize ribbon…, or Tools → Nyro UI → Customize ribbon… |
 | Settings | gear icon at the top right, Tools → Nyro UI → Nyro UI settings… or Edit → Preferences → Nyro UI; right click in the ribbon → Ribbon settings… opens the ribbon page directly |
 | Edit the ring menus | Preferences → Nyro UI → Ring menu → Edit ring menus… |
+| Fix a failed recompute | the pill at the top of the 3D view names the cause; *Edit sketch*, *Edit* or *Show* |
+| Measure something | select it; the values appear below the model, a click copies one |
+| Change a parameter | card on the right → Parameters, click the value |
 | Report a problem | Tools → Nyro UI → Copy diagnostics, then paste it into the [issue](https://github.com/nyrosmith/freecad-nyroui/issues) |
 | Recovery | Tools → Nyro UI → Restore original interface |
 
@@ -28,11 +31,14 @@ The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI resto
 - **Fits any window width:** when a page does not fit, groups shrink step by step (large → medium → small → one button with a menu), less important groups first. Tabs that do not fit go into the » menu.
 - **Context menu:** a right click on a command pins it to the ribbon or moves it into the group menu; this also works in the group menus. The context menu also opens *Customize ribbon…* (the layout editor) and *Ribbon settings…*.
 - **Command search** finds every FreeCAD command, including commands that are not in the ribbon, and shows the tab and group where it is located. Commands that can run now come first, those of the current tab at the top; commands that are not available right now are listed below them and open their tab when clicked.
+- **Recompute errors explained:** after a failed recompute, a pill at the top of the 3D view names the object that caused it and says why in plain words, with buttons for the usual fix: *Edit sketch* (opens the sketch of the feature), *Edit* (opens the feature) and *Show* (selects it in the tree). Objects that fail only because of it are counted as follow-up errors (the tooltip lists them). With several causes, ‹ › steps through them; × hides the pill until the problems change; it disappears after a clean recompute and while something is in edit. In the model tree, the cause has a red frame and follow-up errors a dashed one. Messages Nyro UI does not recognize are shown as FreeCAD writes them.
+- **Measures of the selection** below the model: one edge (length; circle: diameter and radius; arc: radius, length and angle), one face (area; diameter of a hole or round face), two vertices (distance and ΔX ΔY ΔZ), two straight edges or two planar faces (angle, distance if parallel), two other elements (minimum distance), several edges or faces (total length or area), whole objects (size of the bounding box and volume). Values use FreeCAD's unit settings; a click copies one. Hidden while something is in edit.
 - **Double-click on a face** of a PartDesign body in the 3D view opens the feature that created it, e.g. the Pocket for the wall of a hole or the Fillet for a rounded edge.
 - **Rollback in the model tree**: a line below a PartDesign body's tip feature marks the end of its history. Drag the handle at its left end (below the body's chevron) to another gap to move the tip there (undo as usual); features after the tip are shown faded.
 - **Search above the model tree** (off by default; General page, *Search field above the model tree*): type part of a name; matches get an amber frame and their folders open. Enter or ↓ selects the next match, Shift+Enter or ↑ the previous one, Esc clears the field.
 - **Undo, Redo and Save** in the quick access: the tooltip of Undo and Redo names the step; Save shows a dot while the document has unsaved changes.
-- **Overlay panels** (FreeCAD's own overlay mode): the model tree floats over the 3D view on the left; on the right, one card shows **Data**, **View** (the two pages of the property view) or **Tasks**. When a task starts (for example Pad), the card switches to Tasks and back when it ends. With nothing selected, the card shrinks to its buttons and a short hint, so the model stays visible. Drag the card's left edge to change its width; Nyro UI keeps it. The tree is at most 300 px wide (narrower if you made it so); its scroll bar appears while it scrolls.
+- **Overlay panels** (FreeCAD's own overlay mode): the model tree floats over the 3D view on the left; on the right, one card shows **Data**, **View** (the two pages of the property view), **Parameters** or **Tasks**. When a task starts (for example Pad), the card switches to Tasks and back when it ends. With nothing selected, the card shrinks to its buttons and a short hint, so the model stays visible. Drag the card's left edge to change its width; Nyro UI keeps it. The tree is at most 300 px wide (narrower if you made it so); its scroll bar appears while it scrolls.
+- **Parameters** (card on the right, overlay only): the variables of every variable set and the named (aliased) cells of every spreadsheet of the active document. Click a value to edit it: Enter applies and recomputes as one undo step, Esc cancels, `=Thickness * 2` sets an expression (shown with ƒ), ↑/↓ change a number by one (Shift: ten). The tooltip lists where a parameter is used; unused ones are dimmed. *+ Parameter* adds a length, angle, number or yes/no value to the document's variable set (created if there is none); the context menu selects the objects that use a parameter, copies a reference for a field or removes an unused one. A filter appears from ten parameters on.
 - **Light and dark theme** for the whole interface, built on FreeCAD's theme system. Automatic mode follows the selected FreeCAD theme; *Off* keeps the FreeCAD theme.
 - **Quick access** (new, open, save, undo, redo), **main menu** (☰, contains FreeCAD's original menus), **selection filter**, **workbench selector** and a **shortcut overview** (?).
 - **Auto-hide:** the ribbon can collapse to its tab row; a click on a tab opens the page as a popup.
@@ -54,7 +60,8 @@ Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon) ha
 **General**
 
 - Turn Nyro UI on or off
-- Theme: automatic, dark, light or off; overlay panels on or off
+- Theme: automatic, dark, light or off; overlay panels on or off; the Parameters page in the card
+- 3D view: measures of the selection, explained recompute errors (all on by default)
 - Model tree: framed items, search field above the tree
 - All shortcuts: switching interfaces, command search, ring menu (checked for conflicts)
 - Profile: export and import the whole setup (settings, ribbon layout, ring menus, shortcuts) as one `.nyroui` file, e.g. for another computer; on import you choose which parts to take over. *Reset everything…* returns all of it to the defaults

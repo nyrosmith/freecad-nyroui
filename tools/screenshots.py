@@ -197,6 +197,71 @@ def s_tree_search_shot():
     mode.instance().reload()
 
 
+def s_measure():
+    shape = App.ActiveDocument.Pocket.Shape
+    top = max(e.CenterOfMass.z for e in shape.Edges)
+    circle = next(n for n, e in enumerate(shape.Edges)
+                  if type(e.Curve).__name__ == "Circle" and abs(e.Curve.Radius - 6) < 1e-6
+                  and abs(e.CenterOfMass.z - top) < 1e-6)
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection("Bracket", "Body", "Pocket.Edge%d" % (circle + 1))
+
+
+def s_measure_shot():
+    pill = [w for w in mw.findChildren(QtWidgets.QFrame, "NyroUIHud") if w.isVisible()]
+    center = view_center()
+    bottom = pill[0].mapToGlobal(QtCore.QPoint(0, pill[0].height())).y() + 16 if pill else mw.height() - 60
+    shot("selection_info", (center.x() - 420, center.y() - 220, 840, bottom - (center.y() - 220)))
+    Gui.Selection.clearSelection()
+
+
+def s_error():
+    # A fillet larger than the part: the fillet fails, the sketch on it and the pocket follow.
+    App.ActiveDocument.Fillet.Radius = 30
+    App.ActiveDocument.recompute()
+
+
+def s_error_shot():
+    shot("errors")
+    shot("errors_zoom", (0, ribbon_height(), min(mw.width(), 1150), 300))
+    App.ActiveDocument.Fillet.Radius = 8
+    App.ActiveDocument.recompute()
+
+
+def s_parameters():
+    doc = App.ActiveDocument
+    params = doc.addObject("App::VarSet", "Parameters")
+    params.addProperty("App::PropertyLength", "Thickness", "Base", "Plate thickness")
+    params.addProperty("App::PropertyLength", "Corner", "Base", "Corner radius")
+    params.addProperty("App::PropertyLength", "Spare", "Base")
+    params.Thickness, params.Corner, params.Spare = 14, 8, 3
+    doc.Box.setExpression("Height", "Parameters.Thickness")
+    doc.Fillet.setExpression("Radius", "Parameters.Corner")
+    doc.recompute()
+    header = mw.findChild(QtWidgets.QWidget, "NyroUIPanelCardHeader")
+    next(b for b in header.findChildren(QtWidgets.QToolButton) if b.text() == "Parameters").click()
+
+
+def s_parameters_edit():
+    tree = mw.findChild(QtWidgets.QTreeWidget, "NyroUIParameterTree")
+    heading = tree.topLevelItem(0)
+    item = next(heading.child(i) for i in range(heading.childCount()) if heading.child(i).text(0) == "Thickness")
+    tree.setCurrentItem(item)
+    tree.editItem(item, 1)
+    QtWidgets.QApplication.processEvents()
+    editors = [e for e in tree.findChildren(QtWidgets.QLineEdit) if e.isVisible()]
+    if editors:
+        editors[-1].setText("20 mm")
+
+
+def s_parameters_shot():
+    view = mw.findChild(QtWidgets.QWidget, "NyroUIParameterView")
+    corner = view.mapToGlobal(QtCore.QPoint(0, 0))
+    shot("parameters", (corner.x() - 760, corner.y() - 60, view.width() + 790, 420))
+    header = mw.findChild(QtWidgets.QWidget, "NyroUIPanelCardHeader")
+    next(b for b in header.findChildren(QtWidgets.QToolButton) if b.text() == "Data").click()
+
+
 def s_ribbon_edit():
     Gui.runCommand("NyroUI_CustomizeRibbon")
 
@@ -228,7 +293,8 @@ def s_quit():
 
 STEPS = [s_setup, s_model, s_select, s_overview, s_ring, s_ring_shot, s_search, s_search_type, s_search_shot,
          s_sketch_fit, s_sketch, s_pin, s_rollback, s_rollback_shot, s_tree_search, s_tree_search_type,
-         s_tree_search_shot, s_ribbon_edit, s_ribbon_edit_shot, s_ring_editor, s_quit]
+         s_tree_search_shot, s_measure, s_measure_shot, s_error, s_error_shot, s_parameters, s_parameters_edit,
+         s_parameters_shot, s_ribbon_edit, s_ribbon_edit_shot, s_ring_editor, s_quit]
 
 
 def run(index=0):
