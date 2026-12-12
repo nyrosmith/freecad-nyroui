@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0 – 2026-12-12
+
+- Ring menu: rings follow what is selected: object type, number of selected objects and whether a body is active (e.g. one sketch selected → Pad, Pocket, Revolution, …)
+- Ring menu: rings of their own for Part Design, Part, Draft and Assembly; a workbench without rings, for example an addon, gets a ring made from its toolbars
+- Ring menu: compact ring of icons, click to run, second level as a fan; defaults for makers (export, section cut, construction mode in the sketch ring)
+- Ring menu opens only while a 3D view is the active tab
+- Fixed: ring menu and command search did nothing while a sketch was being edited
+- Ring editor (Preferences → Nyro UI → Ring menu → *Edit ring menus…*): a tree workbench › situation › special case shows when each ring appears and which ring opens where there is none of its own; the ring itself is edited on the right (fixed places, fans, custom nodes with name and icon); undo, nothing saved before OK
+- Model tree: optional search field above the tree (General page); matches are framed and their folders open
+- Ribbon: the tooltip of Undo and Redo names the step; Save shows a dot while there are unsaved changes; What's This works on ribbon commands; tooltips no longer repeat the command name
+- *Copy diagnostics* (Tools → Nyro UI and General page) puts versions and settings on the clipboard for bug reports
+- Documentation: new README with highlights and "Make it yours", page *All features*, new screenshots and demo
+
 ## 1.3.0 – 2026-12-12
 
 - Tools menu: one *Nyro UI* submenu instead of six entries (Toggle, Restore original interface, Settings, Customize ribbon, then Ring menu and Search command with their shortcuts)

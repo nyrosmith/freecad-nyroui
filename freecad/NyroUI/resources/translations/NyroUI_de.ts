@@ -4,6 +4,10 @@
   <context>
     <name>NyroUI</name>
     <message>
+      <source>Diagnostics copied to the clipboard</source>
+      <translation>Diagnose in die Zwischenablage kopiert</translation>
+    </message>
+    <message>
       <source>Toggle Nyro UI</source>
       <translation>Nyro UI umschalten</translation>
     </message>
@@ -36,6 +40,14 @@
       <translation>Findet und startet beliebige FreeCAD-Befehle</translation>
     </message>
     <message>
+      <source>Copy diagnostics</source>
+      <translation>Diagnose kopieren</translation>
+    </message>
+    <message>
+      <source>Copies versions and Nyro UI settings to the clipboard, for a bug report</source>
+      <translation>Kopiert Versionen und Nyro-UI-Einstellungen in die Zwischenablage, für einen Fehlerbericht</translation>
+    </message>
+    <message>
       <source>Nyro UI settings...</source>
       <translation>Nyro-UI-Einstellungen...</translation>
     </message>
@@ -60,56 +72,20 @@
       <translation>Nyro-UI-Befehle</translation>
     </message>
     <message>
-      <source>Add command</source>
-      <translation>Befehl hinzufügen</translation>
+      <source>Sketch</source>
+      <translation>Skizze</translation>
     </message>
     <message>
-      <source>Search</source>
-      <translation>Suche</translation>
+      <source>2D profile</source>
+      <translation>2D-Profil</translation>
     </message>
     <message>
-      <source>Load commands of all workbenches</source>
-      <translation>Befehle aller Arbeitsbereiche laden</translation>
+      <source>Body</source>
+      <translation>Körper</translation>
     </message>
     <message>
-      <source>Settings</source>
-      <translation>Einstellungen</translation>
-    </message>
-    <message>
-      <source>Ribbon layout</source>
-      <translation>Ribbon-Layout</translation>
-    </message>
-    <message>
-      <source>Ring menus</source>
-      <translation>Ring-Menüs</translation>
-    </message>
-    <message>
-      <source>Shortcuts</source>
-      <translation>Tastenkürzel</translation>
-    </message>
-    <message>
-      <source>Move up</source>
-      <translation>Nach oben</translation>
-    </message>
-    <message>
-      <source>Move down</source>
-      <translation>Nach unten</translation>
-    </message>
-    <message>
-      <source>Add command...</source>
-      <translation>Befehl hinzufügen...</translation>
-    </message>
-    <message>
-      <source>New submenu...</source>
-      <translation>Neues Untermenü...</translation>
-    </message>
-    <message>
-      <source>Rename submenu...</source>
-      <translation>Untermenü umbenennen...</translation>
-    </message>
-    <message>
-      <source>Remove</source>
-      <translation>Entfernen</translation>
+      <source>Feature</source>
+      <translation>Feature</translation>
     </message>
     <message>
       <source>Face selected</source>
@@ -132,44 +108,328 @@
       <translation>Nichts ausgewählt</translation>
     </message>
     <message>
-      <source>Otherwise</source>
-      <translation>Sonst</translation>
+      <source>Always</source>
+      <translation>Immer</translation>
     </message>
     <message>
-      <source>Edit ring menus</source>
-      <translation>Ringmenüs bearbeiten</translation>
+      <source>Editing a sketch</source>
+      <translation>Skizze wird bearbeitet</translation>
     </message>
     <message>
-      <source>New submenu</source>
-      <translation>Neues Untermenü</translation>
+      <source>%s selected</source>
+      <translation>%s ausgewählt</translation>
     </message>
     <message>
-      <source>Name:</source>
-      <translation>Name:</translation>
+      <source>Body active</source>
+      <translation>Körper aktiv</translation>
     </message>
     <message>
-      <source>Rename submenu</source>
-      <translation>Untermenü umbenennen</translation>
+      <source>No active body</source>
+      <translation>Kein aktiver Körper</translation>
     </message>
     <message>
       <source>Editing: %s</source>
       <translation>Bearbeitung: %s</translation>
     </message>
     <message>
-      <source>Element</source>
-      <translation>Element</translation>
+      <source>Something selected</source>
+      <translation>Etwas ausgewählt</translation>
     </message>
     <message>
-      <source>Shown when</source>
-      <translation>Angezeigt bei</translation>
+      <source>Type: %s</source>
+      <translation>Typ: %s</translation>
     </message>
     <message>
-      <source>A ring holds at most 8 items.</source>
-      <translation>Ein Ring enthält höchstens 8 Einträge.</translation>
+      <source>Settings</source>
+      <translation>Einstellungen</translation>
+    </message>
+    <message>
+      <source>Ribbon layout</source>
+      <translation>Ribbon-Layout</translation>
+    </message>
+    <message>
+      <source>Ring menus</source>
+      <translation>Ring-Menüs</translation>
+    </message>
+    <message>
+      <source>Shortcuts</source>
+      <translation>Tastenkürzel</translation>
+    </message>
+    <message>
+      <source>Star</source>
+      <translation>Stern</translation>
+    </message>
+    <message>
+      <source>Heart</source>
+      <translation>Herz</translation>
+    </message>
+    <message>
+      <source>Bolt</source>
+      <translation>Blitz</translation>
+    </message>
+    <message>
+      <source>Bookmark</source>
+      <translation>Lesezeichen</translation>
+    </message>
+    <message>
+      <source>Wrench</source>
+      <translation>Schraubenschlüssel</translation>
+    </message>
+    <message>
+      <source>Flag</source>
+      <translation>Flagge</translation>
+    </message>
+    <message>
+      <source>Group</source>
+      <translation>Gruppe</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Name:</translation>
+    </message>
+    <message>
+      <source>SVG…</source>
+      <translation>SVG…</translation>
+    </message>
+    <message>
+      <source>Choose an SVG file</source>
+      <translation>SVG-Datei wählen</translation>
+    </message>
+    <message>
+      <source>Icon:</source>
+      <translation>Icon:</translation>
+    </message>
+    <message>
+      <source>Any type</source>
+      <translation>Beliebiger Typ</translation>
+    </message>
+    <message>
+      <source>Other type…</source>
+      <translation>Anderer Typ…</translation>
+    </message>
+    <message>
+      <source>Any number</source>
+      <translation>Beliebig viele</translation>
+    </message>
+    <message>
+      <source>Exactly one</source>
+      <translation>Genau eins</translation>
+    </message>
+    <message>
+      <source>Two or more</source>
+      <translation>Zwei oder mehr</translation>
+    </message>
+    <message>
+      <source>FreeCAD type, e.g. Part::Feature</source>
+      <translation>FreeCAD-Typ, z. B. Part::Feature</translation>
+    </message>
+    <message>
+      <source>From selection</source>
+      <translation>Aus Auswahl</translation>
+    </message>
+    <message>
+      <source>Take the type of the object selected in FreeCAD</source>
+      <translation>Den Typ des in FreeCAD ausgewählten Objekts übernehmen</translation>
+    </message>
+    <message>
+      <source>Only while a body is active</source>
+      <translation>Nur wenn ein Körper aktiv ist</translation>
+    </message>
+    <message>
+      <source>A copy of the ring of this situation</source>
+      <translation>Einer Kopie des Rings dieser Situation</translation>
+    </message>
+    <message>
+      <source>Empty</source>
+      <translation>Leer</translation>
+    </message>
+    <message>
+      <source>Starts with:</source>
+      <translation>Beginnt mit:</translation>
+    </message>
+    <message>
+      <source>Create</source>
+      <translation>Erstellen</translation>
+    </message>
+    <message>
+      <source>New group</source>
+      <translation>Neue Gruppe</translation>
+    </message>
+    <message>
+      <source>A button that opens several commands of your choice</source>
+      <translation>Ein Knopf, der mehrere frei gewählte Befehle öffnet</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Auto</translation>
+    </message>
+    <message>
+      <source>Icon of the first command</source>
+      <translation>Icon des ersten Befehls</translation>
+    </message>
+    <message>
+      <source>Special case of “%s”</source>
+      <translation>Sonderfall von „%s“</translation>
+    </message>
+    <message>
+      <source>Object type:</source>
+      <translation>Objekttyp:</translation>
+    </message>
+    <message>
+      <source>How many:</source>
+      <translation>Wie viele:</translation>
+    </message>
+    <message>
+      <source>Choose at least one condition.</source>
+      <translation>Wähle mindestens eine Bedingung.</translation>
+    </message>
+    <message>
+      <source>Edit ring menus</source>
+      <translation>Ringmenüs bearbeiten</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>Standard</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>Nicht installiert</translation>
+    </message>
+    <message>
+      <source>Every workbench</source>
+      <translation>Jede Workbench</translation>
+    </message>
+    <message>
+      <source>+ Special case</source>
+      <translation>+ Sonderfall</translation>
+    </message>
+    <message>
+      <source>A ring for a narrower case of the selected situation, e.g. only when a sketch is selected</source>
+      <translation>Ein Ring für einen engeren Fall der ausgewählten Situation, z. B. nur wenn eine Skizze ausgewählt ist</translation>
+    </message>
+    <message>
+      <source>Removes the selected ring (Undo brings it back)</source>
+      <translation>Entfernt den ausgewählten Ring (Rückgängig holt ihn zurück)</translation>
+    </message>
+    <message>
+      <source>+ Workbench…</source>
+      <translation>+ Workbench…</translation>
+    </message>
+    <message>
+      <source>Show a workbench that has no rings of its own yet (loads it, which can take a moment)</source>
+      <translation>Eine Workbench ohne eigene Ringe anzeigen (lädt sie, das kann einen Moment dauern)</translation>
+    </message>
+    <message>
+      <source>nothing</source>
+      <translation>nichts</translation>
+    </message>
+    <message>
+      <source>automatic</source>
+      <translation>automatisch</translation>
+    </message>
+    <message>
+      <source>This ring never opens.</source>
+      <translation>Dieser Ring öffnet sich nie.</translation>
+    </message>
+    <message>
+      <source>This ring never opens: “%s” is checked first and wins.</source>
+      <translation>Dieser Ring öffnet sich nie: „%s“ wird vorher geprüft und gewinnt.</translation>
+    </message>
+    <message>
+      <source>Own ring for this situation</source>
+      <translation>Eigener Ring für diese Situation</translation>
+    </message>
+    <message>
+      <source>Go to that ring</source>
+      <translation>Zu diesem Ring</translation>
+    </message>
+    <message>
+      <source>No ring opens here yet.</source>
+      <translation>Hier öffnet sich noch kein Ring.</translation>
+    </message>
+    <message>
+      <source>%s has no ring of its own for this situation; “%s” opens here.</source>
+      <translation>%s hat für diese Situation keinen eigenen Ring; hier öffnet sich „%s“.</translation>
+    </message>
+    <message>
+      <source>Workbenches without rings of their own use automatic rings made from their toolbars instead.</source>
+      <translation>Workbenches ohne eigene Ringe verwenden stattdessen automatische Ringe aus ihren Toolbars.</translation>
+    </message>
+    <message>
+      <source>Start empty</source>
+      <translation>Leer beginnen</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Entfernen</translation>
+    </message>
+    <message>
+      <source>No ring of its own: the ring named after the arrow opens here</source>
+      <translation>Kein eigener Ring: Hier öffnet sich der Ring nach dem Pfeil</translation>
+    </message>
+    <message>
+      <source>Click a button to select it, then ✎ edits and ✕ removes it. “+” adds a command or a group. Drag buttons to move them.</source>
+      <translation>Einen Knopf anklicken, um ihn auszuwählen; dann bearbeitet ✎ und ✕ entfernt ihn. „+“ fügt einen Befehl oder eine Gruppe hinzu. Knöpfe zum Verschieben ziehen.</translation>
+    </message>
+    <message>
+      <source>Only shown here. Click a group to see its commands.</source>
+      <translation>Nur zur Ansicht. Klick auf eine Gruppe zeigt ihre Befehle.</translation>
+    </message>
+    <message>
+      <source>%s has no rings of its own: this ring is made from its toolbars and follows them.</source>
+      <translation>%s hat keine eigenen Ringe: Dieser Ring entsteht aus ihren Toolbars und passt sich ihnen an.</translation>
+    </message>
+    <message>
+      <source>Also used in %s: changes apply there too.</source>
+      <translation>Wird auch in %s verwendet: Änderungen gelten dort ebenfalls.</translation>
+    </message>
+    <message>
+      <source>Start with a copy of the ring shown</source>
+      <translation>Mit einer Kopie des angezeigten Rings beginnen</translation>
+    </message>
+    <message>
+      <source>Start with the tools of the workbench</source>
+      <translation>Mit den Werkzeugen der Workbench beginnen</translation>
+    </message>
+    <message>
+      <source>Undo</source>
+      <translation>Rückgängig</translation>
+    </message>
+    <message>
+      <source>Redo</source>
+      <translation>Wiederholen</translation>
+    </message>
+    <message>
+      <source>More: %s</source>
+      <translation>Weitere: %s</translation>
+    </message>
+    <message>
+      <source>The workbench of this ring is not installed</source>
+      <translation>Die Workbench dieses Rings ist nicht installiert</translation>
+    </message>
+    <message>
+      <source>No ring opens in this situation.</source>
+      <translation>In dieser Situation öffnet sich kein Ring.</translation>
+    </message>
+    <message>
+      <source>Not everything fits: some toolbars or commands are left out.</source>
+      <translation>Nicht alles passt hinein: Einige Toolbars oder Befehle fehlen.</translation>
     </message>
     <message>
       <source>Saving failed</source>
       <translation>Speichern fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>Workbench</source>
+      <translation>Arbeitsbereich</translation>
+    </message>
+    <message>
+      <source>All workbenches are shown</source>
+      <translation>Alle Workbenches werden angezeigt</translation>
+    </message>
+    <message>
+      <source>Any selection</source>
+      <translation>Beliebige Auswahl</translation>
     </message>
     <message>
       <source>General</source>
@@ -262,6 +522,14 @@
     <message>
       <source>Model tree:</source>
       <translation>Modellbaum:</translation>
+    </message>
+    <message>
+      <source>Search field above the model tree</source>
+      <translation>Suchfeld über dem Modellbaum</translation>
+    </message>
+    <message>
+      <source>Highlights the items whose name contains the text, e.g. in large models. Needs the framed model tree items</source>
+      <translation>Hebt die Einträge hervor, deren Name den Text enthält, z. B. in großen Modellen. Benötigt die Einträge mit Rahmen</translation>
     </message>
     <message>
       <source>Panels</source>
@@ -384,6 +652,10 @@
       <translation>Falls die Oberfläche unbenutzbar ist: schaltet Nyro UI aus und zeigt Menüleiste und alle Standard-Werkzeugleisten wieder an.</translation>
     </message>
     <message>
+      <source>For a bug report: copies the versions of FreeCAD, Nyro UI, Qt and the system and the Nyro UI settings to the clipboard.</source>
+      <translation>Für einen Fehlerbericht: kopiert die Versionen von FreeCAD, Nyro UI, Qt und dem System sowie die Nyro-UI-Einstellungen in die Zwischenablage.</translation>
+    </message>
+    <message>
       <source>Tabs, groups and commands are edited directly in the ribbon; this closes the settings. Also available as “Customize ribbon...” in the ribbon's context menu.</source>
       <translation>Tabs, Gruppen und Befehle werden direkt im Ribbon bearbeitet; die Einstellungen werden dabei geschlossen. Auch über „Ribbon anpassen...“ im Kontextmenü des Ribbons.</translation>
     </message>
@@ -440,6 +712,46 @@
       <translation>Ringmenüs bearbeiten...</translation>
     </message>
     <message>
+      <source>Edit</source>
+      <translation>Bearbeiten</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Hinzufügen</translation>
+    </message>
+    <message>
+      <source>Add here</source>
+      <translation>Hier hinzufügen</translation>
+    </message>
+    <message>
+      <source>(does not fit this ring)</source>
+      <translation>(passt nicht zu diesem Ring)</translation>
+    </message>
+    <message>
+      <source>Click a “+” to add a command or a group.</source>
+      <translation>Auf ein „+“ klicken, um einen Befehl oder eine Gruppe hinzuzufügen.</translation>
+    </message>
+    <message>
+      <source>Edit…</source>
+      <translation>Bearbeiten…</translation>
+    </message>
+    <message>
+      <source>Replace “%s” with</source>
+      <translation>„%s“ ersetzen durch</translation>
+    </message>
+    <message>
+      <source>Add to “%s”</source>
+      <translation>Zu „%s“ hinzufügen</translation>
+    </message>
+    <message>
+      <source>Favorites</source>
+      <translation>Favoriten</translation>
+    </message>
+    <message>
+      <source>SVG images (*.svg)</source>
+      <translation>SVG-Bilder (*.svg)</translation>
+    </message>
+    <message>
       <source>Data</source>
       <translation>Daten</translation>
     </message>
@@ -454,6 +766,14 @@
     <message>
       <source>Select an object to see its properties.</source>
       <translation>Ein Objekt auswählen, um seine Eigenschaften zu sehen.</translation>
+    </message>
+    <message>
+      <source>Search model tree</source>
+      <translation>Modellbaum durchsuchen</translation>
+    </message>
+    <message>
+      <source>No match</source>
+      <translation>Kein Treffer</translation>
     </message>
     <message>
       <source>Switch between Nyro UI and the original FreeCAD interface</source>
@@ -492,6 +812,10 @@
       <translation>Eigenschaften</translation>
     </message>
     <message>
+      <source>Unsaved changes</source>
+      <translation>Ungespeicherte Änderungen</translation>
+    </message>
+    <message>
       <source>Inherit</source>
       <translation>Übernehmen</translation>
     </message>
@@ -520,6 +844,14 @@
       <translation>Schließen</translation>
     </message>
     <message>
+      <source>Search</source>
+      <translation>Suche</translation>
+    </message>
+    <message>
+      <source>Load commands of all workbenches</source>
+      <translation>Befehle aller Arbeitsbereiche laden</translation>
+    </message>
+    <message>
       <source>Editing the ribbon</source>
       <translation>Ribbon bearbeiten</translation>
     </message>
@@ -530,10 +862,6 @@
     <message>
       <source>Add commands...</source>
       <translation>Befehle hinzufügen...</translation>
-    </message>
-    <message>
-      <source>Undo</source>
-      <translation>Rückgängig</translation>
     </message>
     <message>
       <source>Reset to default</source>
@@ -616,10 +944,6 @@
       <translation>Nur selbst angelegte Gruppen lassen sich löschen; diese stattdessen ausblenden</translation>
     </message>
     <message>
-      <source>New group</source>
-      <translation>Neue Gruppe</translation>
-    </message>
-    <message>
       <source>Tab “%s”</source>
       <translation>Tab „%s“</translation>
     </message>
@@ -650,10 +974,6 @@
     <message>
       <source>Main menu</source>
       <translation>Hauptmenü</translation>
-    </message>
-    <message>
-      <source>Workbench</source>
-      <translation>Arbeitsbereich</translation>
     </message>
     <message>
       <source>Keyboard shortcuts</source>
@@ -708,12 +1028,16 @@
       <translation>Öffnet den Tab, in dem dieser Befehl liegt.</translation>
     </message>
     <message>
-      <source>Sketch</source>
-      <translation>Skizze</translation>
-    </message>
-    <message>
       <source>Constraints</source>
       <translation>Beziehungen</translation>
+    </message>
+    <message>
+      <source>Sketches</source>
+      <translation>Skizzen</translation>
+    </message>
+    <message>
+      <source>Patterns</source>
+      <translation>Muster</translation>
     </message>
     <message>
       <source>Face</source>
@@ -724,16 +1048,40 @@
       <translation>Kante</translation>
     </message>
     <message>
-      <source>Vertex</source>
-      <translation>Punkt</translation>
+      <source>Views</source>
+      <translation>Ansichten</translation>
+    </message>
+    <message>
+      <source>Datums</source>
+      <translation>Bezugselemente</translation>
+    </message>
+    <message>
+      <source>Objects</source>
+      <translation>Objekte</translation>
     </message>
     <message>
       <source>Object</source>
       <translation>Objekt</translation>
     </message>
     <message>
-      <source>Views</source>
-      <translation>Ansichten</translation>
+      <source>Primitives</source>
+      <translation>Grundkörper</translation>
+    </message>
+    <message>
+      <source>Snap</source>
+      <translation>Fangen</translation>
+    </message>
+    <message>
+      <source>Joints</source>
+      <translation>Gelenke</translation>
+    </message>
+    <message>
+      <source>More joints</source>
+      <translation>Weitere Gelenke</translation>
+    </message>
+    <message>
+      <source>Vertex</source>
+      <translation>Punkt</translation>
     </message>
     <message>
       <source>Solid</source>
@@ -742,14 +1090,6 @@
     <message>
       <source>Parametric solid modeling: bodies, sketch-based features, fillets and patterns (Part Design)</source>
       <translation>Parametrische Festkörpermodellierung: Körper, skizzenbasierte Features, Verrundungen und Muster (Part Design)</translation>
-    </message>
-    <message>
-      <source>Create</source>
-      <translation>Erstellen</translation>
-    </message>
-    <message>
-      <source>Add</source>
-      <translation>Hinzufügen</translation>
     </message>
     <message>
       <source>Modify</source>
@@ -776,10 +1116,6 @@
       <translation>Skizzen erstellen, befestigen und prüfen (Sketcher)</translation>
     </message>
     <message>
-      <source>Primitives</source>
-      <translation>Grundkörper</translation>
-    </message>
-    <message>
       <source>Primitive shapes, extrusions and Boolean operations on independent shapes (Part)</source>
       <translation>Grundkörper, Extrusionen und boolesche Operationen mit unabhängigen Formen (Part)</translation>
     </message>
@@ -798,10 +1134,6 @@
     <message>
       <source>Combine parts into assemblies with joints (Assembly)</source>
       <translation>Teile mit Gelenken zu Baugruppen zusammenfügen (Assembly)</translation>
-    </message>
-    <message>
-      <source>Joints</source>
-      <translation>Gelenke</translation>
     </message>
     <message>
       <source>Output</source>

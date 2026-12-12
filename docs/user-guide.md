@@ -1,6 +1,6 @@
 # User guide
 
-← [Back to README](../README.md)
+← [Back to README](../README.md) · What Nyro UI can do at a glance: [All features](features.md)
 
 ## Everyday use
 
@@ -13,6 +13,8 @@
 | Pin a command to the ribbon or move it into the group menu | right click on the command, also in the menu behind the group title |
 | Customize the ribbon | right click in the ribbon → Customize ribbon…, or Tools → Nyro UI → Customize ribbon… |
 | Settings | gear icon at the top right, Tools → Nyro UI → Nyro UI settings… or Edit → Preferences → Nyro UI; right click in the ribbon → Ribbon settings… opens the ribbon page directly |
+| Edit the ring menus | Preferences → Nyro UI → Ring menu → Edit ring menus… |
+| Report a problem | Tools → Nyro UI → Copy diagnostics, then paste it into the [issue](https://github.com/nyrosmith/freecad-nyroui/issues) |
 | Recovery | Tools → Nyro UI → Restore original interface |
 
 The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI restores the original interface, so FreeCAD never stores a Nyro UI layout as its own.
@@ -28,6 +30,8 @@ The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI resto
 - **Command search** finds every FreeCAD command, including commands that are not in the ribbon, and shows the tab and group where it is located. Commands that can run now come first, those of the current tab at the top; commands that are not available right now are listed below them and open their tab when clicked.
 - **Double-click on a face** of a PartDesign body in the 3D view opens the feature that created it, e.g. the Pocket for the wall of a hole or the Fillet for a rounded edge.
 - **Rollback in the model tree**: a line below a PartDesign body's tip feature marks the end of its history. Drag the handle at its left end (below the body's chevron) to another gap to move the tip there (undo as usual); features after the tip are shown faded.
+- **Search above the model tree** (off by default; General page, *Search field above the model tree*): type part of a name; matches get an amber frame and their folders open. Enter or ↓ selects the next match, Shift+Enter or ↑ the previous one, Esc clears the field.
+- **Undo, Redo and Save** in the quick access: the tooltip of Undo and Redo names the step; Save shows a dot while the document has unsaved changes.
 - **Overlay panels** (FreeCAD's own overlay mode): the model tree floats over the 3D view on the left; on the right, one card shows **Data**, **View** (the two pages of the property view) or **Tasks**. When a task starts (for example Pad), the card switches to Tasks and back when it ends. With nothing selected, the card shrinks to its buttons and a short hint, so the model stays visible. Drag the card's left edge to change its width; Nyro UI keeps it. The tree is at most 300 px wide (narrower if you made it so); its scroll bar appears while it scrolls.
 - **Light and dark theme** for the whole interface, built on FreeCAD's theme system. Automatic mode follows the selected FreeCAD theme; *Off* keeps the FreeCAD theme.
 - **Quick access** (new, open, save, undo, redo), **main menu** (☰, contains FreeCAD's original menus), **selection filter**, **workbench selector** and a **shortcut overview** (?).
@@ -35,11 +39,12 @@ The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI resto
 
 ## Ring menu
 
-The ring menu opens at the mouse position with the commands that fit the situation: sketch editing, a selected face, edge, vertex or object, or general commands.
+The ring menu opens at the mouse position with the commands that fit the situation: sketch editing, what is selected (sketch, body, feature, face, edge, vertex, object) and the active workbench. Part Design, Part, Draft and Assembly have rings of their own. A workbench without rings of its own, for example an addon, gets a ring made from its toolbars when nothing or an object is selected; faces, edges and vertices get the general rings.
 
-- Click an entry to run it. The direction from the center counts, so the entry does not have to be hit exactly.
-- Faster: hold the shortcut, move the mouse towards the entry and release the key.
-- Entries with › open a second level. The center goes back or closes the menu; `Esc` or a right click also closes it.
+- The commands are round icon buttons close to the mouse; the center shows the name of the button under the mouse.
+- Click a button to run it. Faster: hold the shortcut, point at a button and release the key. Released anywhere else, the menu stays open.
+- Buttons with three dots on their outer side have a second level: a click opens it as a fan on an outer circle. A click on the center or on empty space, `Esc` or `Backspace` close the fan, or the menu if no fan is open; a right click or a click outside closes the whole menu.
+- Near a screen edge the menu moves inwards, so every fan fits on the screen.
 - Only the side buttons (back/forward) can be used as mouse button: depending on the navigation style, the right and middle buttons already rotate, pan or open the context menu.
 
 ## Configuration
@@ -50,9 +55,10 @@ Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon) ha
 
 - Turn Nyro UI on or off
 - Theme: automatic, dark, light or off; overlay panels on or off
+- Model tree: framed items, search field above the tree
 - All shortcuts: switching interfaces, command search, ring menu (checked for conflicts)
 - Profile: export and import the whole setup (settings, ribbon layout, ring menus, shortcuts) as one `.nyroui` file, e.g. for another computer; on import you choose which parts to take over. *Reset everything…* returns all of it to the defaults
-- Recovery: restore the original interface
+- Recovery: restore the original interface; *Copy diagnostics* for bug reports
 
 **Ribbon**
 
@@ -67,7 +73,29 @@ Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon) ha
 
 **Ring menu**
 
-- Mouse button, **Edit ring menus…** (commands and submenus per situation), reset. The shortcut is shown here and changed on the General page.
+- Mouse button, **Edit ring menus…** (opens the ring editor, see below), reset. The shortcut is shown here and changed on the General page.
+
+### Ring editor
+
+![The ring editor](images/dark_ring_editor.png)
+
+**Left: when a ring appears.** The tree has three levels:
+
+1. **Workbench:** *Every workbench* first, then the workbenches with rings of their own and the active one. *+ Workbench…* adds another one (it is loaded, which can take a moment).
+2. **Situation:** *Nothing selected*, *Face selected*, *Edge selected*, *Vertex selected*, *Object selected*, plus *Editing a sketch* and catch-alls such as *Any selection* where they exist.
+3. **Special case:** a narrower case of its situation, such as *Sketch selected (1)* (exactly one sketch) or *Body active*.
+
+The position is the condition: you never set conditions on the right. A dot (•) marks what you are doing in FreeCAD right now.
+
+A **grey entry** has no ring of its own; the arrow says which ring opens there instead (*→ Every workbench*, *→ automatic*). Select it to see that ring, then *Own ring for this situation* to start one: from a copy of the ring shown, from the tools of the workbench, or empty. *Go to that ring* edits the ring that opens there now.
+
+**+ Special case** (on a situation) asks only what the position does not say: the object type (Sketch, Body, Feature, 2D profile or another FreeCAD type, also taken from the current selection), how many (any, exactly one, two or more) and, in Part Design, whether a body must be active. It is placed so that it is checked before its situation's ring. A ring that can never open, because another one is checked first, is marked with ⚠ and the reason.
+
+**Remove** deletes the selected ring; a ring that is used by several workbenches (like *Sketch selected* in Part Design and Sketcher) is only taken out of the workbench you are in. A situation whose ring you remove shows the ring that opens there instead.
+
+**Right: the ring.** Click a button to select it, then ✎ edits and ✕ removes it; *+* on a free place adds a command or a group (a fan with a name and icon of your choice). Drag buttons to move them: onto a free place, onto another button to swap, in and out of a fan. The commands offered fit the ring: standard commands plus those of its workbench, or of the Sketcher while editing a sketch; a command that does not fit (from an older layout) is marked with “!”. The ring has eight fixed places, so a button keeps its place when others are removed.
+
+Every change can be undone; nothing is saved before *OK*.
 
 The ribbon and the ring menus are JSON files. The default files are in `freecad/NyroUI/resources/layout/` (`ribbon.json`, `ringmenu.json`) and are never changed. Your changes are stored under the same name in the folder `NyroUI` of FreeCAD's user data folder.
 

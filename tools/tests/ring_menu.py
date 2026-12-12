@@ -28,8 +28,10 @@ def s2():
     r=ring()
     if r:
         # click the "Views" submenu (5th item, index 4)
-        rect=r._chip_rect(4); QTest.mouseMove(r, rect.center().toPoint()); QTest.mouseClick(r, QtCore.Qt.LeftButton, pos=rect.center().toPoint())
-        shot("submenu"); log("submenu title %s entries %s" % (r._title, [e.text for e in r._entries]))
+        p=r._ring_center(4).toPoint(); QTest.mouseMove(r, p); QTest.mouseClick(r, QtCore.Qt.LeftButton, pos=p)
+        shot("submenu"); log("fan of %s: %s" % (r._entries[r._open].text if r._open >= 0 else None, [e.text for e in r._fan()]))
+        QTest.keyClick(r, QtCore.Qt.Key_Escape)
+        log("esc closes fan first: fan closed=%s ring open=%s" % (r._open < 0, ring() is r))
         QTest.keyClick(r, QtCore.Qt.Key_Escape)
     log("closed %s" % (ring() is None))
 def s3():
@@ -44,9 +46,9 @@ def s4():
     r=ring()
     if r:
         # marking: move toward item 0 (Fillet) and release trigger key Space
-        rect=r._chip_rect(0); QTest.mouseMove(r, rect.center().toPoint())
+        QTest.mouseMove(r, r._ring_center(0).toPoint())
         ev=QtGui.QKeyEvent(QtCore.QEvent.KeyRelease, QtCore.Qt.Key_Space, QtCore.Qt.ShiftModifier)
-        r._trigger_key=QtCore.Qt.Key_Space; r._moved=True
+        r._trigger_key=QtCore.Qt.Key_Space
         QtWidgets.QApplication.sendEvent(r, ev)
 def s5():
     log("after marking: in edit=%s dialog=%s" % (Gui.ActiveDocument.getInEdit() is not None, Gui.Control.activeDialog()))

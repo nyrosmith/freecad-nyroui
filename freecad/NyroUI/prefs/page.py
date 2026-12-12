@@ -117,6 +117,12 @@ def _apply() -> None:
         ui.reload()
 
 
+def _copy_diagnostics() -> None:
+    from .. import diagnostics
+
+    diagnostics.copy_to_clipboard()
+
+
 def _shortcut_text(command_id: str) -> str:
     command = Gui.Command.get(command_id)
     text = command.getShortcut() if command else ""
@@ -277,6 +283,13 @@ class NyroUIPrefsGeneral(_Page):
             translate("Show each model tree item in a frame, with hover and selection inside it"),
         )
         form.addRow(translate("Model tree:"), self.tree_style)
+        self.tree_search = self._check(
+            translate("Search field above the model tree"),
+            translate("Highlights the items whose name contains the text, e.g. in large models. "
+                      "Needs the framed model tree items"),
+        )
+        form.addRow("", self.tree_search)
+        self.tree_style.toggled.connect(self.tree_search.setEnabled)
 
         form = self._group(translate("Panels"))
         self.overlay = self._check(
@@ -311,12 +324,20 @@ class NyroUIPrefsGeneral(_Page):
         ))
         form.addRow("", self._buttons(((QT_TRANSLATE_NOOP("NyroUI", "Restore original interface"),
                                         self._restore_original),)))
+        form.addRow("", self._note(
+            translate("For a bug report: copies the versions of FreeCAD, Nyro UI, Qt and the system "
+                      "and the Nyro UI settings to the clipboard.")
+        ))
+        form.addRow("", self._buttons(((QT_TRANSLATE_NOOP("NyroUI", "Copy diagnostics"),
+                                        _copy_diagnostics),)))
 
     def loadSettings(self):  # noqa: N802 - FreeCAD API
         self.enabled.setChecked(mode.instance().is_active)
         self.theme.setCurrentIndex(max(0, self.theme.findData(settings.theme())))
         self.overlay.setChecked(settings.overlay_enabled())
         self.tree_style.setChecked(settings.tree_style_enabled())
+        self.tree_search.setChecked(settings.tree_search_enabled())
+        self.tree_search.setEnabled(self.tree_style.isChecked())
         self.toggle_shortcut.load()
         self.search_shortcut.load()
         self.ring_shortcut.load()
@@ -325,6 +346,7 @@ class NyroUIPrefsGeneral(_Page):
         settings.set_theme(self.theme.currentData())
         settings.set_overlay_enabled(self.overlay.isChecked())
         settings.set_tree_style_enabled(self.tree_style.isChecked())
+        settings.set_tree_search_enabled(self.tree_search.isChecked())
         self.toggle_shortcut.save()
         self.search_shortcut.save()
         self.ring_shortcut.save()

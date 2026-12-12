@@ -12,7 +12,7 @@ Triggers:
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from ...core import commands, config, context, icons, palette, settings
+from ...core import commands, config, context, icons, mainwindow, palette, settings
 from ...core.i18n import translate
 from . import model
 from .ring import Entry, RingMenu
@@ -28,6 +28,19 @@ def store() -> config.Store:
     return config.Store("ringmenu", model.validate)
 
 
+def automatic_contexts(workbench: str) -> list:
+    """Automatic contexts of a loaded workbench (see model.automatic_contexts)."""
+    if not workbench or workbench == "NoneWorkbench":
+        return []
+    handler = Gui.listWorkbenches().get(workbench)
+    title = (getattr(handler, "MenuText", "") or workbench) if handler else workbench
+    try:
+        toolbars = Gui.getWorkbench(workbench).getToolbarItems()
+    except Exception:
+        return []
+    return model.automatic_contexts(workbench, title, toolbars)
+
+
 class RingMenuComponent(QtCore.QObject):
     name = "ringmenu"
 
@@ -36,8 +49,10 @@ class RingMenuComponent(QtCore.QObject):
         self._layout = None
         self._menu = None
         self._mouse_button = None
+        self._automatic = {}  # workbench -> its automatic contexts, built on first use
 
     def activate(self) -> None:
+        self._automatic = {}
         self._layout = model.parse(store().load())
         self._mouse_button = MOUSE_BUTTONS.get(settings.ring_mouse_button())
         if self._mouse_button is not None:
@@ -53,12 +68,23 @@ class RingMenuComponent(QtCore.QObject):
     def open(self, from_shortcut: bool = False) -> None:
         if self._layout is None or self._menu is not None:
             return
-        ring = self._layout.context_for(context.edit_type(), context.selection_kind())
+        if not mainwindow.is_3d_view_active():
+            return  # start page, drawings, spreadsheets: the contexts are about the 3D model
+        now = context.situation()
+        if now.workbench not in self._automatic and not self._layout.names(now.workbench):
+            # The active workbench is loaded, so its toolbars are known at no cost.
+            self._automatic[now.workbench] = automatic_contexts(now.workbench)
+        ring = self._layout.context_for(now, self._automatic.get(now.workbench, ()))
         if ring is None:
             return
         commands.ensure_loaded(ring.load)
         colors = palette.current()
-        entries = [e for e in (self._entry(item, colors) for item in ring.items) if e is not None]
+        entries = []
+        for item in ring.items:
+            entry = self._entry(item, colors)
+            if entry is not None:
+                entry.slot = item.slot if item.slot is not None else -1
+                entries.append(entry)
         if not entries:
             return
         trigger_key = _shortcut_key() if from_shortcut else 0
@@ -74,7 +100,8 @@ class RingMenuComponent(QtCore.QObject):
             children = [e for e in (self._entry(child, colors) for child in item.items) if e is not None]
             if not children:
                 return None
-            return Entry(translate(item.title), children[0].icon, children=children)
+            icon = icons.node_icon(item.icon, colors.text) if item.icon else QtGui.QIcon()
+            return Entry(translate(item.title), children[0].icon if icon.isNull() else icon, children=children)
         actions = commands.actions(item.command)
         if not actions:
             return None

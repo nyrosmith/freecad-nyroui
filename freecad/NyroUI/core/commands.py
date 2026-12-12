@@ -122,6 +122,7 @@ def _fallback_action(command_id: str, command) -> QtGui.QAction:
         action.setText(data.get("menuText", command_id))
         action.setToolTip(data.get("toolTip", ""))
         action.setStatusTip(data.get("statusTip", ""))
+        action.setWhatsThis(data.get("whatsThis", command_id))
         icon = pixmap_icon(data.get("pixmap", ""))
         if not icon.isNull():
             action.setIcon(icon)
@@ -170,6 +171,23 @@ def shortcut_conflicts(sequence: str, ignore: str = "") -> list:
     if not sequence:
         return []
     return [c for c in Gui.Command.listByShortcut(sequence) if c != ignore]
+
+
+def description(action) -> str:
+    """Plain description of a command action.
+
+    Since FreeCAD 26.3 an action's toolTip() is complete HTML (title,
+    shortcut, description, command name), so it is neither embedded in a
+    tooltip of our own nor searched. The status tip holds the description."""
+    tip = action.statusTip()
+    if tip:
+        return tip
+    tip = action.toolTip()
+    if QtCore.Qt.mightBeRichText(tip):
+        document = QtGui.QTextDocument()
+        document.setHtml(tip)
+        return document.toPlainText().strip()
+    return tip
 
 
 def clean_text(text: str) -> str:

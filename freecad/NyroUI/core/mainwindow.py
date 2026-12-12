@@ -54,6 +54,15 @@ def model_trees() -> list:
     ]
 
 
+def tree_panel_layout(tree: QtWidgets.QTreeWidget):
+    """The layout of FreeCAD's tree panel (Gui::TreePanel) holding `tree`,
+    or None if the tree is not in one."""
+    panel = tree.parentWidget()
+    if panel is None or panel.metaObject().className() != "Gui::TreePanel":
+        return None
+    return panel.layout()
+
+
 def view3d_mouse_widgets() -> list:
     """The widgets of FreeCAD's 3D views that receive the mouse (the OpenGL
     widget inside each Gui::View3DInventorViewer)."""
@@ -63,6 +72,18 @@ def view3d_mouse_widgets() -> list:
         and w.parentWidget().metaObject().className() == "Gui::View3DInventorViewer"
         and w.metaObject().className() == "QOpenGLWidget"
     ]
+
+
+def is_3d_view_active() -> bool:
+    """True if the active tab of the main area is a 3D view (Gui::View3DInventor).
+
+    Gui.activeView() is no help here: it keeps returning the 3D view of the
+    active document while the start page or another view is in front.
+    """
+    area = main_window().findChild(QtWidgets.QMdiArea)
+    window = area.activeSubWindow() if area is not None else None
+    widget = window.widget() if window is not None else None
+    return widget is not None and widget.metaObject().className() == "Gui::View3DInventor"
 
 
 def overlay_tab_widgets() -> list:
@@ -169,6 +190,33 @@ def overlay_splitter(overlay_name: str):
 def disconnect(connection) -> None:
     if connection is not None:
         QtCore.QObject.disconnect(connection)
+
+
+def document_modified() -> bool:
+    """True if the active document has unsaved changes. FreeCAD mirrors that
+    state in the main window's windowModified flag (the "*" in the title)."""
+    return main_window().isWindowModified()
+
+
+class ModifiedWatcher(QtCore.QObject):
+    """Calls back when the active document's unsaved state may have changed:
+    FreeCAD sets the main window's windowModified flag on every change, save
+    and switch to another document."""
+
+    def __init__(self, callback):
+        super().__init__()
+        self._callback = callback
+        self._window = main_window()
+        self._window.installEventFilter(self)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        if event.type() == QtCore.QEvent.Type.ModifiedChange and self._callback is not None:
+            self._callback()
+        return False
+
+    def stop(self) -> None:
+        self._callback = None
+        self._window.removeEventFilter(self)
 
 
 class PanelWatcher(QtCore.QObject):

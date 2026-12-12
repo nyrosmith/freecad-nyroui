@@ -88,6 +88,7 @@ def s_select():
 
 def s_overview():
     shot("overview")
+    shot("ribbon", (0, 0, mw.width(), ribbon_height()))
 
 
 def s_ring():
@@ -99,6 +100,8 @@ def s_ring():
 
 def s_ring_shot():
     shot("ring")
+    center = view_center()
+    shot("ring_zoom", (center.x() - 380, center.y() - 250, 760, 500))
     popup = QtWidgets.QApplication.activePopupWidget()
     if popup is not None:
         popup.close()
@@ -116,6 +119,7 @@ def s_search_type():
 
 def s_search_shot():
     shot("search")
+    shot("search_zoom", (mw.width() - 820, 0, 820, 330))
     field = mw.findChild(QtWidgets.QLineEdit, "NyroUISearch")
     field.clear()
     field.clearFocus()
@@ -131,6 +135,91 @@ def s_sketch():
     Gui.activeDocument().resetEdit()
 
 
+def ribbon_height():
+    bar = mw.findChild(QtWidgets.QWidget, "NyroUIRibbon")
+    return bar.mapTo(mw, QtCore.QPoint(0, bar.height())).y() if bar is not None else 140
+
+
+def command_button(command_id):
+    from freecad.NyroUI.components.ribbon.buttons import CommandButton
+    bar = mw.findChild(QtWidgets.QWidget, "NyroUIRibbon")
+    return [b for b in bar.findChildren(CommandButton) if b.command_id == command_id and b.isVisible()][0]
+
+
+def s_pin():
+    """Right click on a ribbon command: pin, move to the group menu, customize."""
+    button = command_button("PartDesign_Pad")
+    corner = button.mapTo(mw, QtCore.QPoint(0, 0))
+
+    def grab_menu():
+        shot("pin", (max(0, corner.x() - 160), 0, 620, ribbon_height() + 120))
+        menu = QtWidgets.QApplication.activePopupWidget()
+        if menu is not None:
+            menu.close()
+    QtCore.QTimer.singleShot(1200, grab_menu)
+    local = button.rect().center()
+    QtWidgets.QApplication.sendEvent(button, QtGui.QContextMenuEvent(
+        QtGui.QContextMenuEvent.Reason.Mouse, local, button.mapToGlobal(local)))
+
+
+def s_rollback():
+    body = App.ActiveDocument.Body
+    body.Tip = App.ActiveDocument.Fillet
+    App.ActiveDocument.recompute()
+    Gui.Selection.clearSelection()
+
+
+def s_rollback_shot():
+    shot("rollback", (0, ribbon_height(), 460, 250))
+    App.ActiveDocument.Body.Tip = App.ActiveDocument.Pocket
+    App.ActiveDocument.recompute()
+
+
+def s_tree_search():
+    from freecad.NyroUI import mode
+    from freecad.NyroUI.core import settings
+    settings.set_tree_search_enabled(True)
+    mode.instance().reload()
+
+
+def s_tree_search_type():
+    from PySide6.QtTest import QTest
+    field = mw.findChild(QtWidgets.QLineEdit, "NyroUITreeSearch")
+    field.setFocus()
+    QTest.keyClicks(field, "ket")
+
+
+def s_tree_search_shot():
+    from freecad.NyroUI import mode
+    from freecad.NyroUI.core import settings
+    shot("tree_search", (0, ribbon_height(), 420, 340))
+    settings.set_tree_search_enabled(False)
+    mode.instance().reload()
+
+
+def s_ribbon_edit():
+    Gui.runCommand("NyroUI_CustomizeRibbon")
+
+
+def s_ribbon_edit_shot():
+    shot("ribbon_edit", (0, 0, mw.width(), ribbon_height() + 60))
+    for button in mw.findChildren(QtWidgets.QPushButton):
+        if button.isVisible() and button.text() == "Cancel":
+            button.click()
+            break
+
+
+def s_ring_editor():
+    from freecad.NyroUI.prefs.ring_editor import RingEditor
+    editor = RingEditor(mw)
+    editor.resize(1180, 760)
+    editor.show()
+    editor._open("PartDesignWorkbench", "object", next(
+        r for r in editor._layout.contexts if r.id == "sketch"))
+    QtCore.QTimer.singleShot(1500, lambda: (editor.grab().save(os.path.join(OUT, "%s_ring_editor.png" % THEME)),
+                                            editor.reject()))
+
+
 def s_quit():
     for name in list(App.listDocuments()):
         App.closeDocument(name)
@@ -138,7 +227,8 @@ def s_quit():
 
 
 STEPS = [s_setup, s_model, s_select, s_overview, s_ring, s_ring_shot, s_search, s_search_type, s_search_shot,
-         s_sketch_fit, s_sketch, s_quit]
+         s_sketch_fit, s_sketch, s_pin, s_rollback, s_rollback_shot, s_tree_search, s_tree_search_type,
+         s_tree_search_shot, s_ribbon_edit, s_ribbon_edit_shot, s_ring_editor, s_quit]
 
 
 def run(index=0):
