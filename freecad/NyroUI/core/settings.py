@@ -150,6 +150,15 @@ def set_error_hints_enabled(value: bool) -> None:
     _set_bool("ErrorHints", value)
 
 
+def parameter_card_enabled() -> bool:
+    """Page "Parameters" in the card on the right (overlay only)."""
+    return _get_bool("ParameterCard", True)
+
+
+def set_parameter_card_enabled(value: bool) -> None:
+    _set_bool("ParameterCard", value)
+
+
 def shortcut_help_shown() -> bool:
     """True once the shortcut panel was shown on first activation."""
     return _get_bool("ShortcutHelpShown", False)
@@ -183,6 +192,7 @@ PROFILE_OPTIONS = {
     "ErrorHints": bool,
     "ButtonSize": str,
     "Overlay": bool,
+    "ParameterCard": bool,
     "RingMouseButton": str,
     "SelectionInfo": bool,
     "ShowLabels": bool,

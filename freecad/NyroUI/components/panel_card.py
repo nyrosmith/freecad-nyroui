@@ -6,6 +6,9 @@ view and the tasks in the right area, Nyro UI puts a row of three buttons on
 top and shows one of them at a time, by collapsing the other in the
 splitter:
 - Data / View: the property view with that tab (its own tab bar is hidden),
+- Parameters: the named parameters of the document (parameter_view.py, a
+  page of Nyro UI's own laid out over the card while the splitter gets no
+  height; setting ParameterCard),
 - Tasks: the task panel.
 When a task dialog opens (e.g. Pad), the card switches to Tasks; when it
 closes, back to where it was (FreeCAD's task panel signals both).
@@ -30,6 +33,7 @@ from PySide import QtCore, QtGui, QtWidgets
 
 from ..core import mainwindow, palette, settings
 from ..core.i18n import QT_TRANSLATE_NOOP, translate
+from .parameter_view import ParameterView
 
 HEADER_HEIGHT = 32
 HINT_HEIGHT = 28  # hint line of the compact card
@@ -39,10 +43,11 @@ SHADOW_STEPS = 6  # rings of the soft shadow, drawn in MARGIN
 SURFACE_OPACITY = 0.9  # the model shows faintly through the card
 GRIP_WIDTH = 8  # grab area on the card's left edge
 FONT_SCALE = 0.92  # as the model tree
-DATA, VIEW, TASKS = "data", "view", "tasks"
+DATA, VIEW, PARAMS, TASKS = "data", "view", "params", "tasks"
 LABELS = (
     (DATA, QT_TRANSLATE_NOOP("NyroUI", "Data")),
     (VIEW, QT_TRANSLATE_NOOP("NyroUI", "View")),
+    (PARAMS, QT_TRANSLATE_NOOP("NyroUI", "Parameters")),
     (TASKS, QT_TRANSLATE_NOOP("NyroUI", "Tasks")),
 )
 PROPERTY_TABS = {VIEW: 0, DATA: 1}  # tab order in FreeCAD's property view
@@ -163,6 +168,8 @@ class _Header(QtWidgets.QWidget):
         group = QtWidgets.QButtonGroup(self)
         group.setExclusive(True)
         for key, label in LABELS:
+            if key == PARAMS and not settings.parameter_card_enabled():
+                continue
             button = QtWidgets.QToolButton(self)
             button.setText(translate(label))
             button.setCheckable(True)
@@ -242,6 +249,7 @@ class PanelCard(QtCore.QObject):
         self._keep_hidden = []  # splitter handles and the property view's tab bar
         self._splitter_sheet = ""
         self._hint = None
+        self._params = None
         self._selection = None
         self.properties_dock = "Property view"  # set by the overlay: the dock holding the property view
 
@@ -267,6 +275,9 @@ class PanelCard(QtCore.QObject):
         self._hint.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self._hint.setWordWrap(True)  # longer in other languages than the card is wide
         self._hint.setAttribute(QtCore.Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        if settings.parameter_card_enabled():
+            self._params = ParameterView(tab)
+            self._params.hide()
         self._selection = _SelectionObserver(self._schedule_layout)
         Gui.Selection.addObserver(self._selection)
         tab.installEventFilter(self)
@@ -311,13 +322,16 @@ class PanelCard(QtCore.QObject):
                 self._tab.clearMask()
         except RuntimeError:
             pass  # FreeCAD deleted the widgets meanwhile
-        for widget in (self._header, self._frame, self._hint, self._grip):
+        if self._params is not None:
+            self._params.stop()
+        for widget in (self._header, self._frame, self._hint, self._grip, self._params):
             if widget is not None:
                 try:
                     widget.deleteLater()
                 except RuntimeError:
                     pass
         self._tab = self._splitter = self._header = self._frame = self._hint = self._grip = None
+        self._params = None
         self._width = settings.card_width()
         self._keep_hidden = []
 
@@ -326,6 +340,8 @@ class PanelCard(QtCore.QObject):
         model (FreeCAD's overlay style is see-through). The frame draws it;
         the splitter on top of it stays transparent."""
         self._header.restyle()
+        if self._params is not None:
+            self._params.restyle()
         colors = palette.current()
         self._hint.setStyleSheet("background: transparent; color: %s;" % colors.muted_text.name())
         shadow = QtGui.QColor(0, 0, 0, 150 if colors.is_dark else 70)
@@ -358,6 +374,11 @@ class PanelCard(QtCore.QObject):
         if by_user and self._in_task and key != TASKS:
             self._before_task = key
         self._header.set_current(key)
+        if self._params is not None:
+            if key == PARAMS:
+                self._params.start()
+            else:
+                self._params.stop()
         self._apply_sizes()
         self._schedule_layout()
         if key in PROPERTY_TABS:
@@ -439,8 +460,14 @@ class PanelCard(QtCore.QObject):
             # Panels inside the card, below the header, clear of the rounded corners.
             inner = QtCore.QRect(card.left() + 4, card.top() + HEADER_HEIGHT,
                                  card.width() - 8, card.height() - HEADER_HEIGHT - RADIUS // 2)
-            if compact:
-                inner.setHeight(0)  # the empty property view takes no room
+            params = self._params is not None and self._current == PARAMS
+            if params:
+                self._params.setGeometry(inner)
+                self._params.raise_()
+            if self._params is not None:
+                self._params.setVisible(params)
+            if compact or params:
+                inner.setHeight(0)  # the empty property view (or the splitter below our page) takes no room
             if self._splitter.geometry() != inner:
                 self._splitter.setGeometry(inner)
             self._apply_sizes()
