@@ -2,8 +2,8 @@
 """Recompute problems of the open documents, in plain words.
 
 FreeCAD marks a failed object `Invalid` and keeps an English message
-(`getStatusString()`, not translated). Everything that depends on it stays
-`Touched`, because the recompute stopped there. This module tells the two
+(`getStatusString()`, not translated). Everything that depends on it is not
+recomputed and keeps a stale result. This module tells the two
 apart: the *cause* is the invalid object, the others are *follow-up* errors
 that go away with it. Known messages get a plain explanation and the action
 that usually fixes them; unknown ones keep FreeCAD's text.
@@ -156,7 +156,9 @@ def _scan_document(doc, result: Report) -> None:
         causes[obj.Name] = Problem(obj, message, text, actions)
         result.states[(doc.Label, obj.Label)] = CAUSE
     for obj in doc.Objects:
-        if obj.Name in invalid_names or "Touched" not in obj.State or _is_container(obj):
+        # Not only `Touched` ones: an object that was fine before the cause broke
+        # keeps its old, now stale result without being marked.
+        if obj.Name in invalid_names or _is_container(obj):
             continue
         try:
             depends = obj.OutListRecursive
