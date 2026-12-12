@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
-# Ribbon context menu: unpin by right click on a button, pin again from the
-# group menu (the command must not run), disabled button, empty area,
-# "Customize ribbon..." starts the edit mode. Run with an English UI and
+# Ribbon context menu: "Edit group" from a button edits only that group
+# (unpin by moving), "Edit group" from a group menu entry (the command must not
+# run, the menu stays open behind the context menu), disabled button, empty
+# area, "Customize ribbon..." starts the edit mode. Run with an English UI and
 # the default layout. Env: TAG (default "ctx"), NYROUI_TEST_OUT.
 import os, json, FreeCAD as App, FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
@@ -57,42 +58,58 @@ def item_state(tab,group,cmd):
 s=[]
 def s0():
     from freecad.NyroUI import mode
+    from freecad.NyroUI.components.ribbon.component import store
+    if store().has_user_changes():  # left over from an earlier run
+        store().reset()
+        if mode.instance().is_active: mode.instance().deactivate()
     if not mode.instance().is_active: mode.instance().activate()
     App.newDocument("T"); g=QtGui.QGuiApplication.primaryScreen().geometry(); mw.setGeometry(0,0,g.width(),g.height())
 s.append(s0)
 s.append(lambda: log("command registered: %s" % ("NyroUI_CustomizeRibbon" in Gui.listCommands())))
 s.append(lambda: tabbtn("Solid").click())
-# 1. unpin Revolve via right click on its button
+def ribbon():
+    from freecad.NyroUI import mode
+    return mode.instance().active_component("ribbon")
+EDIT_ADD="Edit group \u201cAdd\u201d..."
+# 1. right click on Revolve -> Edit group: only "Add" is editable; unpin by moving it behind Pad's menu entries
 def a1():
     log("before: %s" % visible_cmds())
-    QtCore.QTimer.singleShot(600, choose("Move to group menu", "1_button"))
+    QtCore.QTimer.singleShot(600, choose(EDIT_ADD, "1_button"))
     rclick(btn("PartDesign_Revolution"))
 s.append(a1)
 def a2():
+    e=ribbon()._edit
+    if e is None or type(e).__name__!="GroupEditor": log("ERR group edit not started: %r" % e); return
+    log("group=%s selected=%s menu rows=%s ribbon=%s" % (e.group_id, e.selected, e.panel.list.rows, [b.command_id for b in e.group_widget().command_buttons]))
+    if not e.shade.isVisible() or not e.panel.isVisible(): log("ERR shade or panel not shown")
+    tabbtn("Sketch").click(); app.processEvents()
+    if ribbon()._current_tab!="solid": log("ERR tab switched while editing a group")
+    shot("2_group_edit", 420)
+    e.move("PartDesign_Revolution", False)
+    e.finish(True)
+s.append(a2)
+def a3():
     log("after unpin: %s | json %s" % (visible_cmds(), item_state("solid","add","PartDesign_Revolution")))
     if "PartDesign_Revolution" in visible_cmds(): log("ERR revolve still visible")
-    shot("2_after_unpin", 170)
-s.append(a2)
-# 3. right click Revolve in the Add menu -> pin again
-def a3():
+# 3. right click Revolve in the Add menu -> Edit group, menu stays open behind it
     b=[x for x in bar().body.currentWidget().findChildren(QtWidgets.QToolButton) if x.objectName()=="NyroUIGroupMenu" and x.isVisible() and x.text().startswith("Add")][0]
     def inmenu():
         m=app.activePopupWidget(); log("add menu: %s" % popup_texts())
         act=[a for a in m.actions() if a.text()=="Revolution" or "Revol" in a.text()][0]
         r=m.actionGeometry(act); p=r.center()
-        shot("3_menu")
-        QtCore.QTimer.singleShot(600, choose("Pin to ribbon", "3_menu_ctx"))
+        QtCore.QTimer.singleShot(600, choose(EDIT_ADD, "3_menu_ctx"))
         for t in (QtCore.QEvent.Type.MouseButtonPress, QtCore.QEvent.Type.MouseButtonRelease):
             app.sendEvent(m, QtGui.QMouseEvent(t, QtCore.QPointF(p), QtCore.QPointF(m.mapToGlobal(p)), QtCore.Qt.MouseButton.RightButton, QtCore.Qt.MouseButton.RightButton, QtCore.Qt.KeyboardModifier.NoModifier))
     QtCore.QTimer.singleShot(600, inmenu)
     b.showMenu()
 s.append(a3)
 def a4():
-    log("after pin: %s | json %s" % (visible_cmds(), item_state("solid","add","PartDesign_Revolution")))
-    if "PartDesign_Revolution" not in visible_cmds(): log("ERR revolve not pinned")
+    e=ribbon()._edit
+    log("menu edit: group=%s selected=%s" % (e.group_id if e else None, e.selected if e else None))
+    if e is None or e.group_id!="add" or e.selected!="PartDesign_Revolution": log("ERR group edit not started from the menu")
     if App.ActiveDocument.Objects: log("ERR right click in the menu ran a command")
     if [w for w in app.topLevelWidgets() if isinstance(w, QtWidgets.QMenu) and w.isVisible()]: log("ERR group menu still open")
-    shot("4_after_pin", 170)
+    if e is not None: e.finish(False)
 s.append(a4)
 # 5. disabled button (Pocket disabled without body?) -> check menu has pin entry
 def a5():
@@ -112,16 +129,17 @@ s.append(a6)
 # 7. Customize ribbon... starts the edit mode
 def a7():
     def ed():
-        from freecad.NyroUI import mode
-        ribbon=mode.instance().active_component("ribbon"); shot("7_edit_mode", 700)
-        log("edit mode: %s" % ribbon.is_editing)
-        if not ribbon.is_editing: log("ERR edit mode not started")
-        else: ribbon._edit.finish(False)
+        r=ribbon(); shot("7_edit_mode", 700)
+        log("edit mode: %s %s" % (r.is_editing, type(r._edit).__name__))
+        if type(r._edit).__name__!="EditSession": log("ERR full edit mode not started")
+        else: r._edit.finish(False)
     QtCore.QTimer.singleShot(2000, ed)
     QtCore.QTimer.singleShot(600, choose("Customize ribbon...", "7_ctx"))
     rclick(bar().body.currentWidget(), QtCore.QPoint(bar().body.currentWidget().width()-50, 40))
 s.append(a7)
 def end():
+    from freecad.NyroUI.components.ribbon.component import store
+    store().reset()
     for d in list(App.listDocuments()): App.closeDocument(d)
     app.quit()
 s.append(end)

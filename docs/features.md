@@ -81,9 +81,11 @@ Everything Nyro UI adds to FreeCAD, area by area. All of it disappears when you 
 ![The ribbon in edit mode](images/dark_ribbon_edit.png)
 
 - **Edit the ribbon in place:** right-click the ribbon → *Customize ribbon…*. Drag commands between groups and tabs, pin or unpin them, add commands from a library, create groups, hide tabs and groups. Undo, Cancel and Done; nothing is saved before *Done*.
-- **Right-click any command** to pin it to the ribbon or move it into the group menu.
+- **Edit one group:** right-click a command, also in a group menu, → *Edit group…*. The group stays where it is and lifts out of the dimmed window, framed, with its menu open below it. Drag commands to reorder them and between ribbon and menu; a click sets size or removes one; Undo, Cancel, Done.
 
-<img src="images/dark_pin.png" alt="Right-click menu of a ribbon command" width="480">
+<img src="images/dark_edit_group_menu.png" alt="Right click in a group menu: Edit group" width="480">
+
+<img src="images/dark_edit_group.png" alt="Editing only the Modify group, the rest dimmed">
 
 - **Edit the ring menus:** Preferences → Nyro UI → Ring menu → *Edit ring menus…*.
   - On the left, a tree: workbench › situation › special case. Where a ring sits says when it appears; grey entries show which ring opens there instead.
