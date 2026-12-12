@@ -564,6 +564,18 @@
       <translation>Auswahl:</translation>
     </message>
     <message>
+      <source>Explain recompute errors</source>
+      <translation>Neuberechnungsfehler erklären</translation>
+    </message>
+    <message>
+      <source>After a failed recompute: names the object that caused it in plain words, with a button that usually fixes it, at the top of the 3D view; marks it in the model tree</source>
+      <translation>Nach einer fehlgeschlagenen Neuberechnung: nennt oben in der 3D-Ansicht das verursachende Objekt in Klartext, mit einer Schaltfläche, die es meist behebt; markiert es im Modellbaum</translation>
+    </message>
+    <message>
+      <source>Errors:</source>
+      <translation>Fehler:</translation>
+    </message>
+    <message>
       <source>Switch interfaces:</source>
       <translation>Oberfläche wechseln:</translation>
     </message>
@@ -768,6 +780,62 @@
       <translation>SVG-Bilder (*.svg)</translation>
     </message>
     <message>
+      <source>The fillet or chamfer does not fit: size too large for the edge?</source>
+      <translation>Verrundung oder Fase passt nicht: Größe zu groß für die Kante?</translation>
+    </message>
+    <message>
+      <source>Edit sketch</source>
+      <translation>Skizze bearbeiten</translation>
+    </message>
+    <message>
+      <source>Show</source>
+      <translation>Zeigen</translation>
+    </message>
+    <message>
+      <source>The sketch is not closed</source>
+      <translation>Die Skizze ist nicht geschlossen</translation>
+    </message>
+    <message>
+      <source>Constraints in the sketch contradict each other</source>
+      <translation>Bedingungen in der Skizze widersprechen sich</translation>
+    </message>
+    <message>
+      <source>The sketch has redundant constraints</source>
+      <translation>Die Skizze hat überflüssige Bedingungen</translation>
+    </message>
+    <message>
+      <source>Reference lost: the edge or face it was built on no longer exists</source>
+      <translation>Referenz verloren: Die Kante oder Fläche, auf der es aufbaut, gibt es nicht mehr</translation>
+    </message>
+    <message>
+      <source>Uses an object outside of its body</source>
+      <translation>Verwendet ein Objekt außerhalb seines Körpers</translation>
+    </message>
+    <message>
+      <source>The length is zero</source>
+      <translation>Die Länge ist null</translation>
+    </message>
+    <message>
+      <source>The profile is empty: the sketch has no closed shape</source>
+      <translation>Das Profil ist leer: Die Skizze hat keine geschlossene Form</translation>
+    </message>
+    <message>
+      <source>The result falls apart into several solids</source>
+      <translation>Das Ergebnis zerfällt in mehrere Körper</translation>
+    </message>
+    <message>
+      <source>The result is empty: the feature does not touch the body</source>
+      <translation>Das Ergebnis ist leer: Das Feature berührt den Körper nicht</translation>
+    </message>
+    <message>
+      <source>The shape intersects itself</source>
+      <translation>Die Form überschneidet sich selbst</translation>
+    </message>
+    <message>
+      <source>Recompute failed</source>
+      <translation>Neuberechnung fehlgeschlagen</translation>
+    </message>
+    <message>
       <source>Length</source>
       <translation>Länge</translation>
     </message>
@@ -870,6 +938,26 @@
     <message>
       <source>End of the body's history. Drag the handle to roll back or forward.</source>
       <translation>Ende der Historie dieses Körpers. Am Griff ziehen, um zurück- oder vorzurollen.</translation>
+    </message>
+    <message>
+      <source>Previous problem</source>
+      <translation>Vorheriges Problem</translation>
+    </message>
+    <message>
+      <source>Next problem</source>
+      <translation>Nächstes Problem</translation>
+    </message>
+    <message>
+      <source>1 follow-up error</source>
+      <translation>1 Folgefehler</translation>
+    </message>
+    <message>
+      <source>%d follow-up errors</source>
+      <translation>%d Folgefehler</translation>
+    </message>
+    <message>
+      <source>Fail only because of this one:</source>
+      <translation>Schlagen nur deswegen fehl:</translation>
     </message>
     <message>
       <source>Property view</source>
