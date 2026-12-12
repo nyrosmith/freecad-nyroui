@@ -54,6 +54,15 @@ def model_trees() -> list:
     ]
 
 
+def tree_panel_layout(tree: QtWidgets.QTreeWidget):
+    """The layout of FreeCAD's tree panel (Gui::TreePanel) holding `tree`,
+    or None if the tree is not in one."""
+    panel = tree.parentWidget()
+    if panel is None or panel.metaObject().className() != "Gui::TreePanel":
+        return None
+    return panel.layout()
+
+
 def view3d_mouse_widgets() -> list:
     """The widgets of FreeCAD's 3D views that receive the mouse (the OpenGL
     widget inside each Gui::View3DInventorViewer)."""

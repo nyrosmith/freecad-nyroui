@@ -46,6 +46,7 @@ tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
 | `ring_menu.py` | Ring menu in all contexts, submenu, selection by release, side button, editor | `<TAG>_log.txt` |
 | `theme_roundtrip.py` | Theme on and off, all parameters unchanged afterwards (`param diff`), property editor without theme leftovers. `VARIANT` = `auto`/`dark`/`light`, `OVERLAY` = `1`/`0` | `<TAG>_log.txt` |
 | `tree_rollback.py` | Rollback line below the tip of a body that is not active, dragging it moves the tip, faded features after the tip. `VARIANT` as above | `<TAG>_log.txt`, `<TAG>_before/dragging/after.png` |
+| `tree_search.py` | Search field above the model tree: matches highlighted, their collapsed parents expanded and collapsed again, first match scrolled into view, Enter selects it, *No match*, a real mouse click focuses the field, removed on deactivation. Needs `xdotool`. `OVERLAY` = `1`/`0` | `<TAG>_log.txt`, `<TAG>_*.png` |
 | `face_edit.py` | Double-click on a face edits the feature that created it: pad top → Pad, pocket floor → Pocket, fillet face → Fillet | `<TAG>_log.txt`, `<TAG>_<target>.png` |
 | `ribbon_context_menu.py` | Right click in the ribbon: unpin a command, pin it again from the group menu without running it, disabled button, empty area, *Customize ribbon…* starts the edit mode | `<TAG>_log.txt` |
 | `ribbon_whats_this.py` | Every ribbon command button carries What's This and status tip of its command; Shift+F1 and a click on *Pad* opens its help page | `<TAG>_log.txt` |
