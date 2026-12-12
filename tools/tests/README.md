@@ -49,6 +49,7 @@ tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
 | `tree_search.py` | Search field above the model tree: matches highlighted, their collapsed parents expanded and collapsed again, first match scrolled into view, Enter selects it, *No match*, a real mouse click focuses the field, removed on deactivation. Needs `xdotool`. `OVERLAY` = `1`/`0` | `<TAG>_log.txt`, `<TAG>_*.png` |
 | `face_edit.py` | Double-click on a face edits the feature that created it: pad top → Pad, pocket floor → Pocket, fillet face → Fillet | `<TAG>_log.txt`, `<TAG>_<target>.png` |
 | `ribbon_context_menu.py` | Right click in the ribbon: unpin a command, pin it again from the group menu without running it, disabled button, empty area, *Customize ribbon…* starts the edit mode | `<TAG>_log.txt` |
+| `doc_state.py` | Undo/Redo tooltips name the step, without FreeCAD's own HTML; Save marks unsaved changes, also after switching documents; *Copy diagnostics* fills the clipboard | `<TAG>_log.txt`, `<TAG>_*.png` |
 | `ribbon_whats_this.py` | Every ribbon command button carries What's This and status tip of its command; Shift+F1 and a click on *Pad* opens its help page | `<TAG>_log.txt` |
 | `ribbon_edit_mode.py` | Edit mode: move a command and a group by drag, unpin by dragging across the divider, add a command, undo, cancel (nothing saved), done (saved; a layout equal to the default is stored as no change) | `<TAG>_log.txt`, `<TAG>_enter.png`, `<TAG>_edited.png` |
 | `auto_tabs.py` | Automatic tabs for workbenches not in the layout (Draft, Mesh) and return | `t11_log.txt` |

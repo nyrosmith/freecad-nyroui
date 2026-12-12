@@ -180,6 +180,33 @@ def disconnect(connection) -> None:
         QtCore.QObject.disconnect(connection)
 
 
+def document_modified() -> bool:
+    """True if the active document has unsaved changes. FreeCAD mirrors that
+    state in the main window's windowModified flag (the "*" in the title)."""
+    return main_window().isWindowModified()
+
+
+class ModifiedWatcher(QtCore.QObject):
+    """Calls back when the active document's unsaved state may have changed:
+    FreeCAD sets the main window's windowModified flag on every change, save
+    and switch to another document."""
+
+    def __init__(self, callback):
+        super().__init__()
+        self._callback = callback
+        self._window = main_window()
+        self._window.installEventFilter(self)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        if event.type() == QtCore.QEvent.Type.ModifiedChange and self._callback is not None:
+            self._callback()
+        return False
+
+    def stop(self) -> None:
+        self._callback = None
+        self._window.removeEventFilter(self)
+
+
 class PanelWatcher(QtCore.QObject):
     """Calls back (once per event loop pass) when FreeCAD adds widgets to the
     main window, e.g. panels it rebuilds after the tree mode changed."""

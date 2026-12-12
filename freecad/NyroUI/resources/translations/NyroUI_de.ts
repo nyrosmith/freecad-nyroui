@@ -4,6 +4,10 @@
   <context>
     <name>NyroUI</name>
     <message>
+      <source>Diagnostics copied to the clipboard</source>
+      <translation>Diagnose in die Zwischenablage kopiert</translation>
+    </message>
+    <message>
       <source>Toggle Nyro UI</source>
       <translation>Nyro UI umschalten</translation>
     </message>
@@ -34,6 +38,14 @@
     <message>
       <source>Finds and runs any FreeCAD command</source>
       <translation>Findet und startet beliebige FreeCAD-Befehle</translation>
+    </message>
+    <message>
+      <source>Copy diagnostics</source>
+      <translation>Diagnose kopieren</translation>
+    </message>
+    <message>
+      <source>Copies versions and Nyro UI settings to the clipboard, for a bug report</source>
+      <translation>Kopiert Versionen und Nyro-UI-Einstellungen in die Zwischenablage, für einen Fehlerbericht</translation>
     </message>
     <message>
       <source>Nyro UI settings...</source>
@@ -392,6 +404,10 @@
       <translation>Falls die Oberfläche unbenutzbar ist: schaltet Nyro UI aus und zeigt Menüleiste und alle Standard-Werkzeugleisten wieder an.</translation>
     </message>
     <message>
+      <source>For a bug report: copies the versions of FreeCAD, Nyro UI, Qt and the system and the Nyro UI settings to the clipboard.</source>
+      <translation>Für einen Fehlerbericht: kopiert die Versionen von FreeCAD, Nyro UI, Qt und dem System sowie die Nyro-UI-Einstellungen in die Zwischenablage.</translation>
+    </message>
+    <message>
       <source>Tabs, groups and commands are edited directly in the ribbon; this closes the settings. Also available as “Customize ribbon...” in the ribbon's context menu.</source>
       <translation>Tabs, Gruppen und Befehle werden direkt im Ribbon bearbeitet; die Einstellungen werden dabei geschlossen. Auch über „Ribbon anpassen...“ im Kontextmenü des Ribbons.</translation>
     </message>
@@ -506,6 +522,10 @@
     <message>
       <source>Property view</source>
       <translation>Eigenschaften</translation>
+    </message>
+    <message>
+      <source>Unsaved changes</source>
+      <translation>Ungespeicherte Änderungen</translation>
     </message>
     <message>
       <source>Inherit</source>
