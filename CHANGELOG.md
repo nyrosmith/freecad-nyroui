@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 – 2026-12-12
+
+- Fixed: the preferences reported the shortcut to switch interfaces as already used by the Nyro UI submenu
+- Fixed: a shortcut conflict hint in the preferences overlapped the rows below it
+- Fixed: the hint of the empty card ("Select an object to see its properties.") was cut off in longer languages
+
 ## 1.4.0 – 2026-12-12
 
 - Ring menu: rings follow what is selected: object type, number of selected objects and whether a body is active (e.g. one sketch selected → Pad, Pocket, Revolution, …)
