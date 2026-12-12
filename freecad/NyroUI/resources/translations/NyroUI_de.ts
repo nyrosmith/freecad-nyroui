@@ -1312,16 +1312,44 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
       <translation>Ribbon automatisch ausblenden</translation>
     </message>
     <message>
-      <source>Move to group menu</source>
-      <translation>Ins Gruppenmenü verschieben</translation>
-    </message>
-    <message>
-      <source>Pin to ribbon</source>
-      <translation>Im Ribbon anpinnen</translation>
+      <source>Arrange this group's commands: in the ribbon or in the group menu</source>
+      <translation>Befehle dieser Gruppe anordnen: im Ribbon oder im Gruppenmenü</translation>
     </message>
     <message>
       <source>Ribbon settings...</source>
       <translation>Ribbon-Einstellungen...</translation>
+    </message>
+    <message>
+      <source>Edit group “%s”...</source>
+      <translation>Gruppe „%s“ bearbeiten...</translation>
+    </message>
+    <message>
+      <source>Drag commands to reorder them or to move them between the ribbon and this menu. Click a command for its options.</source>
+      <translation>Ziehe Befehle, um sie umzusortieren oder zwischen Ribbon und diesem Menü zu verschieben. Klicke einen Befehl für seine Optionen.</translation>
+    </message>
+    <message>
+      <source>In the group menu</source>
+      <translation>Im Gruppenmenü</translation>
+    </message>
+    <message>
+      <source>+ Command</source>
+      <translation>+ Befehl</translation>
+    </message>
+    <message>
+      <source>Otherwise the command is only in the group menu</source>
+      <translation>Sonst ist der Befehl nur im Gruppenmenü</translation>
+    </message>
+    <message>
+      <source>Drop commands here to put them in the menu</source>
+      <translation>Befehle hierher ziehen, um sie ins Menü zu legen</translation>
+    </message>
+    <message>
+      <source>Editing group “%s”</source>
+      <translation>Gruppe „%s“ bearbeiten</translation>
+    </message>
+    <message>
+      <source>%s · click for options, drag to move</source>
+      <translation>%s · Klick: Optionen, Ziehen: verschieben</translation>
     </message>
     <message>
       <source>More tabs</source>

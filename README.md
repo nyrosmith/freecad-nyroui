@@ -97,9 +97,9 @@ Many people don't notice at first: **the ribbon and the ring menus are fully edi
 
 ![The ribbon in edit mode: every group shows all its commands, plus buttons, Undo, Cancel and Done](docs/images/dark_ribbon_edit.png)
 
-**Or just right-click a command** to pin it to the ribbon or move it into the group menu.
+**Or just one group:** right-click a command, also in a group menu, → *Edit group…*. The group lifts out of the ribbon with its menu open below it: drag commands into the order you want, from the menu into the ribbon and back.
 
-<img src="docs/images/dark_pin.png" alt="Right-click menu of a ribbon command" width="480">
+<img src="docs/images/dark_edit_group_menu.png" alt="Right click on Defeaturing in the Modify menu: the menu stays open, the context menu offers Edit group “Modify”" width="480">
 
 **Change a ring right where it is.** Right-click a button of the open ring to replace or remove its command, or a free place to add one. The ring stays open and shows the result at once; a command can be in a ring as often as you like.
 

@@ -23,6 +23,7 @@ from ...core.i18n import translate
 from . import model
 from .buttons import SAVE, CommandButton
 from .edit_mode import EditSession
+from .group_edit import GroupEditor
 from .. import shortcut_help
 from .search import SearchEntry, SearchField
 from .widgets import RibbonBar, RibbonPage, build_groups
@@ -324,33 +325,50 @@ class Ribbon:
         if self._edit is not None:
             return
         menu = QtWidgets.QMenu(self._bar)
-        group, item = self._layout_item(tab_id, group_id, command_id)
-        if item is not None:
-            if item.pinned:
-                action = menu.addAction(translate("Move to group menu"))
-            else:
-                action = menu.addAction(translate("Pin to ribbon"))
-            action.triggered.connect(lambda: self._set_pinned(group, item, not item.pinned))
+        choices = {}
+        group = self._layout_group(tab_id, group_id)
+        if group is not None:
+            title = group.title if group.custom else translate(group.title)
+            action = menu.addAction(translate("Edit group “%s”...") % title)
+            action.setToolTip(translate("Arrange this group's commands: in the ribbon or in the group menu"))
+            choices[action] = lambda: self.start_edit(tab_id, group_id, command_id, scoped=True)
             menu.addSeparator()
-        menu.addAction(translate("Customize ribbon...")).triggered.connect(
-            lambda: self.start_edit(tab_id, group_id, command_id)
-        )
-        menu.addAction(translate("Ribbon settings...")).triggered.connect(
-            lambda: Gui.showPreferences(PREFS_GROUP, PREFS_PAGE_RIBBON)
-        )
-        menu.exec(pos)
+        choices[menu.addAction(translate("Customize ribbon..."))] = lambda: self.start_edit(tab_id, group_id, command_id)
+        choices[menu.addAction(translate("Ribbon settings..."))] = lambda: Gui.showPreferences(
+            PREFS_GROUP, PREFS_PAGE_RIBBON)
+        # A right click in a group menu leaves that menu open behind this one,
+        # so it is clear which command is meant. Once something is chosen, the
+        # menus close first: pinning rebuilds the group together with its menu.
+        chosen = menu.exec(pos)
+        if chosen in choices:
+            while isinstance(QtWidgets.QApplication.activePopupWidget(), QtWidgets.QMenu):
+                QtWidgets.QApplication.activePopupWidget().close()
+            QtCore.QTimer.singleShot(0, choices[chosen])
 
     # Edit mode -------------------------------------------------------------------
 
-    def start_edit(self, tab_id: str = "", group_id: str = "", command_id: str = "") -> None:
+    def start_edit(self, tab_id: str = "", group_id: str = "", command_id: str = "", scoped: bool = False) -> None:
         """Edit the layout in the ribbon itself, starting at the given element
-        (default: the current tab, if it is part of the layout)."""
+        (default: the current tab, if it is part of the layout). scoped: only
+        the given group can be changed."""
         if self._bar is None or self._edit is not None:
             return
         layout_store = store()
+        if scoped:
+            self._edit = GroupEditor(self._bar, self._colors, layout_store.load(), tab_id, group_id,
+                                     self._render_group_edit, self._finish_edit)
+            self._edit.select(command_id)
+            return
         self._edit = EditSession(self._bar, self._colors, layout_store.load(), layout_store.load_default(),
                                  self._finish_edit)
         self._edit.start(tab_id or self._current_tab, group_id, command_id)
+
+    def _render_group_edit(self, tab, group_id: str) -> None:
+        """The page of a group being edited in place, built from the working copy."""
+        self._bar.clear_pages()
+        groups = build_groups(tab, settings.button_size(), settings.show_labels(), self._colors)
+        self._bar.set_page(tab.id, RibbonPage(groups, self._colors, settings.show_unpinned(), editing=group_id))
+        self._bar.show_tab(tab.id)
 
     @property
     def is_editing(self) -> bool:
@@ -374,30 +392,13 @@ class Ribbon:
         self._refresh_tab_buttons()
         self._show_initial_tab()
 
-    def _layout_item(self, tab_id: str, group_id: str, command_id: str) -> tuple:
-        """Group and item of the layout for a command; (None, None) for automatic
-        tabs, which are built from toolbars and not stored in the layout."""
-        tab = self._tab_by_id(tab_id) if command_id else None
+    def _layout_group(self, tab_id: str, group_id: str):
+        """Group of the layout; None for automatic tabs, which are built from
+        toolbars and not stored in the layout."""
+        tab = self._tab_by_id(tab_id) if group_id else None
         if tab is None or tab.automatic:
-            return None, None
-        group = next((g for g in tab.groups if g.id == group_id), None)
-        item = next((i for i in group.items if i.command == command_id), None) if group else None
-        return (group, item) if item is not None else (None, None)
-
-    def _set_pinned(self, group, item, pinned: bool) -> None:
-        item.pinned = pinned
-        if pinned and not item.size:
-            # Same size as the commands already visible in the group.
-            item.size = next((i.size for i in group.items if i.pinned and i is not item and i.size), None)
-        try:
-            store().save(model.to_dict(self._layout))
-        except (OSError, ValueError) as exc:
-            App.Console.PrintError("Nyro UI: saving the ribbon layout failed: %s\n" % exc)
-            return
-        self._bar.clear_pages()
-        tab = self._tab_by_id(self._current_tab)
-        if tab is not None:
-            self._show(tab)
+            return None
+        return next((g for g in tab.groups if g.id == group_id), None)
 
     # Top row tools -------------------------------------------------------------------
 
