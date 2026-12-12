@@ -265,6 +265,7 @@ class PanelCard(QtCore.QObject):
         self._grip.show()
         self._hint = QtWidgets.QLabel(translate("Select an object to see its properties."), tab)
         self._hint.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+        self._hint.setWordWrap(True)  # longer in other languages than the card is wide
         self._hint.setAttribute(QtCore.Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         self._selection = _SelectionObserver(self._schedule_layout)
         Gui.Selection.addObserver(self._selection)
@@ -421,7 +422,8 @@ class PanelCard(QtCore.QObject):
         try:
             self._fixing = True
             compact = self._nothing_to_show()
-            self._frame.compact_height = HEADER_HEIGHT + HINT_HEIGHT + RADIUS // 2 if compact else 0
+            hint_height = max(HINT_HEIGHT, self._hint.heightForWidth(self._width - 2 * MARGIN - 16) + 10)
+            self._frame.compact_height = HEADER_HEIGHT + hint_height + RADIUS // 2 if compact else 0
             self._frame.width = self._width
             self._frame.setGeometry(self._tab.rect())
             self._frame.lower()
@@ -429,7 +431,7 @@ class PanelCard(QtCore.QObject):
             card = self._frame.card_rect().toRect()
             self._header.setGeometry(card.left(), card.top(), card.width(), HEADER_HEIGHT)
             self._header.raise_()
-            self._hint.setGeometry(card.left(), card.top() + HEADER_HEIGHT, card.width(), HINT_HEIGHT)
+            self._hint.setGeometry(card.left() + 8, card.top() + HEADER_HEIGHT, card.width() - 16, hint_height)
             self._hint.setVisible(compact)
             self._hint.raise_()
             self._grip.setGeometry(card.left() - GRIP_WIDTH // 2, card.top(), GRIP_WIDTH, card.height())
