@@ -145,6 +145,29 @@ def _reload_open_pages() -> None:
             pass  # dialog already closed
 
 
+class _HeightForWidth(QtCore.QObject):
+    """Keeps a page at least as tall as its layout needs at its width.
+
+    FreeCAD's preferences dialog puts the page in a scroll area, which sizes
+    it by its minimum height. That ignores the extra height of word-wrapped
+    labels (height for width), so rows were squeezed and overlapped, e.g.
+    when a shortcut conflict hint appears."""
+
+    def __init__(self, page: QtWidgets.QWidget):
+        super().__init__(page)
+        self._page = page
+        page.installEventFilter(self)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        if watched is self._page and event.type() in (QtCore.QEvent.Type.Resize,
+                                                       QtCore.QEvent.Type.LayoutRequest):
+            layout = self._page.layout()
+            height = layout.heightForWidth(self._page.width()) if layout.hasHeightForWidth() else -1
+            if height > 0 and self._page.minimumHeight() != height:
+                self._page.setMinimumHeight(height)
+        return False
+
+
 class _Page:
     """Common layout of a page: titled groups whose label columns line up.
     FreeCAD calls loadSettings()/saveSettings() and shows self.form."""
@@ -160,6 +183,7 @@ class _Page:
         self._build()
         self._layout.addStretch(1)
         self._align_label_columns()
+        self._height_keeper = _HeightForWidth(self.form)
 
     def _build(self) -> None:
         raise NotImplementedError
