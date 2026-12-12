@@ -788,6 +788,10 @@
       <translation>SVG-Bilder (*.svg)</translation>
     </message>
     <message>
+      <source>Changes nothing: probably points the wrong way</source>
+      <translation>Ändert nichts: zeigt wahrscheinlich in die falsche Richtung</translation>
+    </message>
+    <message>
       <source>The fillet or chamfer does not fit: size too large for the edge?</source>
       <translation>Verrundung oder Fase passt nicht: Größe zu groß für die Kante?</translation>
     </message>
@@ -840,8 +844,32 @@
       <translation>Die Form überschneidet sich selbst</translation>
     </message>
     <message>
+      <source>A formula names something that does not exist</source>
+      <translation>Eine Formel nennt etwas, das es nicht gibt</translation>
+    </message>
+    <message>
+      <source>The units in a formula do not fit together</source>
+      <translation>Die Einheiten in einer Formel passen nicht zusammen</translation>
+    </message>
+    <message>
       <source>Recompute failed</source>
       <translation>Neuberechnung fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>Use the largest size</source>
+      <translation>Größte passende Größe verwenden</translation>
+    </message>
+    <message>
+      <source>Close the gaps</source>
+      <translation>Lücken schließen</translation>
+    </message>
+    <message>
+      <source>Correct the formula</source>
+      <translation>Formel korrigieren</translation>
+    </message>
+    <message>
+      <source>Reverse direction</source>
+      <translation>Richtung umkehren</translation>
     </message>
     <message>
       <source>Length</source>
@@ -1076,6 +1104,34 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
       <translation>Ende der Historie dieses Körpers. Am Griff ziehen, um zurück- oder vorzurollen.</translation>
     </message>
     <message>
+      <source>Too large for its edges</source>
+      <translation>Zu groß für die Kanten</translation>
+    </message>
+    <message>
+      <source>Sets the largest size that works for these edges</source>
+      <translation>Setzt die größte Größe, die für diese Kanten funktioniert</translation>
+    </message>
+    <message>
+      <source>1 open end</source>
+      <translation>1 offenes Ende</translation>
+    </message>
+    <message>
+      <source>Marked red in the 3D view</source>
+      <translation>Rot markiert in der 3D-Ansicht</translation>
+    </message>
+    <message>
+      <source>Close gap</source>
+      <translation>Lücke schließen</translation>
+    </message>
+    <message>
+      <source>Joins the open ends with coincident constraints</source>
+      <translation>Verbindet die offenen Enden mit Koinzidenz-Constraints</translation>
+    </message>
+    <message>
+      <source>Tries the other direction and keeps it if the feature then changes the part</source>
+      <translation>Probiert die andere Richtung und behält sie, wenn das Feature das Teil dann verändert</translation>
+    </message>
+    <message>
       <source>Previous problem</source>
       <translation>Vorheriges Problem</translation>
     </message>
@@ -1084,8 +1140,44 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
       <translation>Nächstes Problem</translation>
     </message>
     <message>
+      <source>works up to %s</source>
+      <translation>geht bis %s</translation>
+    </message>
+    <message>
+      <source>Use %s</source>
+      <translation>%s verwenden</translation>
+    </message>
+    <message>
+      <source>%d open ends</source>
+      <translation>%d offene Enden</translation>
+    </message>
+    <message>
+      <source>Close %d gaps</source>
+      <translation>%d Lücken schließen</translation>
+    </message>
+    <message>
+      <source>%s: “%s” not found</source>
+      <translation>%s: „%s“ nicht gefunden</translation>
+    </message>
+    <message>
+      <source>Formula: %s</source>
+      <translation>Formel: %s</translation>
+    </message>
+    <message>
+      <source>Formula becomes: %s</source>
+      <translation>Formel wird: %s</translation>
+    </message>
+    <message>
+      <source>the other direction does not help either</source>
+      <translation>die andere Richtung hilft auch nicht</translation>
+    </message>
+    <message>
       <source>1 follow-up error</source>
       <translation>1 Folgefehler</translation>
+    </message>
+    <message>
+      <source>gap %s</source>
+      <translation>Lücke %s</translation>
     </message>
     <message>
       <source>%d follow-up errors</source>

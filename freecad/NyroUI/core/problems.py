@@ -21,6 +21,9 @@ from PySide import QtCore
 from .i18n import QT_TRANSLATE_NOOP, translate
 
 CAUSE, FOLLOW_UP = "cause", "follow_up"
+# Problems core/fixes.py can say more about. NO_EFFECT is no recompute error:
+# a pad or pocket at the tip of a body that changes nothing (wrong direction).
+ROUNDING_TOO_LARGE, OPEN_SKETCH, FORMULA, NO_EFFECT = "rounding", "open_sketch", "formula", "no_effect"
 EDIT, EDIT_SKETCH, SHOW = "edit", "edit_sketch", "show"
 
 # (pattern on the message, plain text, actions); the first match wins.
@@ -47,7 +50,12 @@ RULES = (
      QT_TRANSLATE_NOOP("NyroUI", "The result is empty: the feature does not touch the body"), (EDIT, SHOW)),
     (r"self.?intersect",
      QT_TRANSLATE_NOOP("NyroUI", "The shape intersects itself"), (EDIT_SKETCH, SHOW)),
+    (r"property '[^']+' not found in",
+     QT_TRANSLATE_NOOP("NyroUI", "A formula names something that does not exist"), (SHOW,)),
+    (r"unit mismatch",
+     QT_TRANSLATE_NOOP("NyroUI", "The units in a formula do not fit together"), (SHOW,)),
 )
+NO_EFFECT_TEXT = QT_TRANSLATE_NOOP("NyroUI", "Changes nothing: probably points the wrong way")
 # Fillet and chamfer: OpenCascade only says that it failed.
 ROUNDING = ("PartDesign::Fillet", "PartDesign::Chamfer", "Part::Fillet", "Part::Chamfer")
 ROUNDING_TEXT = QT_TRANSLATE_NOOP("NyroUI", "The fillet or chamfer does not fit: size too large for the edge?")
@@ -67,10 +75,12 @@ class Problem:
     text: str  # plain explanation (translated), or the message
     actions: tuple
     follow_ups: list = field(default_factory=list)  # labels of the objects failing because of it
+    kind: str = ""  # ROUNDING_TOO_LARGE, OPEN_SKETCH or ""
 
-    @property
-    def key(self) -> tuple:
-        return (self.obj.Document.Name, self.obj.Name, self.message)
+    key: tuple = ()  # (document, object, message); kept, so it stays valid once the object is deleted
+
+    def __post_init__(self):
+        self.key = (self.obj.Document.Name, self.obj.Name, self.message)
 
 
 @dataclass
@@ -108,6 +118,17 @@ def explain(obj, message: str) -> tuple:
     return first_line, (EDIT, SHOW)
 
 
+def kind_of(obj, message: str) -> str:
+    lowered = message.lower()
+    if re.search(BREP_FAILED, lowered) and obj.TypeId in ROUNDING:
+        return ROUNDING_TOO_LARGE
+    if re.search(RULES[0][0], lowered) and sketch_of(obj) is not None:
+        return OPEN_SKETCH
+    if "not found in" in lowered and "property binding" in lowered:
+        return FORMULA
+    return ""
+
+
 def sketch_of(obj):
     """The sketch to fix for `obj`: itself, or its profile."""
     if obj.isDerivedFrom("Sketcher::SketchObject"):
@@ -139,6 +160,7 @@ def _is_invalid(obj) -> bool:
 
 def _scan_document(doc, result: Report) -> None:
     invalid = [o for o in doc.Objects if _is_invalid(o)]
+    _scan_no_effect(doc, result)
     if not invalid:
         return
     invalid_names = {o.Name for o in invalid}
@@ -153,7 +175,7 @@ def _scan_document(doc, result: Report) -> None:
             continue
         message = obj.getStatusString()
         text, actions = explain(obj, message)
-        causes[obj.Name] = Problem(obj, message, text, actions)
+        causes[obj.Name] = Problem(obj, message, text, actions, kind=kind_of(obj, message))
         result.states[(doc.Label, obj.Label)] = CAUSE
     for obj in doc.Objects:
         # Not only `Touched` ones: an object that was fine before the cause broke
@@ -176,6 +198,16 @@ def _scan_document(doc, result: Report) -> None:
                     causes[dep.Name].follow_ups.append(obj.Label)
                     break
     result.problems.extend(causes[o.Name] for o in invalid if o.Name in causes)
+
+
+def _scan_no_effect(doc, result: Report) -> None:
+    """The newest feature of each body (its tip) that changes nothing."""
+    from . import fixes
+
+    for body in doc.findObjects("PartDesign::Body"):
+        tip = body.Tip
+        if tip is not None and not _is_invalid(tip) and fixes.has_no_effect(tip):
+            result.problems.append(Problem(tip, "", translate(NO_EFFECT_TEXT), (EDIT, SHOW), kind=NO_EFFECT))
 
 
 def _is_container(obj) -> bool:

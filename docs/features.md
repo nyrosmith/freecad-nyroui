@@ -18,6 +18,10 @@ Everything Nyro UI adds to FreeCAD, area by area. All of it disappears when you 
 ![A failed fillet named as the cause with Edit and Show, two follow-up errors; red frame in the model tree](images/dark_errors_zoom.png)
 
 - After a failed recompute a pill at the top of the 3D view names **the feature that caused it** and says **why, in plain words**: the sketch is not closed, constraints contradict each other, a reference was lost, the fillet or chamfer does not fit, the length is zero, the profile is empty…
+- **The fix, computed:** a fillet or chamfer that is too large shows the largest size that works (*works up to 24 mm*) and *Use 24 mm* sets it. A sketch that is not closed gets its open ends marked red in the 3D view and the width of the gap; *Close gap* joins ends that are close together. A formula that names something that does not exist says which property and which name, and *Use Thickness* corrects the closest match. A pad or pocket that changes nothing (cut into the air) is reported too, with *Reverse direction*.
+
+<img src="images/error_fixes.gif" alt="Use the largest fillet radius; close the gap of an open sketch" width="620">
+
 - **One click to fix:** *Edit sketch* opens the sketch to close or repair, *Edit* opens the feature, *Show* selects it in the tree.
 - **Cause and follow-up errors apart:** everything that fails only because of it is counted (*2 follow-up errors*, the tooltip lists them) instead of shown as problems of its own. In the model tree the cause gets a red frame, the follow-ups a dashed one.
 - Several causes are stepped through with ‹ ›; × hides the pill until something else breaks; a clean recompute removes it. Messages Nyro UI does not know are shown as FreeCAD writes them.

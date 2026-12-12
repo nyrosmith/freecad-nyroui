@@ -8,14 +8,25 @@ follow-up errors. With several causes the pill steps through them. It
 disappears when the next recompute is clean; × hides it until a different
 problem turns up. Hidden while something is in edit and while the active
 tab is not a 3D view.
+
+Where core/fixes.py knows more, the pill says it and offers the fix: the
+largest size a failed fillet or chamfer can have (searched once per problem,
+after the pill is shown), or the open ends of a sketch, marked in the 3D view,
+with a button that closes the gaps; for a formula with an unknown name the
+property, the name and the closest existing one, with a button that corrects
+it; for a pad or pocket that changes nothing, a button that tries the other
+direction.
 """
 
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from ..core import context, mainwindow, problems
+from PySide import QtCore
+
+from ..core import context, fixes, mainwindow, palette, problems
 from ..core.i18n import translate
-from .hud import TOP, Hud
+from .hud import TOP, Hud, error_color
+from .view_markers import Markers
 
 WARNING = "⚠"
 
@@ -42,6 +53,9 @@ class ErrorHints:
         self._dismissed = frozenset()
         self._index = 0
         self._shown = []
+        self._largest = {}  # problem key -> largest working size or None, once searched
+        self._markers = Markers()
+        self._reverse_failed = set()  # problem keys for which the other direction did not help
 
     def activate(self) -> None:
         from ..core import settings
@@ -64,6 +78,7 @@ class ErrorHints:
             self._edit_observer = None
         mainwindow.disconnect(self._view_connection)
         self._view_connection = None
+        self._markers.clear()
         if self._hud is not None:
             self._hud.stop()
             self._hud = None
@@ -87,6 +102,7 @@ class ErrorHints:
         view = mainwindow.active_3d_view()
         if not found or self._dismissed or view is None or context.edit_object() is not None:
             self._hud.hide()
+            self._markers.clear()
             return
         self._index = min(self._index, len(found) - 1)
         self._build(found[self._index], len(found))
@@ -96,22 +112,110 @@ class ErrorHints:
         hud = self._hud
         hud.clear()
         hud.add_icon(WARNING)
-        tooltip = "%s\n\nFreeCAD: %s" % (problem.text, problem.message.strip())
-        hud.add_text("<b>%s</b>: %s" % (_escape(problem.obj.Label), _escape(problem.text)), tooltip)
+        text = problem.text
+        if problem.kind == problems.ROUNDING_TOO_LARGE and self._largest.get(problem.key) is not None:
+            text = translate("Too large for its edges")  # the size that works follows
+        tooltip = "%s\n\nFreeCAD: %s" % (problem.text, problem.message.strip()) if problem.message else problem.text
+        hud.add_text("<b>%s</b>: %s" % (_escape(problem.obj.Label), _escape(text)), tooltip)
+        self._markers.clear()
+        fix = None  # (button text, callback, tooltip)
+        if problem.kind == problems.ROUNDING_TOO_LARGE:
+            fix = self._rounding_fix(problem)
+        elif problem.kind == problems.OPEN_SKETCH:
+            fix = self._open_sketch_fix(problem)
+        elif problem.kind == problems.FORMULA:
+            fix = self._formula_fix(problem)
+        elif problem.kind == problems.NO_EFFECT:
+            fix = self._direction_fix(problem)
         if problem.follow_ups:
             hud.add_separator()
             label = hud.add_text(translate("%d follow-up errors") % len(problem.follow_ups)
                                  if len(problem.follow_ups) != 1 else translate("1 follow-up error"))
             label.setObjectName("NyroUIHudLabel")
             label.setToolTip(translate("Fail only because of this one:") + "\n" + "\n".join(problem.follow_ups))
+        if fix is not None:
+            hud.add_button(fix[0], fix[1], fix[2], primary=True)
         for i, action in enumerate(problem.actions):
             hud.add_button(translate(problems.ACTION_LABELS[action]),
-                           lambda a=action, o=problem.obj: self._run(a, o), primary=i == 0)
+                           lambda a=action, o=problem.obj: self._run(a, o), primary=fix is None and i == 0)
         if count > 1:
             hud.add_button("‹", lambda: self._step(-1), translate("Previous problem"))
             hud.add_label("%d/%d" % (self._index + 1, count))
             hud.add_button("›", lambda: self._step(1), translate("Next problem"))
         hud.add_close(self._dismiss)
+
+    # Fixes -------------------------------------------------------------------------------
+
+    def _rounding_fix(self, problem):
+        if problem.key not in self._largest:
+            # Searched after the pill is up: it takes a moment on large models.
+            QtCore.QTimer.singleShot(0, lambda p=problem: self._search_largest(p))
+            return None
+        size = self._largest[problem.key]
+        if size is None:
+            return None
+        text = fixes.length_text(size)
+        self._hud.add_separator()
+        self._hud.add_text(translate("works up to %s") % text)
+        return (translate("Use %s") % text, lambda o=problem.obj, s=size: fixes.set_rounding(o, s),
+                translate("Sets the largest size that works for these edges"))
+
+    def _search_largest(self, problem) -> None:
+        if self._hud is None or problem.key in self._largest:
+            return
+        try:
+            self._largest[problem.key] = fixes.largest_rounding(problem.obj)
+        except Exception:
+            self._largest[problem.key] = None  # deleted meanwhile, or OpenCascade gave up
+        if self._largest[problem.key] is not None:
+            self._refresh()
+
+    def _open_sketch_fix(self, problem):
+        sketch = problems.sketch_of(problem.obj)
+        ends = fixes.open_ends(sketch)
+        if not ends:
+            return None
+        self._markers.show(sketch.Document, ends, error_color(palette.current()))
+        pairs = fixes.gap_pairs(sketch)
+        self._hud.add_separator()
+        count = translate("%d open ends") % len(ends) if len(ends) != 1 else translate("1 open end")
+        if pairs:
+            widest = max(d for _a, _b, d in pairs)
+            count += " · " + translate("gap %s") % fixes.length_text(widest)
+        self._hud.add_text(count, translate("Marked red in the 3D view"))
+        if not pairs:
+            return None
+        label = translate("Close gap") if len(pairs) == 1 else translate("Close %d gaps") % len(pairs)
+        return (label, lambda s=sketch, p=pairs: fixes.close_gaps(s, p),
+                translate("Joins the open ends with coincident constraints"))
+
+    def _formula_fix(self, problem):
+        found = fixes.expression_fix(problem.obj, problem.message)
+        if found is None:
+            return None
+        prop, unknown, suggestion, corrected = found
+        self._hud.add_separator()
+        self._hud.add_text(translate("%s: “%s” not found") % (_escape(prop), _escape(unknown)),
+                           translate("Formula: %s") % next(
+                               (e for p, e in problem.obj.ExpressionEngine if p.lstrip(".") == prop), ""))
+        if not corrected:
+            return None
+        return (translate("Use %s") % suggestion,
+                lambda o=problem.obj, p=prop, f=corrected: fixes.set_expression(o, p, f),
+                translate("Formula becomes: %s") % corrected)
+
+    def _direction_fix(self, problem):
+        if problem.key in self._reverse_failed:
+            self._hud.add_separator()
+            self._hud.add_text(translate("the other direction does not help either"))
+            return None
+        return (translate("Reverse direction"), lambda p=problem: self._reverse(p),
+                translate("Tries the other direction and keeps it if the feature then changes the part"))
+
+    def _reverse(self, problem) -> None:
+        if not fixes.try_reversed(problem.obj):
+            self._reverse_failed.add(problem.key)
+            self._refresh()
 
     def _step(self, delta: int) -> None:
         if self._shown:
@@ -121,6 +225,7 @@ class ErrorHints:
     def _dismiss(self) -> None:
         self._dismissed = frozenset(p.key for p in self._shown)
         self._hud.hide()
+        self._markers.clear()
 
     # Actions -----------------------------------------------------------------------------
 
