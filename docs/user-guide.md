@@ -49,8 +49,9 @@ The ring menu opens at the mouse position with the commands that fit the situati
 
 - The commands are round icon buttons close to the mouse; the center shows the name of the button under the mouse.
 - Click a button to run it. Faster: hold the shortcut, point at a button and release the key. Released anywhere else, the menu stays open.
-- Buttons with three dots on their outer side have a second level: a click opens it as a fan on an outer circle. A click on the center or on empty space, `Esc` or `Backspace` close the fan, or the menu if no fan is open; a right click or a click outside closes the whole menu.
+- Buttons with three dots on their outer side have a second level: a click opens it as a fan on an outer circle. A click on the center or on empty space, `Esc` or `Backspace` close the fan, or the menu if no fan is open; a click outside closes the whole menu.
 - Near a screen edge the menu moves inwards, so every fan fits on the screen.
+- **Right click to change the ring:** on a button, *Replace…* picks another command (the list shows the commands that fit this ring, with a search field) and *Remove* takes it out; on a free place (small dot), *Add command here…*. The change is saved at once and the ring opens again showing it. It applies to the ring that opened, which the first line of the menu names; an automatic ring of a workbench first becomes an own ring, together with the workbench's other automatic ring. A command can be in a ring more than once. *Edit ring menus…* opens the ring editor.
 - Only the side buttons (back/forward) can be used as mouse button: depending on the navigation style, the right and middle buttons already rotate, pan or open the context menu.
 
 ## Configuration

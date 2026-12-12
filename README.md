@@ -101,6 +101,8 @@ Many people don't notice at first: **the ribbon and the ring menus are fully edi
 
 <img src="docs/images/dark_edit_group_menu.png" alt="Right click on Defeaturing in the Modify menu: the menu stays open, the context menu offers Edit group “Modify”" width="480">
 
+**Change a ring right where it is.** Right-click a button of the open ring to replace or remove its command, or a free place to add one. The ring stays open and shows the result at once; a command can be in a ring as often as you like.
+
 **Edit the ring menus.** Preferences → Nyro UI → Ring menu → *Edit ring menus…*. On the left, every workbench and situation (*Face selected*, *Sketch selected*…); on the right, its ring. Click *+* to add a command, drag to move. Workbenches you add later, including addons, get a ring made from their toolbars automatically.
 
 ![The ring editor: workbenches and situations on the left, the ring of “Sketch selected” on the right](docs/images/dark_ring_editor.png)

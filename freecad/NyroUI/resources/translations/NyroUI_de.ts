@@ -288,10 +288,6 @@
       <translation>Ringmenüs bearbeiten</translation>
     </message>
     <message>
-      <source>Standard</source>
-      <translation>Standard</translation>
-    </message>
-    <message>
       <source>Not installed</source>
       <translation>Nicht installiert</translation>
     </message>
@@ -400,10 +396,6 @@
       <translation>Wiederholen</translation>
     </message>
     <message>
-      <source>More: %s</source>
-      <translation>Weitere: %s</translation>
-    </message>
-    <message>
       <source>The workbench of this ring is not installed</source>
       <translation>Die Workbench dieses Rings ist nicht installiert</translation>
     </message>
@@ -420,12 +412,20 @@
       <translation>Speichern fehlgeschlagen</translation>
     </message>
     <message>
-      <source>Workbench</source>
-      <translation>Arbeitsbereich</translation>
-    </message>
-    <message>
       <source>All workbenches are shown</source>
       <translation>Alle Workbenches werden angezeigt</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>Standard</translation>
+    </message>
+    <message>
+      <source>More: %s</source>
+      <translation>Weitere: %s</translation>
+    </message>
+    <message>
+      <source>Workbench</source>
+      <translation>Arbeitsbereich</translation>
     </message>
     <message>
       <source>Any selection</source>
@@ -1110,6 +1110,30 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
     <message>
       <source>Hide</source>
       <translation>Ausblenden</translation>
+    </message>
+    <message>
+      <source>Ring: %s</source>
+      <translation>Ring: %s</translation>
+    </message>
+    <message>
+      <source>Remove “%s”</source>
+      <translation>„%s“ entfernen</translation>
+    </message>
+    <message>
+      <source>Add command here...</source>
+      <translation>Befehl hier hinzufügen...</translation>
+    </message>
+    <message>
+      <source>Replace “%s”...</source>
+      <translation>„%s“ ersetzen...</translation>
+    </message>
+    <message>
+      <source>Add to the ring</source>
+      <translation>Zum Ring hinzufügen</translation>
+    </message>
+    <message>
+      <source>Replace “%s”</source>
+      <translation>„%s“ ersetzen</translation>
     </message>
     <message>
       <source>Unsaved changes</source>
