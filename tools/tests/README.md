@@ -48,6 +48,7 @@ tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
 | `tree_rollback.py` | Rollback line below the tip of a body that is not active, dragging it moves the tip, faded features after the tip. `VARIANT` as above | `<TAG>_log.txt`, `<TAG>_before/dragging/after.png` |
 | `face_edit.py` | Double-click on a face edits the feature that created it: pad top → Pad, pocket floor → Pocket, fillet face → Fillet | `<TAG>_log.txt`, `<TAG>_<target>.png` |
 | `ribbon_context_menu.py` | Right click in the ribbon: unpin a command, pin it again from the group menu without running it, disabled button, empty area, *Customize ribbon…* starts the edit mode | `<TAG>_log.txt` |
+| `doc_state.py` | Undo/Redo tooltips name the step, without FreeCAD's own HTML; Save marks unsaved changes, also after switching documents; *Copy diagnostics* fills the clipboard | `<TAG>_log.txt`, `<TAG>_*.png` |
 | `ribbon_edit_mode.py` | Edit mode: move a command and a group by drag, unpin by dragging across the divider, add a command, undo, cancel (nothing saved), done (saved; a layout equal to the default is stored as no change) | `<TAG>_log.txt`, `<TAG>_enter.png`, `<TAG>_edited.png` |
 | `auto_tabs.py` | Automatic tabs for workbenches not in the layout (Draft, Mesh) and return | `t11_log.txt` |
 | `ux_features.py` | Shortcut overview on first activation, command search (`QUERY`, default "fill"), locked tabs while sketching, Sketch tab, preferences pages | `<TAG>_log.txt` |

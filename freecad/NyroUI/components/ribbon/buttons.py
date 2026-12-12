@@ -6,9 +6,11 @@ show the action's own icon and prevent icon overrides. Instead each button
 mirrors the action state (enabled, checked, tooltip) via action.changed.
 """
 
+import FreeCAD as App
 from PySide import QtCore, QtGui, QtWidgets
 
-from ...core import commands, icons
+from ...core import commands, icons, mainwindow
+from ...core.i18n import translate
 from ...core.palette import Colors
 
 ICON_LARGE = 24
@@ -19,18 +21,35 @@ BODY_HEIGHT = ROW_HEIGHT * ROWS + 1
 LARGE_MAX_TEXT = 12
 LARGE_ICON_AREA = ICON_LARGE + 4  # icon plus the gap to its label
 SPLIT_MARK = " \u25be"  # ▾ after the label of large buttons with a menu
+SAVE = "Std_Save"
+# Commands whose tooltip names the step they would undo or redo.
+UNDO_REDO = {"Std_Undo": "UndoNames", "Std_Redo": "RedoNames"}
+BADGE_SIZE = 6
+FREECAD_COMMAND_CONTEXT = "Command"  # translation context of FreeCAD's command texts
 
 
-def tooltip_html(action) -> str:
+def tooltip_html(action, detail: str = "", note: str = "") -> str:
+    """Tooltip of a command: title (with `detail`, e.g. the undo step),
+    shortcut, description and an optional `note` line."""
     title = commands.clean_text(action.text())
-    tip = action.toolTip()
+    tip = commands.description(action)
     if commands.clean_text(tip) == title:
         tip = ""
     shortcut = action.shortcut().toString(QtGui.QKeySequence.SequenceFormat.NativeText)
-    head = "<b>%s</b>" % title
+    head = "<b>%s</b>" % (title + (": " + detail.replace("<", "&lt;") if detail else ""))
     if shortcut:
         head += " &nbsp;<span style='opacity:0.7'>(%s)</span>" % shortcut
-    return head + ("<br>" + tip if tip else "")
+    if note:
+        head += "<br><i>%s</i>" % note
+    return head + ("<br>" + tip.replace("<", "&lt;") if tip else "")
+
+
+def _undo_step(command_id: str) -> str:
+    """Name of the step Undo or Redo would apply in the active document."""
+    doc = App.ActiveDocument
+    names = getattr(doc, UNDO_REDO[command_id], None) if doc is not None else None
+    # FreeCAD stores the untranslated transaction name of most commands.
+    return App.Qt.translate(FREECAD_COMMAND_CONTEXT, names[0]) if names else ""
 
 
 def large_height(button: QtWidgets.QToolButton, text: str) -> int:
@@ -99,6 +118,30 @@ class CommandButton(QtWidgets.QToolButton):
             self.setToolButtonStyle(style.ToolButtonTextBesideIcon if with_text else style.ToolButtonIconOnly)
             self.setFixedHeight(ROW_HEIGHT)
         self._size = size
+
+    def event(self, event) -> bool:
+        # Built when shown: the undo step and the modified state change with
+        # every edit, so a tooltip set beforehand would be out of date.
+        if event.type() == QtCore.QEvent.Type.ToolTip:
+            if self.command_id in UNDO_REDO:
+                self.setToolTip(tooltip_html(self._current, _undo_step(self.command_id)))
+            elif self.command_id == SAVE:
+                note = translate("Unsaved changes") if mainwindow.document_modified() else ""
+                self.setToolTip(tooltip_html(self._current, note=note))
+        return super().event(event)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 - Qt API
+        super().paintEvent(event)
+        if self.command_id == SAVE and mainwindow.document_modified():
+            # A dot at the icon's top right marks unsaved changes.
+            icon = self.iconSize()
+            x = (self.width() + icon.width()) // 2 if self._size == "large" else 3 + icon.width()
+            painter = QtGui.QPainter(self)
+            painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
+            painter.setPen(QtCore.Qt.PenStyle.NoPen)
+            painter.setBrush(self._colors.accent)
+            painter.drawEllipse(QtCore.QRectF(x - BADGE_SIZE / 2 - 1, 2, BADGE_SIZE, BADGE_SIZE))
+            painter.end()
 
     def mousePressEvent(self, event) -> None:  # noqa: N802 - Qt API
         below_icon = event.position().y() > LARGE_ICON_AREA

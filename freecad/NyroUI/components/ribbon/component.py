@@ -21,7 +21,7 @@ from ...core import commands, config, context, icons, mainwindow, palette, setti
 from ...command_ids import PREFS_GROUP, PREFS_PAGE_GENERAL, PREFS_PAGE_RIBBON
 from ...core.i18n import translate
 from . import model
-from .buttons import CommandButton
+from .buttons import SAVE, CommandButton
 from .edit_mode import EditSession
 from .. import shortcut_help
 from .search import SearchEntry, SearchField
@@ -82,6 +82,7 @@ class Ribbon:
         self._wb_button = None
         self._search_loaded = False
         self._edit = None
+        self._modified_watcher = None
 
     # Lifecycle ----------------------------------------------------------------
 
@@ -118,6 +119,7 @@ class Ribbon:
         self._bar.set_collapsed(settings.auto_hide())
         self._show_initial_tab()
         self._watcher = palette.PaletteWatcher(self._restyle)
+        self._modified_watcher = mainwindow.ModifiedWatcher(self._on_modified_changed)
 
     def deactivate(self) -> None:
         if self._edit is not None:
@@ -126,6 +128,9 @@ class Ribbon:
         if self._watcher is not None:
             self._watcher.stop()
             self._watcher = None
+        if self._modified_watcher is not None:
+            self._modified_watcher.stop()
+            self._modified_watcher = None
         mainwindow.disconnect(self._wb_connection)
         self._wb_connection = None
         if self._edit_observer is not None:
@@ -155,6 +160,14 @@ class Ribbon:
         self._context_tab = None
         self._current_tab = ""
         icons.clear_cache()
+
+    def _on_modified_changed(self) -> None:
+        """Repaints the Save buttons, which mark unsaved changes."""
+        if self._container is None:
+            return
+        for button in self._container.findChildren(CommandButton):
+            if button.command_id == SAVE:
+                button.update()
 
     # Theme changes ----------------------------------------------------------------
 
@@ -543,7 +556,7 @@ def _search_entry(command_id: str, location: str, tab_id: str = "", context_only
     return SearchEntry(
         command_id=command_id,
         text=text,
-        tooltip=actions[0].toolTip() if len(actions) == 1 else data.get("toolTip", ""),
+        tooltip=commands.description(actions[0]) if len(actions) == 1 else data.get("toolTip", ""),
         location=location,
         icon=icon,
         action=actions[0] if len(actions) == 1 else None,

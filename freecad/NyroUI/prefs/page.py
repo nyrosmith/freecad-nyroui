@@ -117,6 +117,12 @@ def _apply() -> None:
         ui.reload()
 
 
+def _copy_diagnostics() -> None:
+    from .. import diagnostics
+
+    diagnostics.copy_to_clipboard()
+
+
 def _shortcut_text(command_id: str) -> str:
     command = Gui.Command.get(command_id)
     text = command.getShortcut() if command else ""
@@ -311,6 +317,12 @@ class NyroUIPrefsGeneral(_Page):
         ))
         form.addRow("", self._buttons(((QT_TRANSLATE_NOOP("NyroUI", "Restore original interface"),
                                         self._restore_original),)))
+        form.addRow("", self._note(
+            translate("For a bug report: copies the versions of FreeCAD, Nyro UI, Qt and the system "
+                      "and the Nyro UI settings to the clipboard.")
+        ))
+        form.addRow("", self._buttons(((QT_TRANSLATE_NOOP("NyroUI", "Copy diagnostics"),
+                                        _copy_diagnostics),)))
 
     def loadSettings(self):  # noqa: N802 - FreeCAD API
         self.enabled.setChecked(mode.instance().is_active)

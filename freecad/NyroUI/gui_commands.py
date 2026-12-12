@@ -8,8 +8,8 @@ from .core import paths
 from .core.i18n import QT_TRANSLATE_NOOP
 
 from .command_ids import (  # noqa: F401
-    CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, MENU, PREFS_GROUP, PREFS_PAGE_GENERAL, RESTORE, RING_MENU, SEARCH, SETTINGS,
-    TOGGLE,
+    COPY_DIAGNOSTICS, CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, MENU, PREFS_GROUP, PREFS_PAGE_GENERAL, RESTORE, RING_MENU,
+    SEARCH, SETTINGS, TOGGLE,
 )
 
 # Ring menu and search belong in the menu too: FreeCAD creates a command's
@@ -17,7 +17,8 @@ from .command_ids import (  # noqa: F401
 # FreeCAD's Python group commands know no separators: the placeholder becomes
 # an empty entry, which mark_menu_separators() turns into a separator.
 SEPARATOR = "NyroUI_Separator"
-MENU_COMMANDS = (TOGGLE, RESTORE, SETTINGS, CUSTOMIZE_RIBBON, SEPARATOR, RING_MENU, SEARCH)
+MENU_COMMANDS = (TOGGLE, RESTORE, SETTINGS, CUSTOMIZE_RIBBON, SEPARATOR, RING_MENU, SEARCH, SEPARATOR,
+                 COPY_DIAGNOSTICS)
 
 
 class ToggleCommand:
@@ -88,6 +89,24 @@ class SearchCommand:
         ribbon = mode.instance().active_component("ribbon")
         if ribbon is not None:
             ribbon.focus_search()
+
+
+class CopyDiagnosticsCommand:
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Copy diagnostics"),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "NyroUI", "Copies versions and Nyro UI settings to the clipboard, for a bug report"
+            ),
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        return True
+
+    def Activated(self):  # noqa: N802 - FreeCAD API
+        from . import diagnostics
+
+        diagnostics.copy_to_clipboard()
 
 
 class SettingsCommand:
@@ -163,5 +182,6 @@ def register() -> None:
     Gui.addCommand(CUSTOMIZE_RIBBON, CustomizeRibbonCommand())
     Gui.addCommand(RING_MENU, RingMenuCommand())
     Gui.addCommand(SEARCH, SearchCommand())
+    Gui.addCommand(COPY_DIAGNOSTICS, CopyDiagnosticsCommand())
     Gui.addCommand(MENU, MenuCommand())
     Gui.addWorkbenchManipulator(MenuManipulator())
