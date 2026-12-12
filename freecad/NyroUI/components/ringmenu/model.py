@@ -30,6 +30,11 @@ Which context is used: edit-mode contexts come first, then those of the
 active workbench, then those without "workbenches" (global). Within each of
 these tiers the first matching context in file order wins.
 
+A workbench that no context names gets automatic contexts (see
+automatic_contexts) for "nothing selected" and "object selected", built from
+its own toolbars. They are not stored; they rank after the contexts of the
+workbench tier, so they never hide a stored context.
+
 A context without "edit_types" matches outside edit mode only; every other
 condition that is left out matches anything. All given conditions must hold.
 Object types use isDerivedFrom, so base classes such as "PartDesign::Feature"
@@ -45,6 +50,8 @@ from ...core.config import ConfigError, optional, require
 from ...core.context import SELECTION_KINDS, Situation
 
 MAX_ITEMS = 8
+MAX_FAN = 12  # commands of one toolbar in an automatic ring
+SNAP_PREFIX = "Draft_Snap"  # snap toggles are no actions; Draft and BIM show them as a toolbar
 
 
 @dataclass(eq=False)  # editors find items by identity, two equal commands are still two items
@@ -97,11 +104,19 @@ class RingContext:
 class RingLayout:
     contexts: list = field(default_factory=list)
 
-    def context_for(self, now: Situation) -> Optional[RingContext]:
-        for ring in sorted(self.contexts, key=_tier):  # stable: file order within a tier
+    def context_for(self, now: Situation, automatic=()) -> Optional[RingContext]:
+        """automatic: the automatic contexts of now.workbench, used only if no context names it."""
+        rings = list(self.contexts)
+        if automatic and not self.names(now.workbench):
+            rings += list(automatic)  # after the stored ones of the same tier
+        for ring in sorted(rings, key=_tier):  # stable: file order within a tier
             if ring.matches(now):
                 return ring
         return None
+
+    def names(self, workbench: str) -> bool:
+        """True if a context is limited to workbench."""
+        return any(workbench in ring.workbenches for ring in self.contexts)
 
 
 def _tier(ring: RingContext) -> int:
@@ -258,22 +273,43 @@ def to_dict(layout: RingLayout) -> dict:
     return {"contexts": contexts}
 
 
-def automatic_context(context_id: str, workbench: str, title: str, toolbar_items: dict) -> RingContext:
-    """General ring of a workbench built from its own toolbars, as a start for
-    workbenches without a ring of their own: one fan per toolbar, or the
-    commands themselves if the workbench has a single toolbar."""
+def automatic_items(toolbar_items: dict) -> list:
+    """Ring items from a workbench's own toolbars: one fan per toolbar, or the
+    commands themselves if there is a single toolbar. Standard and snap toolbars
+    are left out; what does not fit (8 places, 12 commands a fan) is dropped."""
     toolbars = []
     for toolbar, commands in toolbar_items.items():
         if toolbar in STANDARD_TOOLBARS:
             continue
         commands = [c for c in commands if c != "Separator"]
-        if commands:
+        if commands and not all(c.startswith(SNAP_PREFIX) for c in commands):
             toolbars.append((toolbar, commands))
     if len(toolbars) == 1:
         items = [RingItem(command=c) for c in toolbars[0][1][:MAX_ITEMS]]
     else:
-        items = [RingItem(title=name, items=[RingItem(command=c) for c in commands])
+        items = [RingItem(title=name, items=[RingItem(command=c) for c in commands[:MAX_FAN]])
                  for name, commands in toolbars[:MAX_ITEMS]]
     assign_slots(items)
-    return RingContext(id=context_id, title=title, items=items, load=[workbench],
-                       workbenches=[workbench], selection="none")
+    return items
+
+
+def automatic_shortened(toolbar_items: dict) -> bool:
+    """True if automatic_items had to drop toolbars or commands."""
+    toolbars = [[c for c in commands if c != "Separator"] for toolbar, commands in toolbar_items.items()
+                if toolbar not in STANDARD_TOOLBARS]
+    toolbars = [t for t in toolbars if t and not all(c.startswith(SNAP_PREFIX) for c in t)]
+    if len(toolbars) == 1:
+        return len(toolbars[0]) > MAX_ITEMS
+    return len(toolbars) > MAX_ITEMS or any(len(t) > MAX_FAN for t in toolbars)
+
+
+def automatic_contexts(workbench: str, title: str, toolbar_items: dict) -> list:
+    """The automatic contexts of a workbench that no context names: "nothing
+    selected" and "object selected", both with the tools of its toolbars (many
+    tools of e.g. Mesh or FEM need a selected object). Empty if it has no tools."""
+    items = automatic_items(toolbar_items)
+    if not items:
+        return []
+    return [RingContext(id="auto:%s:%s" % (workbench, kind), title=title, items=items, load=[workbench],
+                        workbenches=[workbench], selection=kind)
+            for kind in ("none", "object")]

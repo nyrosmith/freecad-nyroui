@@ -12,34 +12,12 @@ from ..core.i18n import QT_TRANSLATE_NOOP, translate
 SKETCH = "Sketcher::SketchObject"
 SKIPPED_WORKBENCHES = {"NoneWorkbench", "TestWorkbench"}
 
-SELECTION_LABELS = {
-    None: QT_TRANSLATE_NOOP("NyroUI", "Any"),
-    "none": QT_TRANSLATE_NOOP("NyroUI", "Nothing selected"),
-    "face": QT_TRANSLATE_NOOP("NyroUI", "Face"),
-    "edge": QT_TRANSLATE_NOOP("NyroUI", "Edge"),
-    "vertex": QT_TRANSLATE_NOOP("NyroUI", "Vertex"),
-    "object": QT_TRANSLATE_NOOP("NyroUI", "Object"),
-}
-# What a new ring can react to, in the words of the "When" choice.
-WHEN_CHOICES = (
-    ({"selection": "none"}, QT_TRANSLATE_NOOP("NyroUI", "Nothing selected")),
-    ({"selection": "face"}, QT_TRANSLATE_NOOP("NyroUI", "Face selected")),
-    ({"selection": "edge"}, QT_TRANSLATE_NOOP("NyroUI", "Edge selected")),
-    ({"selection": "vertex"}, QT_TRANSLATE_NOOP("NyroUI", "Vertex selected")),
-    ({"selection": "object"}, QT_TRANSLATE_NOOP("NyroUI", "Object selected")),
-    ({"edit_types": [SKETCH]}, QT_TRANSLATE_NOOP("NyroUI", "Editing a sketch")),
-)
 TYPE_LABELS = {
     "Sketcher::SketchObject": QT_TRANSLATE_NOOP("NyroUI", "Sketch"),
     "Part::Part2DObject": QT_TRANSLATE_NOOP("NyroUI", "2D profile"),
     "PartDesign::Body": QT_TRANSLATE_NOOP("NyroUI", "Body"),
     "PartDesign::Feature": QT_TRANSLATE_NOOP("NyroUI", "Feature"),
 }
-BODY_LABELS = (
-    (None, QT_TRANSLATE_NOOP("NyroUI", "Any")),
-    (True, QT_TRANSLATE_NOOP("NyroUI", "Yes")),
-    (False, QT_TRANSLATE_NOOP("NyroUI", "No")),
-)
 # Standard commands that make no sense in a ring menu (offered nowhere in the editor).
 # Std_DockOverlay* are excluded by prefix, see is_unsuitable().
 UNSUITABLE = {
@@ -77,18 +55,6 @@ def is_unsuitable(command_id: str) -> bool:
 def conditions(ring: model.RingContext) -> tuple:
     return (tuple(ring.edit_types), ring.selection, tuple(sorted(ring.object_types)),
             ring.min_count, ring.max_count, ring.active_body)
-
-
-def specificity(ring: model.RingContext) -> int:
-    """How narrow the conditions are; narrower rings must be checked first."""
-    return (2 * bool(ring.edit_types) + bool(ring.object_types) + (ring.selection is not None)
-            + (ring.min_count is not None) + (ring.max_count is not None) + (ring.active_body is not None))
-
-
-def where_text(ring: model.RingContext) -> str:
-    if not ring.workbenches:
-        return translate("Appears in every workbench")
-    return translate("Appears in %s") % ", ".join(workbench_title(w) for w in ring.workbenches)
 
 
 def condition_text(ring: model.RingContext, with_scope: bool = True) -> str:

@@ -60,6 +60,7 @@ class RingPreview(QtWidgets.QWidget):
         self._press = None
         self._icon_cache = {}
         self._message = ""      # shown instead of a ring, e.g. when no ring is selected
+        self._read_only = False  # shows a ring that opens elsewhere: fans open, nothing changes
         self._allowed = lambda _command_id: True
         self._catalog = []      # (group title, [command ids]) offered in the popover
         self._edit_button = self._action_button("\u270e", translate("Edit"), self._edit_selected)
@@ -79,6 +80,12 @@ class RingPreview(QtWidgets.QWidget):
         self._title = title
         self._open = None
         self._select(None)
+
+    def set_read_only(self, read_only: bool) -> None:
+        self._read_only = read_only
+        self.setAcceptDrops(not read_only)
+        self._select(None)
+        self.update()
 
     def selected(self):
         return self._selected
@@ -137,11 +144,13 @@ class RingPreview(QtWidgets.QWidget):
         for index in range(SLOTS):
             angle = -math.pi / 2 + 2 * math.pi * index / SLOTS
             slot = by_slot.get(index, ("ring", index))
+            if self._read_only and isinstance(slot, tuple):
+                continue  # nothing can be added
             nodes.append((slot, _point(center, angle, RING_RADIUS), "ring"))
             if slot is self._open:
                 open_angle = angle
         if self._open is not None and open_angle is not None:
-            fan = list(self._open.items) + [("fan", ADD)]
+            fan = list(self._open.items) + ([] if self._read_only else [("fan", ADD)])
             radius, step = _fan_layout(len(fan))
             for index, slot in enumerate(fan):
                 angle = open_angle + (index - (len(fan) - 1) / 2) * step
@@ -291,7 +300,7 @@ class RingPreview(QtWidgets.QWidget):
         if self._press is not None and event.buttons() & QtCore.Qt.MouseButton.LeftButton:
             start, node = self._press
             moved = (event.position() - start).manhattanLength() >= QtWidgets.QApplication.startDragDistance()
-            if moved and node is not None and not isinstance(node[0], tuple):
+            if moved and node is not None and not isinstance(node[0], tuple) and not self._read_only:
                 self._press = None
                 self._start_drag(node[0])
                 return
@@ -310,14 +319,25 @@ class RingPreview(QtWidgets.QWidget):
             return
         _start, node = self._press
         self._press = None
+        if self._read_only:
+            # Only look: a click opens or closes a fan.
+            item = node[0] if node is not None else None
+            if isinstance(item, model.RingItem) and item.is_submenu and item in self._items:
+                self._open = None if self._open is item else item
+                self.update()
+            return
         self._clicked(node)
 
     def mouseDoubleClickEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if self._read_only:
+            return
         node = self._node_at(event.position())
         if node is not None and isinstance(node[0], model.RingItem):
             self._edit_selected()  # the first click selected it
 
     def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if self._read_only:
+            return
         node = self._node_at(QtCore.QPointF(event.pos()))
         if node is None or not isinstance(node[0], model.RingItem):
             return
@@ -449,6 +469,9 @@ class RingPreview(QtWidgets.QWidget):
         self._changed()
 
     def keyPressEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if self._read_only:
+            super().keyPressEvent(event)
+            return
         if event.key() in (QtCore.Qt.Key.Key_Delete, QtCore.Qt.Key.Key_Backspace):
             self._remove_selected()
             return

@@ -72,30 +72,6 @@
       <translation>Nyro-UI-Befehle</translation>
     </message>
     <message>
-      <source>Any</source>
-      <translation>Beliebig</translation>
-    </message>
-    <message>
-      <source>Nothing selected</source>
-      <translation>Nichts ausgewählt</translation>
-    </message>
-    <message>
-      <source>Face</source>
-      <translation>Fläche</translation>
-    </message>
-    <message>
-      <source>Edge</source>
-      <translation>Kante</translation>
-    </message>
-    <message>
-      <source>Vertex</source>
-      <translation>Punkt</translation>
-    </message>
-    <message>
-      <source>Object</source>
-      <translation>Objekt</translation>
-    </message>
-    <message>
       <source>Sketch</source>
       <translation>Skizze</translation>
     </message>
@@ -128,28 +104,16 @@
       <translation>Objekt ausgewählt</translation>
     </message>
     <message>
-      <source>Editing a sketch</source>
-      <translation>Skizze wird bearbeitet</translation>
-    </message>
-    <message>
-      <source>Yes</source>
-      <translation>Ja</translation>
-    </message>
-    <message>
-      <source>No</source>
-      <translation>Nein</translation>
-    </message>
-    <message>
-      <source>Appears in every workbench</source>
-      <translation>Erscheint in jeder Workbench</translation>
-    </message>
-    <message>
-      <source>Appears in %s</source>
-      <translation>Erscheint in %s</translation>
+      <source>Nothing selected</source>
+      <translation>Nichts ausgewählt</translation>
     </message>
     <message>
       <source>Always</source>
       <translation>Immer</translation>
+    </message>
+    <message>
+      <source>Editing a sketch</source>
+      <translation>Skizze wird bearbeitet</translation>
     </message>
     <message>
       <source>%s selected</source>
@@ -216,10 +180,6 @@
       <translation>Flagge</translation>
     </message>
     <message>
-      <source>any</source>
-      <translation>beliebig</translation>
-    </message>
-    <message>
       <source>Group</source>
       <translation>Gruppe</translation>
     </message>
@@ -240,76 +200,48 @@
       <translation>Icon:</translation>
     </message>
     <message>
-      <source>When does this ring appear?</source>
-      <translation>Wann erscheint dieser Ring?</translation>
-    </message>
-    <message>
-      <source>Workbench:</source>
-      <translation>Workbench:</translation>
-    </message>
-    <message>
-      <source>Not editing</source>
-      <translation>Keine Bearbeitung</translation>
-    </message>
-    <message>
-      <source>Edit mode:</source>
-      <translation>Bearbeitung:</translation>
-    </message>
-    <message>
-      <source>Selection:</source>
-      <translation>Auswahl:</translation>
-    </message>
-    <message>
       <source>Any type</source>
       <translation>Beliebiger Typ</translation>
     </message>
     <message>
-      <source>FreeCAD type names, separated by commas; subtypes count as well</source>
-      <translation>FreeCAD-Typnamen, durch Kommas getrennt; Untertypen zählen mit</translation>
+      <source>Other type…</source>
+      <translation>Anderer Typ…</translation>
+    </message>
+    <message>
+      <source>Any number</source>
+      <translation>Beliebig viele</translation>
+    </message>
+    <message>
+      <source>Exactly one</source>
+      <translation>Genau eins</translation>
+    </message>
+    <message>
+      <source>Two or more</source>
+      <translation>Zwei oder mehr</translation>
+    </message>
+    <message>
+      <source>FreeCAD type, e.g. Part::Feature</source>
+      <translation>FreeCAD-Typ, z. B. Part::Feature</translation>
     </message>
     <message>
       <source>From selection</source>
       <translation>Aus Auswahl</translation>
     </message>
     <message>
-      <source>Take the types of the objects selected in FreeCAD</source>
-      <translation>Typen der in FreeCAD ausgewählten Objekte übernehmen</translation>
+      <source>Take the type of the object selected in FreeCAD</source>
+      <translation>Den Typ des in FreeCAD ausgewählten Objekts übernehmen</translation>
     </message>
     <message>
-      <source>Object type:</source>
-      <translation>Objekttyp:</translation>
+      <source>Only while a body is active</source>
+      <translation>Nur wenn ein Körper aktiv ist</translation>
     </message>
     <message>
-      <source>Selected:</source>
-      <translation>Ausgewählt:</translation>
-    </message>
-    <message>
-      <source>Body active:</source>
-      <translation>Körper aktiv:</translation>
-    </message>
-    <message>
-      <source>New ring</source>
-      <translation>Neuer Ring</translation>
-    </message>
-    <message>
-      <source>Every workbench</source>
-      <translation>Jede Workbench</translation>
-    </message>
-    <message>
-      <source>Appears in:</source>
-      <translation>Erscheint in:</translation>
-    </message>
-    <message>
-      <source>When:</source>
-      <translation>Wann:</translation>
+      <source>A copy of the ring of this situation</source>
+      <translation>Einer Kopie des Rings dieser Situation</translation>
     </message>
     <message>
       <source>Empty</source>
       <translation>Leer</translation>
-    </message>
-    <message>
-      <source>The tools of the workbench</source>
-      <translation>Die Werkzeuge der Workbench</translation>
     </message>
     <message>
       <source>Starts with:</source>
@@ -336,8 +268,20 @@
       <translation>Icon des ersten Befehls</translation>
     </message>
     <message>
-      <source>Like the current selection: %s</source>
-      <translation>Wie die aktuelle Auswahl: %s</translation>
+      <source>Special case of “%s”</source>
+      <translation>Sonderfall von „%s“</translation>
+    </message>
+    <message>
+      <source>Object type:</source>
+      <translation>Objekttyp:</translation>
+    </message>
+    <message>
+      <source>How many:</source>
+      <translation>Wie viele:</translation>
+    </message>
+    <message>
+      <source>Choose at least one condition.</source>
+      <translation>Wähle mindestens eine Bedingung.</translation>
     </message>
     <message>
       <source>Edit ring menus</source>
@@ -348,56 +292,104 @@
       <translation>Standard</translation>
     </message>
     <message>
-      <source>All rings…</source>
-      <translation>Alle Ringe…</translation>
+      <source>Not installed</source>
+      <translation>Nicht installiert</translation>
     </message>
     <message>
-      <source>The rings of every workbench; create and delete rings</source>
-      <translation>Die Ringe aller Workbenches; Ringe anlegen und löschen</translation>
+      <source>Every workbench</source>
+      <translation>Jede Workbench</translation>
     </message>
     <message>
-      <source>With the tools of the workbench</source>
-      <translation>Mit den Werkzeugen der Workbench</translation>
+      <source>+ Special case</source>
+      <translation>+ Sonderfall</translation>
+    </message>
+    <message>
+      <source>A ring for a narrower case of the selected situation, e.g. only when a sketch is selected</source>
+      <translation>Ein Ring für einen engeren Fall der ausgewählten Situation, z. B. nur wenn eine Skizze ausgewählt ist</translation>
+    </message>
+    <message>
+      <source>Removes the selected ring (Undo brings it back)</source>
+      <translation>Entfernt den ausgewählten Ring (Rückgängig holt ihn zurück)</translation>
+    </message>
+    <message>
+      <source>+ Workbench…</source>
+      <translation>+ Workbench…</translation>
+    </message>
+    <message>
+      <source>Show a workbench that has no rings of its own yet (loads it, which can take a moment)</source>
+      <translation>Eine Workbench ohne eigene Ringe anzeigen (lädt sie, das kann einen Moment dauern)</translation>
+    </message>
+    <message>
+      <source>nothing</source>
+      <translation>nichts</translation>
+    </message>
+    <message>
+      <source>automatic</source>
+      <translation>automatisch</translation>
+    </message>
+    <message>
+      <source>This ring never opens.</source>
+      <translation>Dieser Ring öffnet sich nie.</translation>
+    </message>
+    <message>
+      <source>This ring never opens: “%s” is checked first and wins.</source>
+      <translation>Dieser Ring öffnet sich nie: „%s“ wird vorher geprüft und gewinnt.</translation>
+    </message>
+    <message>
+      <source>Own ring for this situation</source>
+      <translation>Eigener Ring für diese Situation</translation>
+    </message>
+    <message>
+      <source>Go to that ring</source>
+      <translation>Zu diesem Ring</translation>
+    </message>
+    <message>
+      <source>No ring opens here yet.</source>
+      <translation>Hier öffnet sich noch kein Ring.</translation>
+    </message>
+    <message>
+      <source>%s has no ring of its own for this situation; “%s” opens here.</source>
+      <translation>%s hat für diese Situation keinen eigenen Ring; hier öffnet sich „%s“.</translation>
+    </message>
+    <message>
+      <source>Workbenches without rings of their own use automatic rings made from their toolbars instead.</source>
+      <translation>Workbenches ohne eigene Ringe verwenden stattdessen automatische Ringe aus ihren Toolbars.</translation>
+    </message>
+    <message>
+      <source>Start empty</source>
+      <translation>Leer beginnen</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Entfernen</translation>
+    </message>
+    <message>
+      <source>No ring of its own: the ring named after the arrow opens here</source>
+      <translation>Kein eigener Ring: Hier öffnet sich der Ring nach dem Pfeil</translation>
     </message>
     <message>
       <source>Click a button to select it, then ✎ edits and ✕ removes it. “+” adds a command or a group. Drag buttons to move them.</source>
       <translation>Einen Knopf anklicken, um ihn auszuwählen; dann bearbeitet ✎ und ✕ entfernt ihn. „+“ fügt einen Befehl oder eine Gruppe hinzu. Knöpfe zum Verschieben ziehen.</translation>
     </message>
     <message>
-      <source>In each workbench the matching ring appears; the rings under “Every workbench” apply where none matches.</source>
-      <translation>In jeder Workbench erscheint der passende Ring; die Ringe unter „Jede Workbench“ gelten, wo keiner passt.</translation>
+      <source>Only shown here. Click a group to see its commands.</source>
+      <translation>Nur zur Ansicht. Klick auf eine Gruppe zeigt ihre Befehle.</translation>
     </message>
     <message>
-      <source>+ New ring</source>
-      <translation>+ Neuer Ring</translation>
+      <source>%s has no rings of its own: this ring is made from its toolbars and follows them.</source>
+      <translation>%s hat keine eigenen Ringe: Dieser Ring entsteht aus ihren Toolbars und passt sich ihnen an.</translation>
     </message>
     <message>
-      <source>When…</source>
-      <translation>Wann…</translation>
+      <source>Also used in %s: changes apply there too.</source>
+      <translation>Wird auch in %s verwendet: Änderungen gelten dort ebenfalls.</translation>
     </message>
     <message>
-      <source>No ring</source>
-      <translation>Kein Ring</translation>
+      <source>Start with a copy of the ring shown</source>
+      <translation>Mit einer Kopie des angezeigten Rings beginnen</translation>
     </message>
     <message>
-      <source>Create a ring under “All rings”.</source>
-      <translation>Unter „Alle Ringe“ einen Ring anlegen.</translation>
-    </message>
-    <message>
-      <source>Back to the ring</source>
-      <translation>Zurück zum Ring</translation>
-    </message>
-    <message>
-      <source>All rings</source>
-      <translation>Alle Ringe</translation>
-    </message>
-    <message>
-      <source>Edit</source>
-      <translation>Bearbeiten</translation>
-    </message>
-    <message>
-      <source>Remove</source>
-      <translation>Entfernen</translation>
+      <source>Start with the tools of the workbench</source>
+      <translation>Mit den Werkzeugen der Workbench beginnen</translation>
     </message>
     <message>
       <source>Undo</source>
@@ -412,12 +404,16 @@
       <translation>Weitere: %s</translation>
     </message>
     <message>
-      <source>%s has no ring of its own yet; this general ring appears there.</source>
-      <translation>%s hat noch keinen eigenen Ring; dort erscheint dieser allgemeine Ring.</translation>
+      <source>The workbench of this ring is not installed</source>
+      <translation>Die Workbench dieses Rings ist nicht installiert</translation>
     </message>
     <message>
-      <source>+ Ring for %s</source>
-      <translation>+ Ring für %s</translation>
+      <source>No ring opens in this situation.</source>
+      <translation>In dieser Situation öffnet sich kein Ring.</translation>
+    </message>
+    <message>
+      <source>Not everything fits: some toolbars or commands are left out.</source>
+      <translation>Nicht alles passt hinein: Einige Toolbars oder Befehle fehlen.</translation>
     </message>
     <message>
       <source>Saving failed</source>
@@ -426,6 +422,14 @@
     <message>
       <source>Workbench</source>
       <translation>Arbeitsbereich</translation>
+    </message>
+    <message>
+      <source>All workbenches are shown</source>
+      <translation>Alle Workbenches werden angezeigt</translation>
+    </message>
+    <message>
+      <source>Any selection</source>
+      <translation>Beliebige Auswahl</translation>
     </message>
     <message>
       <source>General</source>
@@ -706,6 +710,10 @@
     <message>
       <source>Edit ring menus...</source>
       <translation>Ringmenüs bearbeiten...</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Bearbeiten</translation>
     </message>
     <message>
       <source>Add</source>
@@ -1032,6 +1040,14 @@
       <translation>Muster</translation>
     </message>
     <message>
+      <source>Face</source>
+      <translation>Fläche</translation>
+    </message>
+    <message>
+      <source>Edge</source>
+      <translation>Kante</translation>
+    </message>
+    <message>
       <source>Views</source>
       <translation>Ansichten</translation>
     </message>
@@ -1042,6 +1058,10 @@
     <message>
       <source>Objects</source>
       <translation>Objekte</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>Objekt</translation>
     </message>
     <message>
       <source>Primitives</source>
@@ -1058,6 +1078,10 @@
     <message>
       <source>More joints</source>
       <translation>Weitere Gelenke</translation>
+    </message>
+    <message>
+      <source>Vertex</source>
+      <translation>Punkt</translation>
     </message>
     <message>
       <source>Solid</source>

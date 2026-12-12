@@ -6,19 +6,17 @@ directly; the editor's undo takes changes back.
 - CommandPopover: which command goes on a place (search, grouped like toolbars);
   on a free place of the ring it also offers a new group.
 - GroupPopover: name and icon of a group.
-- WhenPopover: when a ring appears.
-- NewRingPopover: where and when a new ring appears, and what it starts with.
+- SpecialCasePopover: the extra conditions of a new special case.
 """
 
 from PySide import QtCore, QtGui, QtWidgets
 
-from ..components.ringmenu import model
 from ..core import commands, context, icons, palette
-from ..core.context import SELECTION_KINDS
 from ..core.i18n import QT_TRANSLATE_NOOP, translate
 from . import ring_conditions as rc
 
 ROLE = QtCore.Qt.ItemDataRole.UserRole
+OTHER = "\0other"  # type entry that shows the free type field
 GAP = 14  # between the object and the panel
 ICON_NAMES = {
     "star": QT_TRANSLATE_NOOP("NyroUI", "Star"),
@@ -227,130 +225,108 @@ class GroupPopover(_Popover):
         self.icon_chosen.emit(None)
 
 
-class WhenPopover(_Popover):
-    """Edits the conditions of ring in place; emits changed() after each edit."""
+class SpecialCasePopover(_Popover):
+    """Conditions a special case adds to its situation; emits create(conditions dict, copy) and closes.
 
-    changed = QtCore.Signal()
+    Only what the tree position does not say already: which object type, how
+    many, and (in Part Design) an active body."""
 
-    def __init__(self, parent, ring: model.RingContext):
-        super().__init__(parent, translate("When does this ring appear?"))
-        self._ring = ring
-        self.setFixedWidth(360)
+    create = QtCore.Signal(object, bool)
+    TYPES = (
+        ("", QT_TRANSLATE_NOOP("NyroUI", "Any type")),
+        (rc.SKETCH, QT_TRANSLATE_NOOP("NyroUI", "Sketch")),
+        ("PartDesign::Body", QT_TRANSLATE_NOOP("NyroUI", "Body")),
+        ("PartDesign::Feature", QT_TRANSLATE_NOOP("NyroUI", "Feature")),
+        ("Part::Part2DObject", QT_TRANSLATE_NOOP("NyroUI", "2D profile")),
+        (OTHER, QT_TRANSLATE_NOOP("NyroUI", "Other type\u2026")),
+    )
+    COUNTS = (
+        ((None, None), QT_TRANSLATE_NOOP("NyroUI", "Any number")),
+        ((None, 1), QT_TRANSLATE_NOOP("NyroUI", "Exactly one")),
+        ((2, None), QT_TRANSLATE_NOOP("NyroUI", "Two or more")),
+    )
+
+    def __init__(self, parent, key: str, situation_label: str, body: bool):
+        super().__init__(parent, translate("Special case of “%s”") % situation_label)
+        self._key = key
+        self.setFixedWidth(380)
         form = QtWidgets.QFormLayout()
-        form.addRow(translate("Workbench:"), QtWidgets.QLabel(
-            ", ".join(rc.workbench_title(w) for w in ring.workbenches) or translate("Every workbench"), self))
-        self.edit_mode = QtWidgets.QComboBox(self)
-        self.edit_mode.addItem(translate("Not editing"), "")
-        self.edit_mode.addItem(translate("Editing a sketch"), rc.SKETCH)
-        for edit_type in ring.edit_types:
-            if edit_type != rc.SKETCH:
-                self.edit_mode.addItem(translate("Editing: %s") % edit_type, edit_type)
-        self.edit_mode.setCurrentIndex(max(0, self.edit_mode.findData(ring.edit_types[0] if ring.edit_types else "")))
-        form.addRow(translate("Edit mode:"), self.edit_mode)
-        self.selection = QtWidgets.QComboBox(self)
-        for key in (None,) + SELECTION_KINDS:
-            self.selection.addItem(translate(rc.SELECTION_LABELS[key]), key)
-        self.selection.setCurrentIndex(max(0, self.selection.findData(ring.selection)))
-        form.addRow(translate("Selection:"), self.selection)
-        types_row = QtWidgets.QHBoxLayout()
-        self.types = QtWidgets.QLineEdit(", ".join(ring.object_types), self)
-        self.types.setPlaceholderText(translate("Any type"))
-        self.types.setToolTip(translate("FreeCAD type names, separated by commas; subtypes count as well"))
-        types_row.addWidget(self.types, 1)
+        self.type = QtWidgets.QComboBox(self)
+        for type_id, label in self.TYPES:
+            self.type.addItem(translate(label), type_id)
+        self.other = QtWidgets.QLineEdit(self)
+        self.other.setPlaceholderText(translate("FreeCAD type, e.g. Part::Feature"))
         take = QtWidgets.QPushButton(translate("From selection"), self)
-        take.setToolTip(translate("Take the types of the objects selected in FreeCAD"))
-        take.clicked.connect(self._types_from_selection)
-        types_row.addWidget(take)
-        form.addRow(translate("Object type:"), types_row)
-        count_row = QtWidgets.QHBoxLayout()
-        self.min_count = _count_box(self, ring.min_count)
-        self.max_count = _count_box(self, ring.max_count)
-        count_row.addWidget(self.min_count)
-        count_row.addWidget(QtWidgets.QLabel("–", self))
-        count_row.addWidget(self.max_count)
-        form.addRow(translate("Selected:"), count_row)
-        self.body = QtWidgets.QComboBox(self)
-        for key, label in rc.BODY_LABELS:
-            self.body.addItem(translate(label), key)
-        self.body.setCurrentIndex(max(0, self.body.findData(ring.active_body)))
-        form.addRow(translate("Body active:"), self.body)
-        self.layout_.addLayout(form)
-        for combo in (self.edit_mode, self.selection, self.body):
-            combo.currentIndexChanged.connect(self._apply)
-        self.types.editingFinished.connect(self._apply)
-        self.min_count.valueChanged.connect(self._apply)
-        self.max_count.valueChanged.connect(self._apply)
-
-    def _types_from_selection(self) -> None:
-        types = list(dict.fromkeys(o.TypeId for o in context.situation().objects))
-        if types:
-            self.types.setText(", ".join(types))
-            self._apply()
-
-    def _apply(self, *_args) -> None:
-        ring = self._ring
-        edit_type = self.edit_mode.currentData()
-        ring.edit_types = [edit_type] if edit_type else []
-        ring.selection = self.selection.currentData()
-        ring.object_types = [t.strip() for t in self.types.text().split(",") if t.strip()]
-        low, high = self.min_count.value(), self.max_count.value()
-        ring.min_count = None if low < 0 else low
-        ring.max_count = None if high < 0 else max(high, low)
-        ring.active_body = self.body.currentData()
-        self.changed.emit()
-
-
-class NewRingPopover(_Popover):
-    """Emits create(workbench or "", conditions dict, with_tools) and closes."""
-
-    create = QtCore.Signal(str, object, bool)
-
-    def __init__(self, parent, workbench: str):
-        super().__init__(parent, translate("New ring"))
-        self.setFixedWidth(360)
-        form = QtWidgets.QFormLayout()
-        self.workbench = QtWidgets.QComboBox(self)
-        self.workbench.addItem(translate("Every workbench"), "")
-        for name in rc.own_workbenches():
-            self.workbench.addItem(rc.workbench_title(name), name)
-        self.workbench.setCurrentIndex(max(0, self.workbench.findData(workbench)))
-        form.addRow(translate("Appears in:"), self.workbench)
-        self.when = QtWidgets.QComboBox(self)
-        for conditions, label in rc.WHEN_CHOICES:
-            self.when.addItem(translate(label), conditions)
-        now = context.situation()
-        if now.selection != "none":
-            current = {"selection": now.selection}
-            if now.selection == "object":
-                current["object_types"] = list(dict.fromkeys(o.TypeId for o in now.objects))
-            text = rc.condition_text(model.RingContext(id="", title="", **current), with_scope=False)
-            self.when.addItem(translate("Like the current selection: %s") % text, current)
-        form.addRow(translate("When:"), self.when)
+        take.setToolTip(translate("Take the type of the object selected in FreeCAD"))
+        take.setAutoDefault(False)
+        take.clicked.connect(self._from_selection)
+        self.other_row = QtWidgets.QWidget(self)
+        other = QtWidgets.QHBoxLayout(self.other_row)
+        other.setContentsMargins(0, 0, 0, 0)
+        other.addWidget(self.other, 1)
+        other.addWidget(take)
+        self.count = QtWidgets.QComboBox(self)
+        for value, label in self.COUNTS:
+            self.count.addItem(translate(label), value)
+        self.body = QtWidgets.QCheckBox(translate("Only while a body is active"), self)
         self.content = QtWidgets.QComboBox(self)
+        self.content.addItem(translate("A copy of the ring of this situation"), True)
         self.content.addItem(translate("Empty"), False)
-        self.content.addItem(translate("The tools of the workbench"), True)
+        if key in ("object", "any"):
+            form.addRow(translate("Object type:"), self.type)
+            form.addRow("", self.other_row)
+        if key != "none":
+            form.addRow(translate("How many:"), self.count)
+        if body:
+            form.addRow("", self.body)
         form.addRow(translate("Starts with:"), self.content)
         self.layout_.addLayout(form)
         row = QtWidgets.QHBoxLayout()
-        row.addStretch(1)
-        create = QtWidgets.QPushButton(translate("Create"), self)
-        create.setDefault(True)
-        create.clicked.connect(self._create)
-        row.addWidget(create)
+        self.problem = QtWidgets.QLabel(self)
+        self.problem.setStyleSheet("color: %s" % palette.current().muted_text.name())
+        row.addWidget(self.problem, 1)
+        self.create_button = QtWidgets.QPushButton(translate("Create"), self)
+        self.create_button.setDefault(True)
+        self.create_button.clicked.connect(self._create)
+        row.addWidget(self.create_button)
         self.layout_.addLayout(row)
-        self.workbench.currentIndexChanged.connect(self._update)
+        for signal in (self.type.currentIndexChanged, self.count.currentIndexChanged,
+                       self.body.toggled, self.other.textChanged):
+            signal.connect(self._update)
         self._update()
 
+    def conditions(self) -> dict:
+        found = {"selection": self._key} if self._key not in ("any",) else {"min_count": 1}
+        type_id = self.type.currentData()
+        if type_id == OTHER:
+            type_id = self.other.text().strip()
+        if type_id and self._key in ("object", "any"):
+            found["object_types"] = [type_id]
+        low, high = self.count.currentData() if self._key != "none" else (None, None)
+        if low is not None:
+            found["min_count"] = low
+        if high is not None:
+            found["max_count"] = high
+        if self.body.isChecked():
+            found["active_body"] = True
+        return found
+
+    def _from_selection(self) -> None:
+        types = list(dict.fromkeys(o.TypeId for o in context.situation().objects))
+        if types:
+            self.other.setText(types[0])
+
     def _update(self, *_args) -> None:
-        # The tools of "every workbench" do not exist.
-        has_tools = bool(self.workbench.currentData())
-        self.content.model().item(1).setEnabled(has_tools)
-        if not has_tools:
-            self.content.setCurrentIndex(0)
+        self.other_row.setVisible(self.type.currentData() == OTHER)
+        plain = {"selection": self._key} if self._key != "any" else {"min_count": 1}
+        empty = self.conditions() == plain
+        self.problem.setText(translate("Choose at least one condition.") if empty else "")
+        self.create_button.setEnabled(not empty)
+        self.adjustSize()
 
     def _create(self) -> None:
         self.close()
-        self.create.emit(self.workbench.currentData(), dict(self.when.currentData()), self.content.currentData())
+        self.create.emit(self.conditions(), self.content.currentData())
 
 
 def _screen_area(pos: QtCore.QPoint) -> QtCore.QRect:
@@ -366,11 +342,3 @@ def _icon_button(text: str, tooltip: str, parent) -> QtWidgets.QToolButton:
     button.setIconSize(QtCore.QSize(18, 18))
     button.setMinimumSize(30, 30)
     return button
-
-
-def _count_box(parent, value) -> QtWidgets.QSpinBox:
-    box = QtWidgets.QSpinBox(parent)
-    box.setRange(-1, 99)
-    box.setSpecialValueText(translate("any"))
-    box.setValue(-1 if value is None else value)
-    return box
