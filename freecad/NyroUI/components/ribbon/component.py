@@ -18,7 +18,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
 from ...core import commands, config, context, icons, mainwindow, palette, settings
-from ...command_ids import CUSTOMIZE_RIBBON, PREFS_GROUP, PREFS_PAGE_GENERAL, PREFS_PAGE_RIBBON
+from ...command_ids import PREFS_GROUP, PREFS_PAGE_GENERAL, PREFS_PAGE_RIBBON
 from ...core.i18n import translate
 from . import model
 from .buttons import CommandButton
