@@ -63,6 +63,8 @@ class RingMenuCommand:
                 "NyroUI", "Opens the ring menu with commands for the current selection"
             ),
             "Accel": DEFAULT_SHORTCUTS[RING_MENU],
+            # FreeCAD disables other commands while an object is edited (e.g. a sketch).
+            "CmdType": "ForEdit",
         }
 
     def IsActive(self):  # noqa: N802 - FreeCAD API
@@ -80,6 +82,8 @@ class SearchCommand:
             "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Search command"),
             "ToolTip": QT_TRANSLATE_NOOP("NyroUI", "Finds and runs any FreeCAD command"),
             "Accel": DEFAULT_SHORTCUTS[SEARCH],
+            # FreeCAD disables other commands while an object is edited (e.g. a sketch).
+            "CmdType": "ForEdit",
         }
 
     def IsActive(self):  # noqa: N802 - FreeCAD API

@@ -35,11 +35,12 @@ The last used mode is kept across restarts. Before FreeCAD closes, Nyro UI resto
 
 ## Ring menu
 
-The ring menu opens at the mouse position with the commands that fit the situation: sketch editing, a selected face, edge, vertex or object, or general commands.
+The ring menu opens at the mouse position with the commands that fit the situation: sketch editing, what is selected (sketch, body, feature, face, edge, vertex, object) and the active workbench. Part Design, Part, Draft and Assembly have rings of their own; other workbenches get general rings.
 
-- Click an entry to run it. The direction from the center counts, so the entry does not have to be hit exactly.
-- Faster: hold the shortcut, move the mouse towards the entry and release the key.
-- Entries with › open a second level. The center goes back or closes the menu; `Esc` or a right click also closes it.
+- The commands are round icon buttons close to the mouse; the center shows the name of the button under the mouse.
+- Click a button to run it. Faster: hold the shortcut, point at a button and release the key. Released anywhere else, the menu stays open.
+- Buttons with three dots on their outer side have a second level: a click opens it as a fan on an outer circle. A click on the center or on empty space, `Esc` or `Backspace` close the fan, or the menu if no fan is open; a right click or a click outside closes the whole menu.
+- Near a screen edge the menu moves inwards, so every fan fits on the screen.
 - Only the side buttons (back/forward) can be used as mouse button: depending on the navigation style, the right and middle buttons already rotate, pan or open the context menu.
 
 ## Configuration
@@ -67,7 +68,8 @@ Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon) ha
 
 **Ring menu**
 
-- Mouse button, **Edit ring menus…** (commands and submenus per situation), reset. The shortcut is shown here and changed on the General page.
+- Mouse button, **Edit ring menus…**, reset. The shortcut is shown here and changed on the General page.
+- The ring editor: on the left are the rings, *Everywhere* and per workbench, each named after when it appears (“Edge selected”). *+ Ring* asks when the new ring should appear; it can also start from the current selection or from all tools of the workbench. Finer conditions are under *More conditions*; a more specific ring automatically takes precedence over a general one. In the middle is the ring itself. The list on the right shows only the commands that fit the ring: standard commands plus those of its workbench, or of the Sketcher while editing a sketch; commands that do not fit (from older layouts) are marked with “!”. Drag commands from the list onto a “+” or onto a button (on a command both become a fan). The ring has eight fixed places, so a button keeps its place when others are removed: drag it onto a free place to move it, onto another button to swap the two, or in and out of a fan. Right-click a button to remove it, a fan to rename it or change its icon. *+ Custom node* adds a fan with a name and icon of your choice for your favourite commands. In the ring menu, free places show as small dots.
 
 The ribbon and the ring menus are JSON files. The default files are in `freecad/NyroUI/resources/layout/` (`ribbon.json`, `ringmenu.json`) and are never changed. Your changes are stored under the same name in the folder `NyroUI` of FreeCAD's user data folder.
 

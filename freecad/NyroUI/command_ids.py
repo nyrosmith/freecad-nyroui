@@ -15,3 +15,10 @@ PREFS_PAGE_GENERAL = 0
 PREFS_PAGE_RIBBON = 1
 PREFS_PAGE_RING_MENU = 2
 DEFAULT_SHORTCUTS = {TOGGLE: "Ctrl+Shift+U", RING_MENU: "Shift+Space", SEARCH: "Ctrl+F"}
+
+# Classic toolbars every workbench shows (file, edit, view, ...). Automatic
+# ribbon tabs and automatic rings skip them: they hold the workbench's own tools.
+STANDARD_TOOLBARS = {
+    "File", "Edit", "Clipboard", "Workbench", "Macro", "View",
+    "Individual Views", "Structure", "Help",
+}

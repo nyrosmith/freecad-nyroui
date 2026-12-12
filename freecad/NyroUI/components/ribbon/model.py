@@ -26,16 +26,11 @@ pinned items is shown as a single button with a menu of all its items. When spac
 from dataclasses import dataclass, field
 from typing import Optional
 
+from ...command_ids import STANDARD_TOOLBARS
 from ...core.config import ConfigError, optional, require
 
 SIZES = ("large", "medium", "small")
 
-# Classic toolbars every workbench shows. They are covered by the quick access
-# bar and the main menu, so automatic tabs skip them.
-STANDARD_TOOLBARS = {
-    "File", "Edit", "Clipboard", "Workbench", "Macro", "View",
-    "Individual Views", "Structure", "Help",
-}
 
 
 @dataclass

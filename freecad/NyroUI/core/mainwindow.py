@@ -74,6 +74,18 @@ def view3d_mouse_widgets() -> list:
     ]
 
 
+def is_3d_view_active() -> bool:
+    """True if the active tab of the main area is a 3D view (Gui::View3DInventor).
+
+    Gui.activeView() is no help here: it keeps returning the 3D view of the
+    active document while the start page or another view is in front.
+    """
+    area = main_window().findChild(QtWidgets.QMdiArea)
+    window = area.activeSubWindow() if area is not None else None
+    widget = window.widget() if window is not None else None
+    return widget is not None and widget.metaObject().className() == "Gui::View3DInventor"
+
+
 def overlay_tab_widgets() -> list:
     mw = main_window()
     widgets = []

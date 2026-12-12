@@ -54,3 +54,18 @@ def bundled_icon(name: str, tint: QtGui.QColor) -> QtGui.QIcon:
 
 def clear_cache() -> None:
     _cache.clear()
+
+
+NODE_ICONS = ("star", "heart", "bolt", "bookmark", "wrench", "flag")
+
+
+def node_icon(icon: str, tint: QtGui.QColor) -> QtGui.QIcon:
+    """Icon of a custom ring node: a bundled name (NODE_ICONS) or an SVG path.
+    A null icon if the file is missing."""
+    path = paths.resource("icons", "ring", icon + ".svg") if icon in NODE_ICONS else icon
+    if not path or not os.path.isfile(path):
+        return QtGui.QIcon()
+    key = (path, tint.name())
+    if key not in _cache:
+        _cache[key] = _tinted_svg_icon(path, tint)
+    return _cache[key]
