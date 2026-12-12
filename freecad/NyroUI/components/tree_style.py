@@ -12,6 +12,7 @@ from PySide import QtCore, QtGui, QtWidgets
 
 from ..core import context, mainwindow, palette, settings
 from .tree_rollback import Rollback, RollbackLine, index_labels
+from .tree_search import TreeSearch
 
 class Metrics:
     """Sizes of the pills. Docked, the tree is a quiet list; in the overlay
@@ -38,6 +39,10 @@ ACTIVE_KINDS = ("pdbody", "part")
 INDENTATION = 20  # per level; FreeCAD uses 12
 CHEVRON_GAP = 4  # free space between the chevron/line and the pill
 ROLLED_BACK_OPACITY = 0.4  # icon and text of features after the Tip
+# Search matches in amber, the usual find-in-page color: the accent already
+# marks the active body and the selection.
+MATCH_DARK = QtGui.QColor(232, 168, 40)
+MATCH_LIGHT = QtGui.QColor(184, 110, 0)
 STATE = QtWidgets.QStyle.StateFlag
 # The view paints hover and selection across the whole row before the delegate
 # runs; this keeps that row band transparent so only the frame shows them. The
@@ -113,6 +118,7 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         self._tree = parent
         self.markers = {}  # {body: persistent index of the Tip's item}, read by the rollback line
         self.pill_ends = {}  # {(document label, item label): right end of the pill, relative to the item rect}
+        self.search = None  # TreeSearch of this tree, if the search field is on
         self.set_colors(colors)
 
     def set_colors(self, colors: palette.Colors) -> None:
@@ -132,6 +138,12 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         # In edit: a lighter fill but a heavier, dashed edge, so it differs from a selection.
         self._edit_fill = _alpha(strong, 0.14)
         self._edit_frame = strong
+        # Search: every match framed, the current one filled as well.
+        found = MATCH_DARK if colors.is_dark else MATCH_LIGHT
+        self._match_fill = _alpha(found, 0.08)
+        self._match_frame = _alpha(found, 0.75)
+        self._current_fill = _alpha(found, 0.28)
+        self._current_frame = found
         # Rollback line below the Tip. Features after the Tip get no pill at all
         # (only faded content), so they differ from hidden objects, which
         # FreeCAD already greys out.
@@ -189,8 +201,14 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
 
         selected = bool(option.state & STATE.State_Selected)
         hover = bool(option.state & STATE.State_MouseOver)
+        match = self.search is not None and self.search.is_match(index)
+        current = match and self.search.is_current(index)
         if selected:
             fill, border = self._selected_fill, self._selected_frame
+        elif current:
+            fill, border = self._current_fill, self._current_frame
+        elif match:
+            fill, border = self._match_fill, self._match_frame
         elif editing:
             fill, border = self._edit_fill, self._edit_frame
         elif hover:
@@ -206,8 +224,8 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
 
         painter.save()
         painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
-        pen = QtGui.QPen(border, 1.5 if editing and not selected else 1)
-        if editing and not selected:
+        pen = QtGui.QPen(border, 1.5 if (editing or current) and not selected else 1)
+        if editing and not selected and not match:
             pen.setStyle(QtCore.Qt.PenStyle.DashLine)
         shape = QtCore.QRectF(frame).adjusted(0.5, 0.5, -0.5, -0.5)
         radius = self._m.radius
@@ -242,7 +260,7 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         inner = QtWidgets.QStyleOptionViewItem(option)
         inner.state &= ~(STATE.State_Selected | STATE.State_MouseOver | STATE.State_HasFocus)
         inner.rect = frame.adjusted(self._m.padding // 2 + lead, 0, 0, 0)
-        if rolled_back:
+        if rolled_back and not match:
             painter.save()
             painter.setOpacity(ROLLED_BACK_OPACITY)
             self._original.paint(painter, inner, index)
@@ -382,6 +400,7 @@ class TreeStyle:
 
     def __init__(self):
         self._installed = []  # (tree, delegate, original stylesheet, indentation keeper, click mapper, rollback line)
+        self._searches = {}  # tree -> TreeSearch
         self._watcher = None
         self._panels = None
         self._rollback = None
@@ -414,6 +433,13 @@ class TreeStyle:
             # Installed after the click mapper, so it sees the mouse first.
             line = RollbackLine(tree, delegate, self._rollback)
             self._installed.append((tree, delegate, sheet, keeper, clicks, line))
+            if settings.tree_search_enabled():
+                search = TreeSearch(tree, colors, metrics is FLOATING)
+                if search.installed:
+                    delegate.search = search
+                    self._searches[tree] = search
+                else:
+                    search.stop()  # the tree is not in FreeCAD's tree panel
 
     def deactivate(self) -> None:
         if self._panels is not None:
@@ -422,8 +448,12 @@ class TreeStyle:
         if self._watcher is not None:
             self._watcher.stop()
             self._watcher = None
+        for search in self._searches.values():
+            search.stop()
+        self._searches = {}
         for tree, delegate, sheet, keeper, clicks, line in self._installed:
             try:
+                delegate.search = None
                 line.stop()
                 line.deleteLater()
                 keeper.stop()
@@ -454,6 +484,8 @@ class TreeStyle:
         for tree, delegate, *_rest in self._installed:
             try:
                 delegate.set_colors(colors)
+                if delegate.search is not None:
+                    delegate.search.set_colors(colors, delegate.search.floating)
                 tree.viewport().update()
             except RuntimeError:
                 pass  # FreeCAD rebuilt the tree meanwhile

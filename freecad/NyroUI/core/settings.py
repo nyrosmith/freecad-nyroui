@@ -123,6 +123,15 @@ def set_tree_style_enabled(value: bool) -> None:
     _set_bool("TreeStyle", value)
 
 
+def tree_search_enabled() -> bool:
+    """Search field above the model tree (needs the framed tree items)."""
+    return _get_bool("TreeSearch", False)
+
+
+def set_tree_search_enabled(value: bool) -> None:
+    _set_bool("TreeSearch", value)
+
+
 def shortcut_help_shown() -> bool:
     """True once the shortcut panel was shown on first activation."""
     return _get_bool("ShortcutHelpShown", False)
@@ -159,6 +168,7 @@ PROFILE_OPTIONS = {
     "ShowLabels": bool,
     "ShowUnpinned": bool,
     "Theme": str,
+    "TreeSearch": bool,
     "TreeStyle": bool,
 }
 

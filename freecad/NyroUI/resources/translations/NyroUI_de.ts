@@ -508,6 +508,14 @@
       <translation>Modellbaum:</translation>
     </message>
     <message>
+      <source>Search field above the model tree</source>
+      <translation>Suchfeld über dem Modellbaum</translation>
+    </message>
+    <message>
+      <source>Highlights the items whose name contains the text, e.g. in large models. Needs the framed model tree items</source>
+      <translation>Hebt die Einträge hervor, deren Name den Text enthält, z. B. in großen Modellen. Benötigt die Einträge mit Rahmen</translation>
+    </message>
+    <message>
       <source>Panels</source>
       <translation>Bereiche</translation>
     </message>
@@ -734,6 +742,14 @@
     <message>
       <source>Select an object to see its properties.</source>
       <translation>Ein Objekt auswählen, um seine Eigenschaften zu sehen.</translation>
+    </message>
+    <message>
+      <source>Search model tree</source>
+      <translation>Modellbaum durchsuchen</translation>
+    </message>
+    <message>
+      <source>No match</source>
+      <translation>Kein Treffer</translation>
     </message>
     <message>
       <source>Switch between Nyro UI and the original FreeCAD interface</source>
