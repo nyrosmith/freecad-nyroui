@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 – 2026-12-12
+
+- Tools menu: one *Nyro UI* submenu instead of six entries (Toggle, Restore original interface, Settings, Customize ribbon, then Ring menu and Search command with their shortcuts)
+- Fixed: `Shift+Space` (ring menu) and `Ctrl+F` (command search) did nothing since the Tools submenu change
+- Ribbon: defaults for makers. *Edit Sketch* shows its main tools large and the rest with labels; *Solid* gets a large Polar Pattern and the new groups *Parameters* (Variable Set, Spreadsheet) and *Export* (STL, 3MF, STEP, …); Export in quick access; *Surface* tab moved to the end
+- Navigation cube: smaller, fainter while the mouse is elsewhere, without the axis cross, and in line with the panel on the right; colors stay FreeCAD's
+- Fixed: the ribbon flickered on the first click into the command search
+
 ## 1.2.0 – 2026-12-11
 
 - Double-click on a face of a PartDesign body in the 3D view edits the feature that created it (Pad, Pocket, Fillet, ...)
