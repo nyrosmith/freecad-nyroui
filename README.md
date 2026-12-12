@@ -3,8 +3,8 @@
   Nyro UI
 </h1>
 
-<p align="center"><b>A modern, switchable interface for FreeCAD.</b><br>
-Ribbon, command search, ring menu and a model tree with rollback. One shortcut takes you back to classic FreeCAD.</p>
+<p align="center"><b>FreeCAD, without the toolbar hunt.</b><br>
+A modern interface you can switch on and off with one shortcut: ribbon, command search, a ring menu at your cursor and a model tree you can roll back. Your models, workbenches and macros stay exactly the same.</p>
 
 <p align="center">
   <a href="https://github.com/nyrosmith/freecad-nyroui/releases"><img src="https://img.shields.io/github/v/release/nyrosmith/freecad-nyroui" alt="Release"></a>
@@ -12,27 +12,79 @@ Ribbon, command search, ring menu and a model tree with rollback. One shortcut t
   <a href="LICENSE"><img src="https://img.shields.io/github/license/nyrosmith/freecad-nyroui" alt="License: MIT"></a>
 </p>
 
-![FreeCAD's classic interface, then Nyro UI switched on: ribbon, command search, ring menu, rollback in the model tree, double-click on a face](docs/images/demo.gif)
+<p align="center">
+  <a href="#getting-started"><b>Install</b></a> ·
+  <a href="docs/features.md"><b>All features</b></a> ·
+  <a href="docs/user-guide.md"><b>User guide</b></a>
+</p>
 
-## What is it?
+![FreeCAD's classic interface, then Nyro UI switched on: task tabs, command search, ring menu, double-click on a face, rollback in the model tree, editing the ribbon and the ring menus, back to classic](docs/images/demo.gif)
 
-FreeCAD is powerful, but its interface is dense: dozens of toolbars spread over many workbenches. **Nyro UI** gives FreeCAD a clean, task-oriented interface without changing how FreeCAD works. Your models, workbenches and macros stay the same.
+## Why Nyro UI?
 
-**Who is it for?** Anyone who designs parts in FreeCAD regularly and would like a calmer, more modern workspace. It is especially helpful if you come from other CAD tools and look for commands in the wrong toolbar. One shortcut (`Ctrl+Shift+U`) switches between Nyro UI and the original interface at any time, without a restart, so trying it out is risk-free.
+- **You don't need to know which workbench a tool lives in.** Tabs are sorted by task (Solid, Sketch, Assembly, Drawing…), and the search finds every command by name.
+- **The tools you need come to you.** Select a face, a sketch or a body and the ring menu at your cursor offers what fits right now.
+- **Nothing to lose.** `Ctrl+Shift+U` switches back to classic FreeCAD at any time, without a restart. Nyro UI never touches your files.
+- **It is yours to shape.** Every ribbon tab and every ring menu can be changed by drag and drop, no config files needed.
 
 ## Highlights
 
-- **Ribbon with task tabs** (Solid, Sketch, Assembly, Drawing…) instead of toolbars sorted by workbench. Each group shows only its most used commands; the rest is one click away in the group menu. It adapts to any window width.
-- **Command search** (`Ctrl+F`) finds every FreeCAD command, even ones that aren't in the ribbon.
-- **Ring menu** at the mouse cursor offers the commands that fit what you have selected.
-- **Double-click a face** to edit the feature that made it.
-- **Rollback in the model tree**: a line below the tip of each body; drag its handle to roll back.
-- **Light and dark theme** for the whole interface, plus floating overlay panels for the model tree and properties.
-- **Fully customizable:** right-click a command to pin it to the ribbon or move it into the group menu; a layout editor for tabs, groups, commands and ring menus.
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/dark_overview.png" alt="Ribbon with task tabs above a part">
+<h3>Ribbon with task tabs</h3>
+Solid, Sketch, Assembly, Drawing… instead of toolbars per workbench. Each group shows its most used commands; the rest is one click away. While you sketch, an <i>Edit Sketch</i> tab appears.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/dark_search_zoom.png" alt="Command search with results for “pattern”">
+<h3>Find any command</h3>
+<code>Ctrl+F</code>, type a few letters, press Enter. Shows where the command lives in the ribbon, and finds commands that are not in the ribbon at all.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/images/dark_ring_zoom.png" alt="Ring menu with commands for a selected face">
+<h3>Ring menu at your cursor</h3>
+<code>Shift+Space</code> opens the commands that fit your selection: a face, an edge, a sketch, a body. Hold the key, point, release: done.
+</td>
+<td valign="top">
+<img src="docs/images/dark_rollback.png" alt="Rollback line in the model tree, the last feature faded">
+<h3>Roll back the history</h3>
+Drag the line below the last feature to see and edit your part as it was earlier. Features after the line fade out.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/images/light_overview.png" alt="Nyro UI in the light theme">
+<h3>Light and dark</h3>
+A calm theme for the whole interface, with the model tree and the properties floating over the 3D view.
+</td>
+<td valign="top">
+<img src="docs/images/dark_sketch.png" alt="Editing a sketch with the Edit Sketch tab">
+<h3>Small things that save time</h3>
+Double-click a face to edit the feature that made it. Undo shows which step it undoes. A dot on Save shows unsaved changes. Optional search above the model tree.
+</td>
+</tr>
+</table>
 
-| Ring menu | Command search | Sketch editing |
-|---|---|---|
-| ![Ring menu](docs/images/dark_ring.png) | ![Command search](docs/images/dark_search.png) | ![Sketch editing](docs/images/light_sketch.png) |
+## Make it yours
+
+Many people don't notice at first: **the ribbon and the ring menus are fully editable**, right inside FreeCAD.
+
+**Edit the ribbon in place.** Right-click the ribbon → *Customize ribbon…*. The ribbon turns into an editor: drag commands between groups, pin the ones you use most, add commands from the library, hide what you never need. *Done* saves, *Cancel* forgets.
+
+![The ribbon in edit mode: every group shows all its commands, plus buttons, Undo, Cancel and Done](docs/images/dark_ribbon_edit.png)
+
+**Or just right-click a command** to pin it to the ribbon or move it into the group menu.
+
+<img src="docs/images/dark_pin.png" alt="Right-click menu of a ribbon command" width="480">
+
+**Edit the ring menus.** Preferences → Nyro UI → Ring menu → *Edit ring menus…*. On the left, every workbench and situation (*Face selected*, *Sketch selected*…); on the right, its ring. Click *+* to add a command, drag to move. Workbenches you add later, including addons, get a ring made from their toolbars automatically.
+
+![The ring editor: workbenches and situations on the left, the ring of “Sketch selected” on the right](docs/images/dark_ring_editor.png)
+
+**Take your setup with you.** Export everything (settings, ribbon, ring menus, shortcuts) as one file and import it on another computer.
 
 ## Getting started
 
@@ -53,12 +105,13 @@ Requires **FreeCAD 26.3 or newer**; no additional Python packages.
 
 ## Documentation
 
-- [User guide](docs/user-guide.md): shortcuts, ring menu, configuration, layout editor, custom icons, known limitations
-- [Development](docs/development.md): architecture, tests, translations
+- **[All features](docs/features.md):** everything Nyro UI does, with pictures
+- **[User guide](docs/user-guide.md):** shortcuts, settings, editing the ribbon and the ring menus, known limitations
+- **[Development](docs/development.md):** architecture, tests, translations
 
-## Status
+## Feedback
 
-Version 1.2, tested on Linux. Windows and macOS have not been tested yet. Bug reports and feedback are welcome in [Issues](https://github.com/nyrosmith/freecad-nyroui/issues).
+Feedback, ideas and bug reports are very welcome in [Issues](https://github.com/nyrosmith/freecad-nyroui/issues). For a bug, *Tools → Nyro UI → Copy diagnostics* puts the details on the clipboard.
 
 ## Related projects
 
