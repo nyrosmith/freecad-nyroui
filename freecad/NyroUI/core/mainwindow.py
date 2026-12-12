@@ -80,10 +80,18 @@ def is_3d_view_active() -> bool:
     Gui.activeView() is no help here: it keeps returning the 3D view of the
     active document while the start page or another view is in front.
     """
+    return active_3d_view() is not None
+
+
+def active_3d_view():
+    """The widget of the active 3D view tab (Gui::View3DInventor), or None if
+    another view (start page, spreadsheet, drawing) is in front."""
     area = main_window().findChild(QtWidgets.QMdiArea)
     window = area.activeSubWindow() if area is not None else None
     widget = window.widget() if window is not None else None
-    return widget is not None and widget.metaObject().className() == "Gui::View3DInventor"
+    if widget is not None and widget.metaObject().className() == "Gui::View3DInventor":
+        return widget
+    return None
 
 
 def overlay_tab_widgets() -> list:
