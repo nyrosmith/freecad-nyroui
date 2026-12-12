@@ -4,6 +4,7 @@
 
 Everything Nyro UI adds to FreeCAD, area by area. All of it disappears when you switch Nyro UI off (`Ctrl+Shift+U`), and comes back when you switch it on.
 
+- [Errors in plain words](#errors-in-plain-words)
 - [Ribbon](#ribbon)
 - [Command search](#command-search)
 - [Ring menu](#ring-menu)
@@ -11,6 +12,15 @@ Everything Nyro UI adds to FreeCAD, area by area. All of it disappears when you 
 - [3D view and panels](#3d-view-and-panels)
 - [Make it yours](#make-it-yours)
 - [Safety and setup](#safety-and-setup)
+
+## Errors in plain words
+
+![A failed fillet named as the cause with Edit and Show, two follow-up errors; red frame in the model tree](images/dark_errors_zoom.png)
+
+- After a failed recompute a pill at the top of the 3D view names **the feature that caused it** and says **why, in plain words**: the sketch is not closed, constraints contradict each other, a reference was lost, the fillet or chamfer does not fit, the length is zero, the profile is empty…
+- **One click to fix:** *Edit sketch* opens the sketch to close or repair, *Edit* opens the feature, *Show* selects it in the tree.
+- **Cause and follow-up errors apart:** everything that fails only because of it is counted (*2 follow-up errors*, the tooltip lists them) instead of shown as problems of its own. In the model tree the cause gets a red frame, the follow-ups a dashed one.
+- Several causes are stepped through with ‹ ›; × hides the pill until something else breaks; a clean recompute removes it. Messages Nyro UI does not know are shown as FreeCAD writes them.
 
 ## Ribbon
 
@@ -55,7 +65,15 @@ Everything Nyro UI adds to FreeCAD, area by area. All of it disappears when you 
 ![Nyro UI in the light theme](images/light_overview.png)
 
 - **Light and dark theme** for the whole interface; *automatic* follows FreeCAD's theme.
-- **Floating panels:** the model tree on the left and one card on the right with **Data**, **View** and **Tasks**, so the model gets the whole window. The card switches to Tasks while a task runs and shrinks when nothing is selected.
+- **Floating panels:** the model tree on the left and one card on the right with **Data**, **View**, **Parameters** and **Tasks**, so the model gets the whole window. The card switches to Tasks while a task runs and shrinks when nothing is selected.
+- **Measures of the selection** in a pill below the model: length of an edge, diameter and radius of a circle or hole, area of a face, distance of two points, distance and angle of two faces or edges, total length or area of several, size and volume of a part. Click a value to copy it.
+
+<img src="images/dark_selection_info.png" alt="A hole edge selected, its diameter and radius below the model" width="620">
+
+- **Parameters** page in the card: all variables of the document's variable sets and the named cells of its spreadsheets. Click a value to change it, Enter applies and recomputes (one undo step); `=Thickness * 2` makes an expression; ↑/↓ change a number by one. The tooltip shows where a parameter is used, unused ones are dimmed. *+ Parameter* adds one, usable in any field as `=Name`.
+
+<img src="images/dark_parameters.png" alt="The Parameters page with Thickness being edited" width="620">
+
 - **Navigation cube** smaller and fainter while you work elsewhere.
 
 ## Make it yours

@@ -4,7 +4,7 @@
 </h1>
 
 <p align="center"><b>FreeCAD, without the toolbar hunt.</b><br>
-A modern interface you can switch on and off with one shortcut: ribbon, command search, a ring menu at your cursor and a model tree you can roll back. Your models, workbenches and macros stay exactly the same.</p>
+A modern interface you can switch on and off with one shortcut: ribbon, command search, a ring menu at your cursor, a model tree you can roll back and recompute errors explained in plain words. Your models, workbenches and macros stay exactly the same.</p>
 
 <p align="center">
   <a href="https://github.com/nyrosmith/freecad-nyroui/releases"><img src="https://img.shields.io/github/v/release/nyrosmith/freecad-nyroui" alt="Release"></a>
@@ -24,8 +24,17 @@ A modern interface you can switch on and off with one shortcut: ribbon, command 
 
 - **You don't need to know which workbench a tool lives in.** Tabs are sorted by task (Solid, Sketch, Assembly, Drawing…), and the search finds every command by name.
 - **The tools you need come to you.** Select a face, a sketch or a body and the ring menu at your cursor offers what fits right now.
+- **Errors you can understand.** When a recompute fails, Nyro UI names the feature that broke, says why in plain words and offers the button that fixes it, instead of a red icon and a cryptic message.
 - **Nothing to lose.** `Ctrl+Shift+U` switches back to classic FreeCAD at any time, without a restart. Nyro UI never touches your files.
 - **It is yours to shape.** Every ribbon tab and every ring menu can be changed by drag and drop, no config files needed.
+
+## When something breaks, you know why
+
+FreeCAD marks a failed feature with a red icon and puts an English message into a panel you rarely see. Everything after it is not recomputed either, and it is often unclear where the problem started.
+
+Nyro UI shows **the one feature that caused it**, explains the problem in plain words (*the sketch is not closed*, *the fillet does not fit*, *reference lost*…) and offers **the action that usually fixes it**: *Edit sketch*, *Edit*, *Show*. Features that fail only because of it are counted as follow-up errors, not listed as problems of their own. Fix the cause and everything disappears.
+
+![A failed fillet named as the cause, with Edit and Show buttons and “2 follow-up errors”; in the model tree the fillet is framed red and the pocket after it dashed](docs/images/dark_errors_zoom.png)
 
 ## Highlights
 
@@ -52,6 +61,18 @@ Solid, Sketch, Assembly, Drawing… instead of toolbars per workbench. Each grou
 <img src="docs/images/dark_rollback.png" alt="Rollback line in the model tree, the last feature faded">
 <h3>Roll back the history</h3>
 Drag the line below the last feature to see and edit your part as it was earlier. Features after the line fade out.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/images/dark_selection_info.png" alt="A hole edge selected, the pill below the model shows its diameter and radius">
+<h3>Measures at a glance</h3>
+Select an edge, a face, two points or a whole part: its length, diameter, area, distance, angle or size appears below the model. Click a value to copy it.
+</td>
+<td valign="top">
+<img src="docs/images/dark_parameters.png" alt="The Parameters page of the card with Corner, Spare and Thickness, Thickness being edited">
+<h3>Parameters in one place</h3>
+All variables and spreadsheet aliases of your document in the card on the right. Change a value and the model follows; the tooltip shows where it is used.
 </td>
 </tr>
 <tr>
