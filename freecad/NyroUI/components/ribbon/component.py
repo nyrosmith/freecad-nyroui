@@ -324,21 +324,26 @@ class Ribbon:
         if self._edit is not None:
             return
         menu = QtWidgets.QMenu(self._bar)
+        choices = {}
         group, item = self._layout_item(tab_id, group_id, command_id)
         if item is not None:
             if item.pinned:
                 action = menu.addAction(translate("Move to group menu"))
             else:
                 action = menu.addAction(translate("Pin to ribbon"))
-            action.triggered.connect(lambda: self._set_pinned(group, item, not item.pinned))
+            choices[action] = lambda: self._set_pinned(group, item, not item.pinned)
             menu.addSeparator()
-        menu.addAction(translate("Customize ribbon...")).triggered.connect(
-            lambda: self.start_edit(tab_id, group_id, command_id)
-        )
-        menu.addAction(translate("Ribbon settings...")).triggered.connect(
-            lambda: Gui.showPreferences(PREFS_GROUP, PREFS_PAGE_RIBBON)
-        )
-        menu.exec(pos)
+        choices[menu.addAction(translate("Customize ribbon..."))] = lambda: self.start_edit(tab_id, group_id, command_id)
+        choices[menu.addAction(translate("Ribbon settings..."))] = lambda: Gui.showPreferences(
+            PREFS_GROUP, PREFS_PAGE_RIBBON)
+        # A right click in a group menu leaves that menu open behind this one,
+        # so it is clear which command is meant. Once something is chosen, the
+        # menus close first: pinning rebuilds the group together with its menu.
+        chosen = menu.exec(pos)
+        if chosen in choices:
+            while isinstance(QtWidgets.QApplication.activePopupWidget(), QtWidgets.QMenu):
+                QtWidgets.QApplication.activePopupWidget().close()
+            QtCore.QTimer.singleShot(0, choices[chosen])
 
     # Edit mode -------------------------------------------------------------------
 

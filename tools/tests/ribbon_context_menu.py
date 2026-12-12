@@ -5,6 +5,7 @@
 # the default layout. Env: TAG (default "ctx"), NYROUI_TEST_OUT.
 import os, json, FreeCAD as App, FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
+from PySide6.QtTest import QTest
 TAG=os.environ.get("TAG","ctx"); OUT=os.environ.get("NYROUI_TEST_OUT","/tmp/nyroui-tests")+"/"; os.makedirs(OUT, exist_ok=True)
 mw=Gui.getMainWindow(); app=QtWidgets.QApplication.instance()
 def shot(n, h=330):
@@ -33,9 +34,14 @@ def choose(text, name):
         if not isinstance(m, QtWidgets.QMenu):
             log("ERR %s: no menu open" % name); return
         hit=[a for a in m.actions() if a.text()==text]
-        m.close()
-        if hit: hit[0].trigger()
-        elif text is not None: log("ERR no entry %r" % text)
+        menus=[w for w in app.topLevelWidgets() if isinstance(w, QtWidgets.QMenu) and w.isVisible()]
+        log("%s open menus: %d" % (name, len(menus)))
+        if hit:
+            # Choose like a user (the ribbon acts on what exec() returns).
+            m.setActiveAction(hit[0]); QTest.keyClick(m, QtCore.Qt.Key_Return)
+        else:
+            m.close()
+            if text is not None: log("ERR no entry %r" % text)
     return f
 def user_layout():
     from freecad.NyroUI.components.ribbon.component import store
@@ -85,6 +91,7 @@ def a4():
     log("after pin: %s | json %s" % (visible_cmds(), item_state("solid","add","PartDesign_Revolution")))
     if "PartDesign_Revolution" not in visible_cmds(): log("ERR revolve not pinned")
     if App.ActiveDocument.Objects: log("ERR right click in the menu ran a command")
+    if [w for w in app.topLevelWidgets() if isinstance(w, QtWidgets.QMenu) and w.isVisible()]: log("ERR group menu still open")
     shot("4_after_pin", 170)
 s.append(a4)
 # 5. disabled button (Pocket disabled without body?) -> check menu has pin entry
