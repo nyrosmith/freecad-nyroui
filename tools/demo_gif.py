@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Records the README demo (docs/images/demo.gif): FreeCAD's start page, the
-PartDesign example opened in the classic interface, Nyro UI switched on and a
-few highlights.
+PartDesign example opened in the classic interface, Nyro UI switched on, its
+highlights, editing the ribbon and the ring menus, and back to classic.
 
 Run inside FreeCAD under a virtual X server with a fresh profile (first start
 dialog, no notifications), Nyro UI switched off:
@@ -234,7 +234,7 @@ def demo():
             yield 30
     yield 300
     yield from click(examples.viewport(), examples.visualRect(index).center())
-    rec.caption = "The classic interface"
+    rec.caption = "FreeCAD as you know it"
     yield 3000
     if App.ActiveDocument is None:  # the card did not open it
         App.openDocument(App.getResourceDir() + "examples/PartDesignExample.FCStd")
@@ -242,53 +242,46 @@ def demo():
     yield 2000
 
     # Switch Nyro UI on.
-    rec.caption = "Ctrl+Shift+U: Nyro UI"
+    rec.caption = "One shortcut: Nyro UI"
     yield 600
     Gui.runCommand("NyroUI_Toggle")
     yield 1500
+    mw.activateWindow()  # keyboard focus for the search; no window manager under Xvfb
     # The search loads the layout's workbenches on first focus; do it while
     # the interface is still switching, not during the search scene.
-    search = visible(QtWidgets.QLineEdit, "NyroUISearch")
-    search.setFocus()
-    yield 1500
-    search.clearFocus()
+    visible(QtWidgets.QLineEdit, "NyroUISearch").setFocus()
+    yield 2500
+    # Loading workbenches can rebuild the ribbon: look the field up again.
+    visible(QtWidgets.QLineEdit, "NyroUISearch").clearFocus()
     yield 500
 
-    rec.caption = "Ribbon with task tabs"
+    rec.caption = "Tabs by task, not by workbench"
     for label in ("Sketch", "Solid"):
         yield from click(visible(QtWidgets.QAbstractButton, "NyroUITab", label), QtCore.QPoint(20, 10))
-        yield 1200
+        yield 900
 
-    rec.caption = "Search every command"
+    rec.caption = "Find any command by name"
     search = visible(QtWidgets.QLineEdit, "NyroUISearch")
     yield from click(search, QtCore.QPoint(40, search.height() // 2))
     yield 300
+    search = visible(QtWidgets.QLineEdit, "NyroUISearch")
+    search.setFocus()
     for char in "chamfer":
         QTest.keyClick(search, char)
         yield 130
-    yield 2200
+    log("search results visible: %s" % any(w.objectName() == "NyroUISearchResults" and w.isVisible()
+                                            for w in QtWidgets.QApplication.topLevelWidgets()))
+    yield 2400
     search.clear()
     search.clearFocus()
     yield 500
 
-    rec.caption = "Ring menu at the cursor"
+    rec.caption = "The right tools at your cursor"
     view = gl_widget()
     face = QtCore.QPoint(view.width() // 2, view.height() // 2 + 140)
     yield from click(view, face)
     yield 500
-    Gui.runCommand("NyroUI_RingMenu")
-    yield 2200
-    popup = QtWidgets.QApplication.activePopupWidget()
-    if popup is not None:
-        popup.close()
-    Gui.Selection.clearSelection()
-    yield 600
-
-    rec.caption = "Roll back in the model tree"
-    yield from drag_rollback("Revolution")
-    yield 1800
-    yield from drag_rollback("Groove002")
-    yield 1000
+    yield from ring_menu(view, face)
 
     rec.caption = "Double-click a face to edit its feature"
     yield from click(view, face, double=True)
@@ -299,10 +292,88 @@ def demo():
         Gui.ActiveDocument.resetEdit()
     yield 1000
 
+    rec.caption = "Drag to roll back the history"
+    yield from drag_rollback("Revolution")
+    yield 1500
+    yield from drag_rollback("Groove002")
+    yield 600
+
+    rec.caption = "Make it yours: edit the ribbon"
+    yield from customize_ribbon()
+
+    rec.caption = "\u2026and the ring menus"
+    yield from ring_editor()
+
+    rec.caption = "Back to classic FreeCAD any time"
+    yield 800
+    Gui.runCommand("NyroUI_Toggle")
+    yield 2200
+    Gui.runCommand("NyroUI_Toggle")
     rec.caption = "Nyro UI for FreeCAD"
-    yield 2000
+    yield 2500
     rec.stop()
     rec.write_gif()
+
+
+def ring_menu(view, face):
+    QtGui.QCursor.setPos(view.mapToGlobal(face))
+    Gui.runCommand("NyroUI_RingMenu")
+    yield 300
+    popup = QtWidgets.QApplication.activePopupWidget()
+    log("ring popup: %r" % popup)
+    yield 1500
+    if popup is not None:
+        # Point at the buttons one after the other: the center names each one.
+        center = popup.mapToGlobal(popup.rect().center())
+        for angle in (-90, 0):
+            import math
+            target = center + QtCore.QPoint(int(70 * math.cos(math.radians(angle))),
+                                            int(70 * math.sin(math.radians(angle))))
+            yield from glide(target, 400)
+            yield 700
+        popup.close()
+    Gui.Selection.clearSelection()
+    yield 600
+
+
+def customize_ribbon():
+    yield 300
+    Gui.runCommand("NyroUI_CustomizeRibbon")
+    yield 2800
+    cancel = visible(QtWidgets.QAbstractButton, text="Cancel")
+    log("edit mode cancel button: %r" % cancel)
+    if cancel is not None:
+        yield from click(cancel, cancel.rect().center())
+    yield 800
+
+
+def ring_editor():
+    from freecad.NyroUI.prefs.ring_editor import RingEditor
+    editor = RingEditor(mw)
+    editor.show()
+    editor.move(mw.geometry().center() - editor.rect().center())
+    yield 1500
+    tree = editor.tree
+    target = None
+    for i in range(tree.topLevelItemCount()):
+        top = tree.topLevelItem(i)
+        if top.text(0) == "Part Design":
+            for j in range(top.childCount()):
+                row = top.child(j)
+                if row.text(0).startswith("Object selected") and row.childCount() > 1:
+                    target = row.child(1)
+    if target is not None:
+        yield from click(tree.viewport(), tree.visualItemRect(target).center())
+    yield 2400
+    editor.reject()
+    yield 600
+
+
+def log(text):
+    path = os.environ.get("NYROUI_DEMO_LOG")
+    if path:
+        with open(path, "a") as stream:
+            stream.write(text + "\n")
 
 
 def finish():
