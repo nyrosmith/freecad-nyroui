@@ -7,8 +7,11 @@ from PySide import QtCore
 
 
 def _start():
-    from . import mode
+    from . import gui_commands, mode
+    from .core import mainwindow
 
+    gui_commands.mark_menu_separators()
+    mainwindow.connect_workbench_activated(gui_commands.mark_menu_separators)
     mode.instance().start()
 
 

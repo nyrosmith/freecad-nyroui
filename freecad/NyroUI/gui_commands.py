@@ -12,8 +12,12 @@ from .command_ids import (  # noqa: F401
     TOGGLE,
 )
 
-# Ring menu and search are commands too (for their shortcuts), but opening them from a menu makes no sense.
-MENU_COMMANDS = (TOGGLE, RESTORE, SETTINGS, CUSTOMIZE_RIBBON)
+# Ring menu and search belong in the menu too: FreeCAD creates a command's
+# action, and with it its shortcut, only when the command is in a menu or toolbar.
+# FreeCAD's Python group commands know no separators: the placeholder becomes
+# an empty entry, which mark_menu_separators() turns into a separator.
+SEPARATOR = "NyroUI_Separator"
+MENU_COMMANDS = (TOGGLE, RESTORE, SETTINGS, CUSTOMIZE_RIBBON, SEPARATOR, RING_MENU, SEARCH)
 
 
 class ToggleCommand:
@@ -142,6 +146,18 @@ class MenuManipulator:
 
     def modifyMenuBar(self):  # noqa: N802 - FreeCAD API
         return [{"insert": MENU, "menuItem": "Std_DlgCustomize"}]
+
+
+def mark_menu_separators(*_args) -> None:
+    """Turns the separator placeholders of the Nyro UI submenu into separators.
+
+    FreeCAD creates the submenu's actions when it first builds a menu bar with
+    it; called again on workbench changes until they exist."""
+    command = Gui.Command.get(MENU)
+    for action in command.getAction() if command else []:
+        name = action.property("CommandName")
+        if name is not None and bytes(name) == SEPARATOR.encode() and not action.isSeparator():
+            action.setSeparator(True)
 
 
 def register() -> None:
