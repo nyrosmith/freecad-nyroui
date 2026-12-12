@@ -283,6 +283,13 @@ class NyroUIPrefsGeneral(_Page):
             translate("Show each model tree item in a frame, with hover and selection inside it"),
         )
         form.addRow(translate("Model tree:"), self.tree_style)
+        self.tree_search = self._check(
+            translate("Search field above the model tree"),
+            translate("Highlights the items whose name contains the text, e.g. in large models. "
+                      "Needs the framed model tree items"),
+        )
+        form.addRow("", self.tree_search)
+        self.tree_style.toggled.connect(self.tree_search.setEnabled)
 
         form = self._group(translate("Panels"))
         self.overlay = self._check(
@@ -329,6 +336,8 @@ class NyroUIPrefsGeneral(_Page):
         self.theme.setCurrentIndex(max(0, self.theme.findData(settings.theme())))
         self.overlay.setChecked(settings.overlay_enabled())
         self.tree_style.setChecked(settings.tree_style_enabled())
+        self.tree_search.setChecked(settings.tree_search_enabled())
+        self.tree_search.setEnabled(self.tree_style.isChecked())
         self.toggle_shortcut.load()
         self.search_shortcut.load()
         self.ring_shortcut.load()
@@ -337,6 +346,7 @@ class NyroUIPrefsGeneral(_Page):
         settings.set_theme(self.theme.currentData())
         settings.set_overlay_enabled(self.overlay.isChecked())
         settings.set_tree_style_enabled(self.tree_style.isChecked())
+        settings.set_tree_search_enabled(self.tree_search.isChecked())
         self.toggle_shortcut.save()
         self.search_shortcut.save()
         self.ring_shortcut.save()
