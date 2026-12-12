@@ -85,7 +85,8 @@ Everything Nyro UI adds to FreeCAD, area by area. All of it disappears when you 
 
 <img src="images/dark_pin.png" alt="Right-click menu of a ribbon command" width="480">
 
-- **Edit the ring menus:** Preferences → Nyro UI → Ring menu → *Edit ring menus…*.
+- **Change a ring on the spot:** right-click a button of the open ring → *Replace…* or *Remove*; right-click a free place → *Add command here…*. The command list offers what fits the ring; the ring opens again with the change. A command may appear several times.
+- **Edit the ring menus:** Preferences → Nyro UI → Ring menu → *Edit ring menus…*, or *Edit ring menus…* in the right-click menu of the open ring.
   - On the left, a tree: workbench › situation › special case. Where a ring sits says when it appears; grey entries show which ring opens there instead.
   - On the right, the ring itself: click *+* to add a command or a group, drag buttons to move them, ✎ and ✕ to edit and remove.
   - *+ Special case* for narrower cases, such as "exactly one sketch selected" or "only while a body is active".
