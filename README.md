@@ -97,9 +97,9 @@ Many people don't notice at first: **the ribbon and the ring menus are fully edi
 
 ![The ribbon in edit mode: every group shows all its commands, plus buttons, Undo, Cancel and Done](docs/images/dark_ribbon_edit.png)
 
-**Or just right-click a command** to pin it to the ribbon or move it into the group menu.
+**Or just one group:** right-click a command, also in a group menu, → *Edit group…*. The group lifts out of the ribbon with its menu open below it: drag commands into the order you want, from the menu into the ribbon and back.
 
-<img src="docs/images/dark_pin.png" alt="Right-click menu of a ribbon command" width="480">
+<img src="docs/images/dark_edit_group_menu.png" alt="Right click on Defeaturing in the Modify menu: the menu stays open, the context menu offers Edit group “Modify”" width="480">
 
 **Edit the ring menus.** Preferences → Nyro UI → Ring menu → *Edit ring menus…*. On the left, every workbench and situation (*Face selected*, *Sketch selected*…); on the right, its ring. Click *+* to add a command, drag to move. Workbenches you add later, including addons, get a ring made from their toolbars automatically.
 

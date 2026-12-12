@@ -33,6 +33,8 @@ class ResolvedItem:
     pinned: bool
 
 
+EDIT_MIN_WIDTH = 72  # an edited group without pinned commands stays a drop target
+
 def _reduced_size(size: str, level: int) -> str:
     if level >= 2:
         return "small"
@@ -42,13 +44,16 @@ def _reduced_size(size: str, level: int) -> str:
 
 
 class _MenuContextFilter(QtCore.QObject):
-    """Right click on a command in a group menu: closes the menus and reports
-    the command. Without it, QMenu would run the command on a right click."""
+    """Right click on a command in a group menu: reports the command, with the
+    menu kept open and the entry highlighted, so the context menu shows next
+    to what was clicked. Without it, QMenu would run the command on a right
+    click. The ribbon closes the menus once something is chosen."""
 
     def __init__(self, on_request, parent=None):
         super().__init__(parent)
         self._on_request = on_request
         self._commands = {}  # menu entry (QAction) -> command id
+        self._held = None  # menu whose right-clicked entry stays highlighted
 
     def watch(self, menu: QtWidgets.QMenu, items: list) -> None:
         for item in items:
@@ -67,16 +72,26 @@ class _MenuContextFilter(QtCore.QObject):
         menu.installEventFilter(self)
 
     def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        kind = event.type()
+        if watched is self._held:
+            # QMenu drops the highlight when the mouse moves on into the
+            # context menu; keep it until the mouse is back in this menu.
+            if kind == QtCore.QEvent.Type.Leave:
+                return True
+            if kind in (QtCore.QEvent.Type.MouseMove, QtCore.QEvent.Type.Enter):
+                self._held = None
         types = (QtCore.QEvent.Type.MouseButtonPress, QtCore.QEvent.Type.MouseButtonRelease)
-        if event.type() not in types or event.button() != QtCore.Qt.MouseButton.RightButton:
+        if kind not in types or event.button() != QtCore.Qt.MouseButton.RightButton:
             return False
-        if event.type() == QtCore.QEvent.Type.MouseButtonRelease:
-            command_id = self._commands.get(watched.actionAt(event.position().toPoint()))
-            if command_id:
-                pos = event.globalPosition().toPoint()
-                while isinstance(QtWidgets.QApplication.activePopupWidget(), QtWidgets.QMenu):
-                    QtWidgets.QApplication.activePopupWidget().close()
-                # After the event: the request may rebuild the group with this menu.
+        action = watched.actionAt(event.position().toPoint())
+        command_id = self._commands.get(action)
+        if command_id:
+            watched.setActiveAction(action)
+            if kind == QtCore.QEvent.Type.MouseButtonRelease:
+                self._held = watched
+                # Beside the entry, like a submenu, so the entry stays readable.
+                pos = watched.mapToGlobal(watched.actionGeometry(action).topRight())
+                # After the event: the context menu runs its own event loop.
                 QtCore.QTimer.singleShot(0, lambda: self._on_request(command_id, pos))
         return True
 
@@ -102,6 +117,7 @@ class RibbonGroup(QtWidgets.QWidget):
         self._always_collapsed = not any(i.pinned for i in items)
         self._show_labels = show_labels
         self._colors = colors
+        self._editing = False
         self._level = None  # (level, extras); None until built
         self._width_cache = {}
         self._buttons = []
@@ -138,6 +154,19 @@ class RibbonGroup(QtWidgets.QWidget):
     def level(self) -> int:
         return self._level[0] if self._level else None
 
+    def set_editing(self) -> None:
+        """Shown while the group is edited in place: its pinned commands at full
+        size, never collapsed, without the title menu (the editor shows it)."""
+        self._editing = True
+        self._always_collapsed = False
+        self._body.setMinimumWidth(EDIT_MIN_WIDTH)
+        self._width_cache.clear()
+        self._level = None
+
+    @property
+    def command_buttons(self) -> list:
+        return [b for b in self._buttons if isinstance(b, CommandButton)]
+
     @property
     def has_extras(self) -> bool:
         """True if some commands are not pinned (in the menu behind the title)."""
@@ -164,7 +193,7 @@ class RibbonGroup(QtWidgets.QWidget):
             self._build_collapsed()
         else:
             self._build(level, extras)
-        has_menu = self._menu_title is not None and not extras and level < fit.MAX_LEVEL
+        has_menu = self._menu_title is not None and not extras and level < fit.MAX_LEVEL and not self._editing
         if self._menu_title is not None:
             self._menu_title.setVisible(has_menu)
         self._label.setVisible(not has_menu)
@@ -285,9 +314,14 @@ class RibbonPage(QtWidgets.QWidget):
 
     context_requested = QtCore.Signal(str, str, QtCore.QPoint)
 
-    def __init__(self, groups: list, colors: Colors, show_unpinned: bool = False, parent=None):
+    def __init__(self, groups: list, colors: Colors, show_unpinned: bool = False, parent=None,
+                 editing: str = ""):
         super().__init__(parent)
         self._groups = groups
+        self._editing = editing  # id of the group edited in place: always at full size
+        for group in groups:
+            if group.group_id == editing:
+                group.set_editing()
         for group in groups:
             group.context_requested.connect(self.context_requested)
         self._show_unpinned = show_unpinned
@@ -312,6 +346,9 @@ class RibbonPage(QtWidgets.QWidget):
     def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
         self.context_requested.emit("", "", event.globalPos())
 
+    def group(self, group_id: str):
+        return next((g for g in self._groups if g.group_id == group_id), None)
+
     def sizeHint(self) -> QtCore.QSize:  # noqa: N802 - Qt API
         # The page takes the width it is given and fits its groups into it.
         return QtCore.QSize(200, super().sizeHint().height())
@@ -329,7 +366,8 @@ class RibbonPage(QtWidgets.QWidget):
         margins = self.layout().contentsMargins()
         separators = (len(self._groups) - 1) * (1 + 2 * GROUP_SPACING)
         available = self.width() - margins.left() - margins.right() - separators - GROUP_SPACING * len(self._groups)
-        widths = [{level: g.width_at(level) for level in fit.LEVELS} for g in self._groups]
+        widths = [{level: g.width_at(0 if g.group_id == self._editing else level) for level in fit.LEVELS}
+                  for g in self._groups]
         extra_widths = [
             {level: g.width_at(level, True) for level in fit.LEVELS if level < fit.MAX_LEVEL}
             if g.has_extras and self._show_unpinned else None
@@ -339,6 +377,8 @@ class RibbonPage(QtWidgets.QWidget):
         levels = fit.fit_levels(widths, available, priorities)
         extras = fit.fit_extras(levels, widths, extra_widths, available, priorities)
         for group, level, shown in zip(self._groups, levels, extras):
+            if group.group_id == self._editing:
+                level, shown = 0, False
             group.set_level(level, shown)
 
 

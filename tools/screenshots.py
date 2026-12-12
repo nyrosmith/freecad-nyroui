@@ -146,20 +146,41 @@ def command_button(command_id):
     return [b for b in bar.findChildren(CommandButton) if b.command_id == command_id and b.isVisible()][0]
 
 
-def s_pin():
-    """Right click on a ribbon command: pin, move to the group menu, customize."""
-    button = command_button("PartDesign_Pad")
+def s_group_menu():
+    """Right click on an entry of a group menu: the menu stays open, Edit group."""
+    bar = mw.findChild(QtWidgets.QWidget, "NyroUIRibbon")
+    button = [b for b in bar.findChildren(QtWidgets.QToolButton)
+              if b.objectName() == "NyroUIGroupMenu" and b.isVisible() and b.text().startswith("Modify")][0]
     corner = button.mapTo(mw, QtCore.QPoint(0, 0))
 
-    def grab_menu():
-        shot("pin", (max(0, corner.x() - 160), 0, 620, ribbon_height() + 120))
+    def choose():
+        shot("edit_group_menu", (max(0, corner.x() - 120), 0, 560, ribbon_height() + 215))
         menu = QtWidgets.QApplication.activePopupWidget()
-        if menu is not None:
-            menu.close()
-    QtCore.QTimer.singleShot(1200, grab_menu)
-    local = button.rect().center()
-    QtWidgets.QApplication.sendEvent(button, QtGui.QContextMenuEvent(
-        QtGui.QContextMenuEvent.Reason.Mouse, local, button.mapToGlobal(local)))
+        entry = [a for a in menu.actions() if a.text().startswith("Edit group")][0]
+        menu.setActiveAction(entry)
+        QtWidgets.QApplication.sendEvent(menu, QtGui.QKeyEvent(
+            QtCore.QEvent.Type.KeyPress, QtCore.Qt.Key.Key_Return, QtCore.Qt.KeyboardModifier.NoModifier))
+
+    def right_click():
+        menu = QtWidgets.QApplication.activePopupWidget()
+        entry = [a for a in menu.actions() if "Defeaturing" in a.text()][0]
+        local = QtCore.QPointF(menu.actionGeometry(entry).center())
+        for kind in (QtCore.QEvent.Type.MouseButtonPress, QtCore.QEvent.Type.MouseButtonRelease):
+            QtWidgets.QApplication.sendEvent(menu, QtGui.QMouseEvent(
+                kind, local, QtCore.QPointF(menu.mapToGlobal(local)), QtCore.Qt.MouseButton.RightButton,
+                QtCore.Qt.MouseButton.RightButton, QtCore.Qt.KeyboardModifier.NoModifier))
+        QtCore.QTimer.singleShot(1000, choose)
+    QtCore.QTimer.singleShot(1000, right_click)
+    button.showMenu()
+
+
+def s_group_edit_shot():
+    from freecad.NyroUI import mode
+    editor = mode.instance().active_component("ribbon")._edit
+    area = editor.panel.geometry().adjusted(-200, 0, 200, 40)
+    area.setTop(0)
+    shot("edit_group", (max(0, area.left()), 0, min(mw.width(), area.right()) - max(0, area.left()), area.bottom()))
+    editor.finish(False)
 
 
 def s_rollback():
@@ -292,7 +313,7 @@ def s_quit():
 
 
 STEPS = [s_setup, s_model, s_select, s_overview, s_ring, s_ring_shot, s_search, s_search_type, s_search_shot,
-         s_sketch_fit, s_sketch, s_pin, s_rollback, s_rollback_shot, s_tree_search, s_tree_search_type,
+         s_sketch_fit, s_sketch, s_group_menu, s_group_edit_shot, s_rollback, s_rollback_shot, s_tree_search, s_tree_search_type,
          s_tree_search_shot, s_measure, s_measure_shot, s_error, s_error_shot, s_parameters, s_parameters_edit,
          s_parameters_shot, s_ribbon_edit, s_ribbon_edit_shot, s_ring_editor, s_quit]
 
