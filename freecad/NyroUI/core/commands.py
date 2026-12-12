@@ -170,7 +170,11 @@ def shortcut_conflicts(sequence: str, ignore: str = "") -> list:
     """Command ids already bound to the given key sequence."""
     if not sequence:
         return []
-    return [c for c in Gui.Command.listByShortcut(sequence) if c != ignore]
+    # The "Nyro UI" submenu is a group command; FreeCAD reports it with the
+    # shortcut of the entry it currently shows (Toggle), which is no conflict.
+    from ..command_ids import MENU
+
+    return [c for c in Gui.Command.listByShortcut(sequence) if c not in (ignore, MENU)]
 
 
 def description(action) -> str:
