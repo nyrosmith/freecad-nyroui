@@ -329,6 +329,12 @@ class NyroUIPrefsGeneral(_Page):
                       "at the bottom of the 3D view; a click on a value copies it"),
         )
         form.addRow(translate("Selection:"), self.selection_info)
+        self.error_hints = self._check(
+            translate("Explain recompute errors"),
+            translate("After a failed recompute: names the object that caused it in plain words, with a button "
+                      "that usually fixes it, at the top of the 3D view; marks it in the model tree"),
+        )
+        form.addRow(translate("Errors:"), self.error_hints)
 
         form = self._group(translate("Shortcuts"))
         self.toggle_shortcut = ShortcutField(ids.TOGGLE, self.form)
@@ -371,6 +377,7 @@ class NyroUIPrefsGeneral(_Page):
         self.tree_search.setChecked(settings.tree_search_enabled())
         self.tree_search.setEnabled(self.tree_style.isChecked())
         self.selection_info.setChecked(settings.selection_info_enabled())
+        self.error_hints.setChecked(settings.error_hints_enabled())
         self.toggle_shortcut.load()
         self.search_shortcut.load()
         self.ring_shortcut.load()
@@ -381,6 +388,7 @@ class NyroUIPrefsGeneral(_Page):
         settings.set_tree_style_enabled(self.tree_style.isChecked())
         settings.set_tree_search_enabled(self.tree_search.isChecked())
         settings.set_selection_info_enabled(self.selection_info.isChecked())
+        settings.set_error_hints_enabled(self.error_hints.isChecked())
         self.toggle_shortcut.save()
         self.search_shortcut.save()
         self.ring_shortcut.save()

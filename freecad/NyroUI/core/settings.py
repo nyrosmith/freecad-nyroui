@@ -141,6 +141,15 @@ def set_selection_info_enabled(value: bool) -> None:
     _set_bool("SelectionInfo", value)
 
 
+def error_hints_enabled() -> bool:
+    """Recompute errors explained over the 3D view and marked in the model tree."""
+    return _get_bool("ErrorHints", True)
+
+
+def set_error_hints_enabled(value: bool) -> None:
+    _set_bool("ErrorHints", value)
+
+
 def shortcut_help_shown() -> bool:
     """True once the shortcut panel was shown on first activation."""
     return _get_bool("ShortcutHelpShown", False)
@@ -171,6 +180,7 @@ def set_card_width(value: int) -> None:
 # Nyro UI is on (Enabled) and one-time state such as ShortcutHelpShown.
 PROFILE_OPTIONS = {
     "AutoHide": bool,
+    "ErrorHints": bool,
     "ButtonSize": str,
     "Overlay": bool,
     "RingMouseButton": str,

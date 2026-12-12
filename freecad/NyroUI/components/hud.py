@@ -73,6 +73,7 @@ class Hud(QtWidgets.QFrame):
         while layout.count():
             widget = layout.takeAt(0).widget()
             if widget is not None:
+                widget.hide()
                 widget.deleteLater()
 
     def add_separator(self) -> None:
@@ -90,9 +91,13 @@ class Hud(QtWidgets.QFrame):
     def add_value(self, text: str) -> None:
         self._add(_Value(self, text))
 
-    def add_button(self, text: str, on_click, tooltip: str = "") -> QtWidgets.QToolButton:
+    def add_icon(self, text: str) -> None:
+        """A sign in the pill's tone, e.g. a warning sign in red."""
+        self._label(text, "NyroUIHudIcon")
+
+    def add_button(self, text: str, on_click, tooltip: str = "", primary: bool = False) -> QtWidgets.QToolButton:
         button = QtWidgets.QToolButton(self)
-        button.setObjectName("NyroUIHudButton")
+        button.setObjectName("NyroUIHudPrimary" if primary else "NyroUIHudButton")
         button.setText(text)
         button.setToolTip(tooltip)
         button.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
@@ -173,7 +178,8 @@ class Hud(QtWidgets.QFrame):
         colors = palette.current()
         surface = palette.elevated(colors)
         accent = palette.strong_accent(colors)
-        border = error_color(colors) if self._tone == "error" else colors.border
+        tone = error_color(colors) if self._tone == "error" else accent
+        border = tone if self._tone == "error" else colors.border
         self.setStyleSheet(
             "#NyroUIHud { background: %(surface)s; border: 1px solid %(border)s; border-radius: %(radius)dpx; }"
             " #NyroUIHudLabel { color: %(muted)s; background: transparent; }"
@@ -183,7 +189,11 @@ class Hud(QtWidgets.QFrame):
             " #NyroUIHudValue:hover { background: %(hover)s; }"
             " #NyroUIHudButton { color: %(text)s; border: none; border-radius: 4px; padding: 3px 8px;"
             " background: %(button)s; }"
-            " #NyroUIHudButton:hover { background: %(accent)s; color: #ffffff; }"
+            " #NyroUIHudButton:hover { background: %(hover)s; }"
+            " #NyroUIHudPrimary { color: #ffffff; font-weight: 600; border: none; border-radius: 4px;"
+            " padding: 3px 8px; background: %(accent)s; }"
+            " #NyroUIHudPrimary:hover { background: %(accent_hover)s; }"
+            " #NyroUIHudIcon { color: %(tone)s; background: transparent; font-weight: 600; }"
             " #NyroUIHudClose { color: %(muted)s; border: none; border-radius: 4px; padding: 2px 6px;"
             " background: transparent; }"
             " #NyroUIHudClose:hover { background: %(hover)s; color: %(text)s; }"
@@ -196,5 +206,7 @@ class Hud(QtWidgets.QFrame):
                 "hover": palette.mix(surface, colors.text, 0.12).name(),
                 "button": palette.mix(surface, colors.text, 0.08).name(),
                 "accent": accent.name(),
+                "accent_hover": accent.lighter(115).name(),
+                "tone": tone.name(),
             }
         )
