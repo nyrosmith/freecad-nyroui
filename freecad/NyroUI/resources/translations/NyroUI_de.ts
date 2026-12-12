@@ -548,6 +548,14 @@
       <translation>Seitenbereiche:</translation>
     </message>
     <message>
+      <source>Parameters in the card</source>
+      <translation>Parameter in der Karte</translation>
+    </message>
+    <message>
+      <source>A page “Parameters” in the card on the right lists the variables of the document (variable sets, spreadsheet aliases) to change them in place. Needs the overlay panels</source>
+      <translation>Eine Seite „Parameter“ in der Karte rechts listet die Variablen des Dokuments (Variablensätze, Tabellen-Aliasse) und ändert sie direkt. Benötigt die Overlay-Bereiche</translation>
+    </message>
+    <message>
       <source>3D view</source>
       <translation>3D-Ansicht</translation>
     </message>
@@ -882,6 +890,134 @@
     <message>
       <source>Volume</source>
       <translation>Volumen</translation>
+    </message>
+    <message>
+      <source>Number</source>
+      <translation>Zahl</translation>
+    </message>
+    <message>
+      <source>Whole number</source>
+      <translation>Ganzzahl</translation>
+    </message>
+    <message>
+      <source>Yes/No</source>
+      <translation>Ja/Nein</translation>
+    </message>
+    <message>
+      <source>Yes</source>
+      <translation>Ja</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>Nein</translation>
+    </message>
+    <message>
+      <source>Enter a value</source>
+      <translation>Wert eingeben</translation>
+    </message>
+    <message>
+      <source>Change parameter %s</source>
+      <translation>Parameter %s ändern</translation>
+    </message>
+    <message>
+      <source>Use letters, digits and _ only, starting with a letter</source>
+      <translation>Nur Buchstaben, Ziffern und _, beginnend mit einem Buchstaben</translation>
+    </message>
+    <message>
+      <source>Add parameter %s</source>
+      <translation>Parameter %s hinzufügen</translation>
+    </message>
+    <message>
+      <source>Parameters</source>
+      <translation>Parameter</translation>
+    </message>
+    <message>
+      <source>Remove parameter %s</source>
+      <translation>Parameter %s entfernen</translation>
+    </message>
+    <message>
+      <source>“%s” is not a valid value, e.g. 12 mm</source>
+      <translation>„%s“ ist kein gültiger Wert, z. B. 12 mm</translation>
+    </message>
+    <message>
+      <source>Enter a whole number</source>
+      <translation>Ganzzahl eingeben</translation>
+    </message>
+    <message>
+      <source>Enter a number</source>
+      <translation>Zahl eingeben</translation>
+    </message>
+    <message>
+      <source>There is already a parameter %s</source>
+      <translation>Es gibt bereits einen Parameter %s</translation>
+    </message>
+    <message>
+      <source>Expression not valid: %s</source>
+      <translation>Ausdruck ungültig: %s</translation>
+    </message>
+    <message>
+      <source>Add parameter</source>
+      <translation>Parameter hinzufügen</translation>
+    </message>
+    <message>
+      <source>e.g. Wall</source>
+      <translation>z. B. Wand</translation>
+    </message>
+    <message>
+      <source>Type:</source>
+      <translation>Typ:</translation>
+    </message>
+    <message>
+      <source>Value:</source>
+      <translation>Wert:</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Filter</translation>
+    </message>
+    <message>
+      <source>+ Parameter</source>
+      <translation>+ Parameter</translation>
+    </message>
+    <message>
+      <source>Adds a named value that any field can use with =Name</source>
+      <translation>Fügt einen benannten Wert hinzu, den jedes Feld mit =Name verwenden kann</translation>
+    </message>
+    <message>
+      <source>Select users</source>
+      <translation>Verwender auswählen</translation>
+    </message>
+    <message>
+      <source>Copy reference</source>
+      <translation>Verweis kopieren</translation>
+    </message>
+    <message>
+      <source>No parameters yet.
+
+Add one with “+ Parameter” and use it in any field with =Name, e.g. =Wall * 2.</source>
+      <translation>Noch keine Parameter.
+
+Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B. =Wand * 2.</translation>
+    </message>
+    <message>
+      <source>No document open.</source>
+      <translation>Kein Dokument geöffnet.</translation>
+    </message>
+    <message>
+      <source>Not used yet</source>
+      <translation>Noch nicht verwendet</translation>
+    </message>
+    <message>
+      <source>Enter applies, Up/Down change by 1 (Shift: 10), =… makes an expression</source>
+      <translation>Enter übernimmt, Pfeil hoch/runter ändert um 1 (Umschalt: 10), =… macht einen Ausdruck</translation>
+    </message>
+    <message>
+      <source>For a field: =%s.%s</source>
+      <translation>Für ein Feld: =%s.%s</translation>
+    </message>
+    <message>
+      <source>Used by: %s</source>
+      <translation>Verwendet von: %s</translation>
     </message>
     <message>
       <source>Data</source>
@@ -1266,10 +1402,6 @@
     <message>
       <source>Construct</source>
       <translation>Konstruktion</translation>
-    </message>
-    <message>
-      <source>Parameters</source>
-      <translation>Parameter</translation>
     </message>
     <message>
       <source>Export</source>
