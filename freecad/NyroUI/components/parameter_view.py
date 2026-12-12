@@ -388,6 +388,8 @@ class ParameterView(QtWidgets.QWidget):
             " #NyroUIParameterTree::item { padding: 3px 2px; }"
             " #NyroUIParameterTree::item:hover { background: %(hover)s; }"
             " #NyroUIParameterTree::item:selected { background: %(selected)s; color: %(text)s; }"
+            " #NyroUIParameterTree QLineEdit { border: 1px solid %(accent)s; border-radius: 3px; padding: 0 3px;"
+            " margin: 0; background: %(surface)s; color: %(text)s; }"
             " #NyroUIParameterAdd { border: none; border-radius: 4px; padding: 3px 8px; color: #ffffff;"
             " background: %(accent)s; font-weight: 600; }"
             " #NyroUIParameterAdd:hover { background: %(accent_hover)s; }"
@@ -400,6 +402,7 @@ class ParameterView(QtWidgets.QWidget):
                 "accent_hover": accent.lighter(115).name(),
                 "button": palette.mix(surface, colors.text, 0.07).name(),
                 "muted": colors.muted_text.name(),
+                "surface": surface.name(),
             }
         )
         self.empty.setStyleSheet("color: %s;" % colors.muted_text.name())
