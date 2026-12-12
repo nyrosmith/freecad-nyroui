@@ -132,6 +132,15 @@ def set_tree_search_enabled(value: bool) -> None:
     _set_bool("TreeSearch", value)
 
 
+def selection_info_enabled() -> bool:
+    """Measures of the selected geometry at the bottom of the 3D view."""
+    return _get_bool("SelectionInfo", True)
+
+
+def set_selection_info_enabled(value: bool) -> None:
+    _set_bool("SelectionInfo", value)
+
+
 def shortcut_help_shown() -> bool:
     """True once the shortcut panel was shown on first activation."""
     return _get_bool("ShortcutHelpShown", False)
@@ -165,6 +174,7 @@ PROFILE_OPTIONS = {
     "ButtonSize": str,
     "Overlay": bool,
     "RingMouseButton": str,
+    "SelectionInfo": bool,
     "ShowLabels": bool,
     "ShowUnpinned": bool,
     "Theme": str,

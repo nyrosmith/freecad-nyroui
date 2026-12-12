@@ -548,6 +548,22 @@
       <translation>Seitenbereiche:</translation>
     </message>
     <message>
+      <source>3D view</source>
+      <translation>3D-Ansicht</translation>
+    </message>
+    <message>
+      <source>Measures of the selection</source>
+      <translation>Maße der Auswahl</translation>
+    </message>
+    <message>
+      <source>Shows length, diameter, area, distance or angle of the selected geometry at the bottom of the 3D view; a click on a value copies it</source>
+      <translation>Zeigt Länge, Durchmesser, Fläche, Abstand oder Winkel der ausgewählten Geometrie unten in der 3D-Ansicht; ein Klick auf einen Wert kopiert ihn</translation>
+    </message>
+    <message>
+      <source>Selection:</source>
+      <translation>Auswahl:</translation>
+    </message>
+    <message>
       <source>Switch interfaces:</source>
       <translation>Oberfläche wechseln:</translation>
     </message>
@@ -752,6 +768,54 @@
       <translation>SVG-Bilder (*.svg)</translation>
     </message>
     <message>
+      <source>Length</source>
+      <translation>Länge</translation>
+    </message>
+    <message>
+      <source>Area</source>
+      <translation>Fläche</translation>
+    </message>
+    <message>
+      <source>Min. distance</source>
+      <translation>Min. Abstand</translation>
+    </message>
+    <message>
+      <source>Angle</source>
+      <translation>Winkel</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Größe</translation>
+    </message>
+    <message>
+      <source>Arc</source>
+      <translation>Bogen</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Abstand</translation>
+    </message>
+    <message>
+      <source>Total length</source>
+      <translation>Gesamtlänge</translation>
+    </message>
+    <message>
+      <source>Edges</source>
+      <translation>Kanten</translation>
+    </message>
+    <message>
+      <source>Total area</source>
+      <translation>Gesamtfläche</translation>
+    </message>
+    <message>
+      <source>Faces</source>
+      <translation>Flächen</translation>
+    </message>
+    <message>
+      <source>Volume</source>
+      <translation>Volumen</translation>
+    </message>
+    <message>
       <source>Data</source>
       <translation>Daten</translation>
     </message>
@@ -810,6 +874,18 @@
     <message>
       <source>Property view</source>
       <translation>Eigenschaften</translation>
+    </message>
+    <message>
+      <source>Click to copy</source>
+      <translation>Klicken zum Kopieren</translation>
+    </message>
+    <message>
+      <source>Copied</source>
+      <translation>Kopiert</translation>
+    </message>
+    <message>
+      <source>Hide</source>
+      <translation>Ausblenden</translation>
     </message>
     <message>
       <source>Unsaved changes</source>

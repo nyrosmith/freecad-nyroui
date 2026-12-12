@@ -322,6 +322,14 @@ class NyroUIPrefsGeneral(_Page):
         )
         form.addRow(translate("Side panels:"), self.overlay)
 
+        form = self._group(translate("3D view"))
+        self.selection_info = self._check(
+            translate("Measures of the selection"),
+            translate("Shows length, diameter, area, distance or angle of the selected geometry "
+                      "at the bottom of the 3D view; a click on a value copies it"),
+        )
+        form.addRow(translate("Selection:"), self.selection_info)
+
         form = self._group(translate("Shortcuts"))
         self.toggle_shortcut = ShortcutField(ids.TOGGLE, self.form)
         self.toggle_shortcut.add_to(form, translate("Switch interfaces:"))
@@ -362,6 +370,7 @@ class NyroUIPrefsGeneral(_Page):
         self.tree_style.setChecked(settings.tree_style_enabled())
         self.tree_search.setChecked(settings.tree_search_enabled())
         self.tree_search.setEnabled(self.tree_style.isChecked())
+        self.selection_info.setChecked(settings.selection_info_enabled())
         self.toggle_shortcut.load()
         self.search_shortcut.load()
         self.ring_shortcut.load()
@@ -371,6 +380,7 @@ class NyroUIPrefsGeneral(_Page):
         settings.set_overlay_enabled(self.overlay.isChecked())
         settings.set_tree_style_enabled(self.tree_style.isChecked())
         settings.set_tree_search_enabled(self.tree_search.isChecked())
+        settings.set_selection_info_enabled(self.selection_info.isChecked())
         self.toggle_shortcut.save()
         self.search_shortcut.save()
         self.ring_shortcut.save()
