@@ -173,6 +173,23 @@ def shortcut_conflicts(sequence: str, ignore: str = "") -> list:
     return [c for c in Gui.Command.listByShortcut(sequence) if c != ignore]
 
 
+def description(action) -> str:
+    """Plain description of a command action.
+
+    Since FreeCAD 26.3 an action's toolTip() is complete HTML (title,
+    shortcut, description, command name), so it is neither embedded in a
+    tooltip of our own nor searched. The status tip holds the description."""
+    tip = action.statusTip()
+    if tip:
+        return tip
+    tip = action.toolTip()
+    if QtCore.Qt.mightBeRichText(tip):
+        document = QtGui.QTextDocument()
+        document.setHtml(tip)
+        return document.toPlainText().strip()
+    return tip
+
+
 def clean_text(text: str) -> str:
     """Removes mnemonic markers and trailing ellipsis noise from action texts."""
     return text.replace("&&", "\0").replace("&", "").replace("\0", "&")
