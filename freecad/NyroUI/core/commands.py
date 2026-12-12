@@ -122,6 +122,7 @@ def _fallback_action(command_id: str, command) -> QtGui.QAction:
         action.setText(data.get("menuText", command_id))
         action.setToolTip(data.get("toolTip", ""))
         action.setStatusTip(data.get("statusTip", ""))
+        action.setWhatsThis(data.get("whatsThis", command_id))
         icon = pixmap_icon(data.get("pixmap", ""))
         if not icon.isNull():
             action.setIcon(icon)

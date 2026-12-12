@@ -3,7 +3,8 @@
 
 Buttons do not use QToolButton.setDefaultAction, because that would always
 show the action's own icon and prevent icon overrides. Instead each button
-mirrors the action state (enabled, checked, tooltip) via action.changed.
+mirrors the action state (enabled, checked, tooltip, What's This) via
+action.changed.
 """
 
 from PySide import QtCore, QtGui, QtWidgets
@@ -129,6 +130,9 @@ class CommandButton(QtWidgets.QToolButton):
             self.setText(text)
             self.setToolTip(tooltip_html(action))
             self.setStatusTip(action.statusTip())
+            # FreeCAD's What's This mode (Shift+F1) opens the help page named
+            # here. Some group entries have none; the group's page is next best.
+            self.setWhatsThis(action.whatsThis() or self.command_id)
             self.setEnabled(any(a.isEnabled() for a in self._actions))
             self.setCheckable(action.isCheckable())
             if action.isCheckable():
