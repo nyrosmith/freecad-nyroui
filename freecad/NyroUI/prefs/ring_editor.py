@@ -24,14 +24,14 @@ import copy
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from ..command_ids import STANDARD_TOOLBARS
 from ..components.ringmenu import component as ringmenu_component
 from ..components.ringmenu import model
 from ..core import commands, context, palette
 from ..core.i18n import translate
 from . import ring_conditions as rc
 from . import ring_tree as rt
-from .ring_popover import SpecialCasePopover, command_text
+from .ring_catalog import Catalog, materialize, new_id
+from .ring_popover import SpecialCasePopover
 from .ring_preview import RingPreview
 
 ROLE = QtCore.Qt.ItemDataRole.UserRole
@@ -49,13 +49,12 @@ class RingEditor(QtWidgets.QDialog):
         self._layout = copy.deepcopy(model.parse(self._store.load()))
         self._context = None    # the ring being edited (None: a muted row is shown)
         self._row = ("", "none", None)  # (scope, situation, special case or None) selected
-        self._toolbars = {}     # workbench -> its toolbars {title: [command ids]}
         self._automatic = {}    # workbench -> its automatic rings
         self._active = context.active_workbench()
         self._added = []        # workbenches added with "+ Workbench…"
         self._source = None     # the ring a muted row or a ring that never opens points to
         self._load_commands()
-        self._standard = self._standard_commands()
+        self._commands = Catalog(self._layout_workbenches())
         self._history = [copy.deepcopy(self._layout)]
         self._position = 0
 
@@ -87,23 +86,8 @@ class RingEditor(QtWidgets.QDialog):
 
     # Which commands fit a ring ----------------------------------------------------------
 
-    def _standard_commands(self) -> list:
-        """Commands of the classic toolbars every workbench shows (view, measure, ...), in toolbar order."""
-        found = []
-        for name in self._layout_workbenches():
-            for title, items in self._workbench_toolbars(name).items():
-                if title in STANDARD_TOOLBARS:
-                    found += [c for c in items if c not in found and c != "Separator"]
-        return found
-
     def _workbench_toolbars(self, workbench: str) -> dict:
-        if workbench not in self._toolbars:
-            commands.ensure_loaded([workbench])
-            try:
-                self._toolbars[workbench] = Gui.getWorkbench(workbench).getToolbarItems()
-            except Exception:
-                self._toolbars[workbench] = {}
-        return self._toolbars[workbench]
+        return self._commands.toolbars(workbench)
 
     def _layout_workbenches(self) -> list:
         names = set()
@@ -111,77 +95,10 @@ class RingEditor(QtWidgets.QDialog):
             names.update(ring.workbenches)
         return sorted(names)
 
-    def _workbench_modules(self, workbench: str) -> set:
-        """Command prefixes ("PartDesign", "Sketcher", ...) of the workbench's own toolbars."""
-        return {
-            c.split("_", 1)[0] for title, items in self._workbench_toolbars(workbench).items()
-            if title not in STANDARD_TOOLBARS for c in items if "_" in c
-        } - {"Separator"}
-
-    def _workbench_commands(self, workbench: str) -> set:
-        """Commands of the workbench's own toolbars; addons do not always use a prefix."""
-        return {c for title, items in self._workbench_toolbars(workbench).items()
-                if title not in STANDARD_TOOLBARS for c in items} - {"Separator"}
-
-    def _allowed(self, ring):
-        """Predicate for the commands that fit ring: standard commands, those of its
-        workbenches and, while editing, those of the edited object's workbench."""
-        if ring is None:
-            return lambda _command_id: False
-        modules = {"Std"}
-        listed = set(self._standard)
-        workbenches = list(ring.workbenches)
-        if rc.SKETCH in ring.edit_types:
-            workbenches.append("SketcherWorkbench")
-        for workbench in workbenches:
-            modules |= self._workbench_modules(workbench)
-            listed |= self._workbench_commands(workbench)
-        for edit_type in ring.edit_types:
-            if edit_type != rc.SKETCH:
-                modules.add(edit_type.split("::", 1)[0])
-
-        def allowed(command_id: str) -> bool:
-            if rc.is_unsuitable(command_id):
-                return False
-            return command_id in listed or command_id.split("_", 1)[0] in modules
-        return allowed
-
-    def _catalog(self, ring, allowed) -> list:
-        """What the popover offers, as (group title, [command ids]): the toolbars of the
-        ring's workbenches (of the Sketcher while editing a sketch), the standard
-        toolbars, then the remaining fitting commands by module."""
-        if ring is None:
-            return []
-        groups = []
-        seen = set()
-
-        def add(title, ids):
-            ids = [c for c in dict.fromkeys(ids) if c not in seen and allowed(c) and commands.exists(c)]
-            if ids:
-                groups.append((title, ids))
-                seen.update(ids)
-
-        workbenches = list(ring.workbenches)
-        if rc.SKETCH in ring.edit_types:
-            workbenches.insert(0, "SketcherWorkbench")
-        for workbench in workbenches:
-            for title, items in self._workbench_toolbars(workbench).items():
-                if title not in STANDARD_TOOLBARS:
-                    add(QtCore.QCoreApplication.translate("Workbench", title), items)
-        add(translate("Standard"), self._standard)
-        rest = {}
-        for command_id in Gui.listCommands():
-            if command_id not in seen and allowed(command_id):
-                rest.setdefault(command_id.split("_", 1)[0], []).append(command_id)
-        for module in sorted(rest, key=lambda m: (m != "Std", m)):
-            label = translate("Standard") if module == "Std" else module
-            add(translate("More: %s") % label, sorted(rest[module], key=lambda c: command_text(c).casefold()))
-        return groups
-
     def _apply_allowed(self) -> None:
-        allowed = self._allowed(self._context)
+        allowed = self._commands.allowed(self._context)
         self.preview.set_allowed(allowed)
-        self.preview.set_catalog(self._catalog(self._context, allowed))
+        self.preview.set_catalog(self._commands.groups(self._context, allowed))
 
     # Scopes -------------------------------------------------------------------------------
 
@@ -567,13 +484,8 @@ class RingEditor(QtWidgets.QDialog):
     # Creating and removing rings -------------------------------------------------------------
 
     def _materialize(self, scope: str) -> None:
-        """A workbench that gets its first ring keeps its automatic rings, as own rings:
-        otherwise adding one ring would silently change the others."""
-        for auto in self._automatic_of(scope):
-            ring = copy.deepcopy(auto)
-            ring.id = self._new_id()
-            ring.title = rc.condition_text(ring, with_scope=False)
-            self._layout.contexts.insert(rt.insert_position(self._layout, ring, scope), ring)
+        if scope:
+            materialize(self._layout, scope, self._automatic_of(scope))
         self._automatic.pop(scope, None)
 
     def _make_own(self, start: str) -> None:
@@ -645,11 +557,7 @@ class RingEditor(QtWidgets.QDialog):
             self._open(scope, key, None)
 
     def _new_id(self) -> str:
-        ids = {r.id for r in self._layout.contexts}
-        n = 1
-        while "custom_%d" % n in ids:
-            n += 1
-        return "custom_%d" % n
+        return new_id(self._layout)
 
     # Undo ---------------------------------------------------------------------------------
 

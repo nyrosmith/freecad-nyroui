@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Records the README demo (docs/images/demo.gif): FreeCAD's start page, the
 PartDesign example opened in the classic interface, Nyro UI switched on, its
-highlights, editing the ribbon and the ring menus, and back to classic.
+highlights, a fillet too large fixed in the error pill, editing the ribbon
+and the ring menus, and back to classic. Record with LANG=en_US.UTF-8.
 
 Run inside FreeCAD under a virtual X server with a fresh profile (first start
 dialog, no notifications), Nyro UI switched off:
@@ -10,145 +11,31 @@ dialog, no notifications), Nyro UI switched off:
     tools/tests/run.sh tools/tests/setup_no_notifications.py
     tools/tests/run.sh tools/demo_gif.py 1280x800
 
-Frames are drawn with a mouse pointer and captions and joined with
-ImageMagick (`convert`). Environment: NYROUI_DEMO_OUT = output file.
+Recording and input helpers: tools/gif_tools.py. Environment:
+NYROUI_DEMO_OUT = output file.
 """
 
+import importlib.util
 import os
-import shutil
-import subprocess  # nosec B404 - runs ImageMagick on our own frames
-import tempfile
-import time
 
 import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 from PySide6.QtTest import QTest
 
+_spec = importlib.util.spec_from_file_location(
+    "gif_tools", os.path.join(os.path.dirname(os.path.abspath(__file__)), "gif_tools.py"))
+gif = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(gif)
+
 OUT = os.environ.get("NYROUI_DEMO_OUT", os.path.join(os.getcwd(), "docs", "images", "demo.gif"))
-WIDTH = 960  # width of the GIF
-FRAME_MS = 100
-MAX_HOLD = 250  # longest frame in 1/100 s
 mw = Gui.getMainWindow()
-
-
-# --- recording ------------------------------------------------------------------------------
-
-class Recorder:
-    def __init__(self):
-        self.folder = tempfile.mkdtemp(prefix="nyroui-demo-")
-        self.frames = []  # (path, timestamp)
-        self.caption = ""
-        self.clicks = []  # (global point, timestamp)
-        self._last = None
-        self._timer = QtCore.QTimer()
-        self._timer.timeout.connect(self.grab)
-
-    def start(self):
-        self._timer.start(FRAME_MS)
-
-    def stop(self):
-        self._timer.stop()
-        self.grab()
-
-    def click(self, point):
-        self.clicks.append((QtCore.QPoint(point), time.monotonic()))
-
-    def grab(self):
-        screen = QtGui.QGuiApplication.primaryScreen()
-        image = screen.grabWindow(0).toImage()
-        scale = WIDTH / image.width()
-        image = image.scaledToWidth(WIDTH, QtCore.Qt.TransformationMode.SmoothTransformation)
-        painter = QtGui.QPainter(image)
-        painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
-        now = time.monotonic()
-        for point, at in self.clicks:
-            age = now - at
-            if age < 0.5:
-                painter.setPen(QtGui.QPen(QtGui.QColor(0, 150, 255, int(255 * (1 - age / 0.5))), 3))
-                painter.setBrush(QtCore.Qt.BrushStyle.NoBrush)
-                painter.drawEllipse(QtCore.QPointF(point.x() * scale, point.y() * scale), 8 + 22 * age, 8 + 22 * age)
-        self._pointer(painter, QtGui.QCursor.pos() * scale)
-        if self.caption:
-            self._caption(painter, image.rect())
-        painter.end()
-        if self._last is not None and image == self._last[0]:
-            return  # unchanged: the previous frame just lasts longer
-        path = os.path.join(self.folder, "%05d.png" % len(self.frames))
-        image.save(path)
-        self.frames.append((path, now))
-        self._last = (image,)
-
-    @staticmethod
-    def _pointer(painter, at):
-        arrow = QtGui.QPolygonF([QtCore.QPointF(x, y) for x, y in
-                                 ((0, 0), (0, 17), (4.5, 13), (8, 20), (10.5, 19), (7.5, 12), (13, 12))])
-        painter.save()
-        painter.translate(at)
-        painter.setPen(QtGui.QPen(QtGui.QColor("black"), 1.2))
-        painter.setBrush(QtGui.QColor("white"))
-        painter.drawPolygon(arrow)
-        painter.restore()
-
-    def _caption(self, painter, rect):
-        font = QtGui.QFont(mw.font())
-        font.setPixelSize(17)
-        font.setBold(True)
-        painter.setFont(font)
-        metrics = QtGui.QFontMetrics(font)
-        width = metrics.horizontalAdvance(self.caption) + 36
-        box = QtCore.QRectF((rect.width() - width) / 2, rect.height() - 70, width, 36)
-        painter.setPen(QtCore.Qt.PenStyle.NoPen)
-        painter.setBrush(QtGui.QColor(20, 24, 30, 225))
-        painter.drawRoundedRect(box, 18, 18)
-        painter.setPen(QtGui.QColor("white"))
-        painter.drawText(box, QtCore.Qt.AlignmentFlag.AlignCenter, self.caption)
-
-    def write_gif(self):
-        args = ["convert", "-loop", "0"]
-        for index, (path, at) in enumerate(self.frames):
-            following = self.frames[index + 1][1] if index + 1 < len(self.frames) else at + 2.5
-            # Long waits (loading) are shortened; captions stay readable.
-            args += ["-delay", str(min(MAX_HOLD, max(2, round((following - at) * 100)))), path]
-        args += ["-layers", "Optimize", OUT]
-        subprocess.run(args, check=True)  # nosec B603 - fixed program, own files
-        shutil.rmtree(self.folder, ignore_errors=True)
-
-
-rec = Recorder()
-
-
-# --- input helpers (generators: each yield is a pause in ms) ----------------------------------
-
-def glide(target, ms=600):
-    start = QtGui.QCursor.pos()
-    steps = max(1, ms // 20)
-    for step in range(1, steps + 1):
-        t = step / steps
-        t = t * t * (3 - 2 * t)  # ease in and out
-        QtGui.QCursor.setPos(start + (target - start) * t)
-        yield 20
-
-
-def xdo(*args):
-    """Real mouse buttons through the X server: FreeCAD's overlay and the
-    rollback drag look at the actual button state."""
-    subprocess.run(["xdotool", *args], check=True)  # nosec B603 B607 - fixed program
+rec = gif.Recorder(width=960)
+glide, xdo, visible = gif.glide, gif.xdo, gif.visible
 
 
 def click(widget, local, double=False):
-    target = widget.mapToGlobal(local)
-    yield from glide(target)
-    yield 150
-    rec.click(target)
-    xdo("click", "--repeat", "2" if double else "1", "--delay", "80", "1")
-
-
-def visible(cls, name=None, text=None):
-    for widget in mw.findChildren(cls, name) if name else mw.findChildren(cls):
-        if widget.isVisible() and (text is None or widget.text() == text):
-            return widget
-    return None
+    yield from gif.click(rec, widget, local, double)
 
 
 def gl_widget():
@@ -298,6 +185,8 @@ def demo():
     yield from drag_rollback("Groove002")
     yield 600
 
+    yield from fillet_fix()
+
     rec.caption = "Make it yours: edit the ribbon"
     yield from customize_ribbon()
 
@@ -312,7 +201,60 @@ def demo():
     rec.caption = "Nyro UI for FreeCAD"
     yield 2500
     rec.stop()
-    rec.write_gif()
+    rec.write_gif(OUT)
+
+
+def pill_button(prefix):
+    pill = next((w for w in mw.findChildren(QtWidgets.QFrame, "NyroUIHud") if w.isVisible() and w.y() < 200), None)
+    if pill is None:
+        return None, None
+    return pill, next((b for b in pill.findChildren(QtWidgets.QToolButton)
+                       if b.isVisible() and b.text().startswith(prefix)), None)
+
+
+def fillet_fix():
+    """A fillet too large on the largest round edge of the part: the pill
+    offers the largest radius that works, one click uses it. The camera
+    zooms in on the pill meanwhile."""
+    doc = App.ActiveDocument
+    tip = doc.Body.Tip
+    round_edges = [(e.Curve.Radius, "Edge%d" % (n + 1)) for n, e in enumerate(tip.Shape.Edges)
+                   if e.Curve.TypeId == "Part::GeomCircle" and e.isClosed()]
+    if not round_edges:
+        log("no round edge")
+        return
+    radius, edge = max(round_edges)
+    rec.caption = "Fillet too large? FreeCAD only says it failed"
+    fillet = doc.Body.newObject("PartDesign::Fillet", "Fillet")
+    fillet.Base = (tip, [edge])
+    fillet.Radius = round(radius * 3)
+    doc.recompute()
+    waited = 0
+    while pill_button("Use")[1] is None and waited < 5000:
+        yield 100
+        waited += 100
+    pill, button = pill_button("Use")
+    log("fillet on %s (r %.1f): %s, button %s" % (edge, radius, fillet.getStatusString(), button is not None))
+    if button is None:
+        return
+    yield 1200
+    full = QtCore.QRect(mw.mapToGlobal(QtCore.QPoint(0, 0)), mw.size())
+    width = min(full.width(), max(860, pill.width() + 60))
+    height = width * full.height() // full.width()
+    center = pill.mapToGlobal(pill.rect().center()).x()
+    left = max(full.left(), min(full.right() - width, center - width // 2))
+    top = pill.mapToGlobal(QtCore.QPoint(0, 0)).y() - 30
+    rec.crop = full
+    yield from gif.pan(rec, QtCore.QRect(left, top, width, height))
+    rec.caption = "Nyro UI finds the largest radius that works"
+    yield from glide(button.mapToGlobal(button.rect().center()), 900)
+    yield 1500
+    yield from click(button, button.rect().center())
+    rec.caption = "One click: fixed"
+    yield 2200
+    yield from gif.pan(rec, full)
+    rec.crop = None
+    yield 300
 
 
 def ring_menu(view, face):
@@ -376,27 +318,4 @@ def log(text):
             stream.write(text + "\n")
 
 
-def finish():
-    from freecad.NyroUI import mode
-    if mode.instance().is_active:
-        mode.instance().deactivate()
-    for name in list(App.listDocuments()):
-        App.closeDocument(name)
-    QtWidgets.QApplication.instance().quit()
-
-
-def run(steps):
-    try:
-        pause = next(steps)
-    except StopIteration:
-        finish()
-        return
-    except Exception:  # stop instead of hanging; the trace is in the log
-        import traceback
-        traceback.print_exc()
-        finish()
-        return
-    QtCore.QTimer.singleShot(pause, lambda: run(steps))
-
-
-QtCore.QTimer.singleShot(5000, lambda: run(demo()))
+QtCore.QTimer.singleShot(5000, lambda: gif.run(demo()))

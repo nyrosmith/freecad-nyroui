@@ -132,6 +132,33 @@ def set_tree_search_enabled(value: bool) -> None:
     _set_bool("TreeSearch", value)
 
 
+def selection_info_enabled() -> bool:
+    """Measures of the selected geometry at the bottom of the 3D view."""
+    return _get_bool("SelectionInfo", True)
+
+
+def set_selection_info_enabled(value: bool) -> None:
+    _set_bool("SelectionInfo", value)
+
+
+def error_hints_enabled() -> bool:
+    """Recompute errors explained over the 3D view and marked in the model tree."""
+    return _get_bool("ErrorHints", True)
+
+
+def set_error_hints_enabled(value: bool) -> None:
+    _set_bool("ErrorHints", value)
+
+
+def parameter_card_enabled() -> bool:
+    """Page "Parameters" in the card on the right (overlay only)."""
+    return _get_bool("ParameterCard", True)
+
+
+def set_parameter_card_enabled(value: bool) -> None:
+    _set_bool("ParameterCard", value)
+
+
 def shortcut_help_shown() -> bool:
     """True once the shortcut panel was shown on first activation."""
     return _get_bool("ShortcutHelpShown", False)
@@ -162,9 +189,12 @@ def set_card_width(value: int) -> None:
 # Nyro UI is on (Enabled) and one-time state such as ShortcutHelpShown.
 PROFILE_OPTIONS = {
     "AutoHide": bool,
+    "ErrorHints": bool,
     "ButtonSize": str,
     "Overlay": bool,
+    "ParameterCard": bool,
     "RingMouseButton": str,
+    "SelectionInfo": bool,
     "ShowLabels": bool,
     "ShowUnpinned": bool,
     "Theme": str,

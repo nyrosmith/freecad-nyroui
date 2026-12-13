@@ -10,7 +10,8 @@ delegate and the tree's own stylesheet are put back.
 
 from PySide import QtCore, QtGui, QtWidgets
 
-from ..core import context, mainwindow, palette, settings
+from ..core import context, mainwindow, palette, problems, settings
+from .hud import error_color
 from .tree_rollback import Rollback, RollbackLine, index_labels
 from .tree_search import TreeSearch
 
@@ -119,6 +120,7 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         self.markers = {}  # {body: persistent index of the Tip's item}, read by the rollback line
         self.pill_ends = {}  # {(document label, item label): right end of the pill, relative to the item rect}
         self.search = None  # TreeSearch of this tree, if the search field is on
+        self.problems = False  # mark recompute problems (setting ErrorHints)
         self.set_colors(colors)
 
     def set_colors(self, colors: palette.Colors) -> None:
@@ -139,6 +141,11 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         self._edit_fill = _alpha(strong, 0.14)
         self._edit_frame = strong
         # Search: every match framed, the current one filled as well.
+        # Recompute problems: the cause framed in red, follow-up errors only faintly.
+        error = error_color(colors)
+        self._cause_fill = _alpha(error, 0.14)
+        self._cause_frame = error
+        self._follow_up_frame = _alpha(error, 0.45)
         found = MATCH_DARK if colors.is_dark else MATCH_LIGHT
         self._match_fill = _alpha(found, 0.08)
         self._match_frame = _alpha(found, 0.75)
@@ -203,12 +210,17 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
         hover = bool(option.state & STATE.State_MouseOver)
         match = self.search is not None and self.search.is_match(index)
         current = match and self.search.is_current(index)
+        problem = problems.state(index_labels(index)) if self.problems else ""
         if selected:
             fill, border = self._selected_fill, self._selected_frame
         elif current:
             fill, border = self._current_fill, self._current_frame
         elif match:
             fill, border = self._match_fill, self._match_frame
+        elif problem == problems.CAUSE:
+            fill, border = self._cause_fill, self._cause_frame
+        elif problem == problems.FOLLOW_UP:
+            fill, border = (self._hover_fill if hover else self._fill), self._follow_up_frame
         elif editing:
             fill, border = self._edit_fill, self._edit_frame
         elif hover:
@@ -224,8 +236,9 @@ class _FrameDelegate(QtWidgets.QStyledItemDelegate):
 
         painter.save()
         painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
-        pen = QtGui.QPen(border, 1.5 if (editing or current) and not selected else 1)
-        if editing and not selected and not match:
+        cause = problem == problems.CAUSE
+        pen = QtGui.QPen(border, 1.5 if (editing or current or cause) and not selected else 1)
+        if (editing or problem == problems.FOLLOW_UP) and not selected and not match:
             pen.setStyle(QtCore.Qt.PenStyle.DashLine)
         shape = QtCore.QRectF(frame).adjusted(0.5, 0.5, -0.5, -0.5)
         radius = self._m.radius
@@ -404,11 +417,14 @@ class TreeStyle:
         self._watcher = None
         self._panels = None
         self._rollback = None
+        self._problems = None
 
     def activate(self) -> None:
         if not settings.tree_style_enabled():
             return
         self._rollback = Rollback(self._repaint)
+        if settings.error_hints_enabled():
+            self._problems = problems.Watcher(self._repaint)
         self._install_new()
         self._watcher = palette.PaletteWatcher(self._restyle)
         # FreeCAD may build the tree anew while Nyro UI is active (e.g. when the
@@ -425,6 +441,7 @@ class TreeStyle:
             metrics = FLOATING if settings.overlay_enabled() else QUIET
             delegate = _FrameDelegate(tree.itemDelegate(), colors, metrics, self._rollback, tree)
             sheet = tree.styleSheet()
+            delegate.problems = self._problems is not None
             tree.setItemDelegate(delegate)
             tree.setStyleSheet((sheet + "\n" if sheet else "") + NO_ROW_BAND)
             # Wider steps make the levels easier to tell apart.
@@ -448,6 +465,9 @@ class TreeStyle:
         if self._watcher is not None:
             self._watcher.stop()
             self._watcher = None
+        if self._problems is not None:
+            self._problems.stop()
+            self._problems = None
         for search in self._searches.values():
             search.stop()
         self._searches = {}

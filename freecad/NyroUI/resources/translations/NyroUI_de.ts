@@ -288,10 +288,6 @@
       <translation>Ringmenüs bearbeiten</translation>
     </message>
     <message>
-      <source>Standard</source>
-      <translation>Standard</translation>
-    </message>
-    <message>
       <source>Not installed</source>
       <translation>Nicht installiert</translation>
     </message>
@@ -400,10 +396,6 @@
       <translation>Wiederholen</translation>
     </message>
     <message>
-      <source>More: %s</source>
-      <translation>Weitere: %s</translation>
-    </message>
-    <message>
       <source>The workbench of this ring is not installed</source>
       <translation>Die Workbench dieses Rings ist nicht installiert</translation>
     </message>
@@ -420,12 +412,20 @@
       <translation>Speichern fehlgeschlagen</translation>
     </message>
     <message>
-      <source>Workbench</source>
-      <translation>Arbeitsbereich</translation>
-    </message>
-    <message>
       <source>All workbenches are shown</source>
       <translation>Alle Workbenches werden angezeigt</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>Standard</translation>
+    </message>
+    <message>
+      <source>More: %s</source>
+      <translation>Weitere: %s</translation>
+    </message>
+    <message>
+      <source>Workbench</source>
+      <translation>Arbeitsbereich</translation>
     </message>
     <message>
       <source>Any selection</source>
@@ -546,6 +546,42 @@
     <message>
       <source>Side panels:</source>
       <translation>Seitenbereiche:</translation>
+    </message>
+    <message>
+      <source>Parameters in the card</source>
+      <translation>Parameter in der Karte</translation>
+    </message>
+    <message>
+      <source>A page “Parameters” in the card on the right lists the variables of the document (variable sets, spreadsheet aliases) to change them in place. Needs the overlay panels</source>
+      <translation>Eine Seite „Parameter“ in der Karte rechts listet die Variablen des Dokuments (Variablensätze, Tabellen-Aliasse) und ändert sie direkt. Benötigt die Overlay-Bereiche</translation>
+    </message>
+    <message>
+      <source>3D view</source>
+      <translation>3D-Ansicht</translation>
+    </message>
+    <message>
+      <source>Measures of the selection</source>
+      <translation>Maße der Auswahl</translation>
+    </message>
+    <message>
+      <source>Shows length, diameter, area, distance or angle of the selected geometry at the bottom of the 3D view; a click on a value copies it</source>
+      <translation>Zeigt Länge, Durchmesser, Fläche, Abstand oder Winkel der ausgewählten Geometrie unten in der 3D-Ansicht; ein Klick auf einen Wert kopiert ihn</translation>
+    </message>
+    <message>
+      <source>Selection:</source>
+      <translation>Auswahl:</translation>
+    </message>
+    <message>
+      <source>Explain recompute errors</source>
+      <translation>Neuberechnungsfehler erklären</translation>
+    </message>
+    <message>
+      <source>After a failed recompute: names the object that caused it in plain words, with a button that usually fixes it, at the top of the 3D view; marks it in the model tree</source>
+      <translation>Nach einer fehlgeschlagenen Neuberechnung: nennt oben in der 3D-Ansicht das verursachende Objekt in Klartext, mit einer Schaltfläche, die es meist behebt; markiert es im Modellbaum</translation>
+    </message>
+    <message>
+      <source>Errors:</source>
+      <translation>Fehler:</translation>
     </message>
     <message>
       <source>Switch interfaces:</source>
@@ -752,6 +788,350 @@
       <translation>SVG-Bilder (*.svg)</translation>
     </message>
     <message>
+      <source>Changes nothing: probably points the wrong way</source>
+      <translation>Ändert nichts: zeigt wahrscheinlich in die falsche Richtung</translation>
+    </message>
+    <message>
+      <source>The fillet or chamfer does not fit: size too large for the edge?</source>
+      <translation>Verrundung oder Fase passt nicht: Größe zu groß für die Kante?</translation>
+    </message>
+    <message>
+      <source>Edit sketch</source>
+      <translation>Skizze bearbeiten</translation>
+    </message>
+    <message>
+      <source>Show</source>
+      <translation>Zeigen</translation>
+    </message>
+    <message>
+      <source>The sketch is not closed</source>
+      <translation>Die Skizze ist nicht geschlossen</translation>
+    </message>
+    <message>
+      <source>Constraints in the sketch contradict each other</source>
+      <translation>Bedingungen in der Skizze widersprechen sich</translation>
+    </message>
+    <message>
+      <source>The sketch has redundant constraints</source>
+      <translation>Die Skizze hat überflüssige Bedingungen</translation>
+    </message>
+    <message>
+      <source>Reference lost: the edge or face it was built on no longer exists</source>
+      <translation>Referenz verloren: Die Kante oder Fläche, auf der es aufbaut, gibt es nicht mehr</translation>
+    </message>
+    <message>
+      <source>Uses an object outside of its body</source>
+      <translation>Verwendet ein Objekt außerhalb seines Körpers</translation>
+    </message>
+    <message>
+      <source>A size is zero or too small</source>
+      <translation>Ein Maß ist null oder zu klein</translation>
+    </message>
+    <message>
+      <source>The profile is empty: the sketch has no closed shape</source>
+      <translation>Das Profil ist leer: Die Skizze hat keine geschlossene Form</translation>
+    </message>
+    <message>
+      <source>The result falls apart into several solids</source>
+      <translation>Das Ergebnis zerfällt in mehrere Körper</translation>
+    </message>
+    <message>
+      <source>The result is empty: the feature does not touch the body</source>
+      <translation>Das Ergebnis ist leer: Das Feature berührt den Körper nicht</translation>
+    </message>
+    <message>
+      <source>The result is empty</source>
+      <translation>Das Ergebnis ist leer</translation>
+    </message>
+    <message>
+      <source>The shape intersects itself</source>
+      <translation>Die Form überschneidet sich selbst</translation>
+    </message>
+    <message>
+      <source>A formula names something that does not exist</source>
+      <translation>Eine Formel nennt etwas, das es nicht gibt</translation>
+    </message>
+    <message>
+      <source>The units in a formula do not fit together</source>
+      <translation>Die Einheiten in einer Formel passen nicht zusammen</translation>
+    </message>
+    <message>
+      <source>Cells of the spreadsheet have errors</source>
+      <translation>Zellen der Tabelle enthalten Fehler</translation>
+    </message>
+    <message>
+      <source>The linked file cannot be found</source>
+      <translation>Die verknüpfte Datei wird nicht gefunden</translation>
+    </message>
+    <message>
+      <source>An input is missing: not chosen yet, or deleted</source>
+      <translation>Eine Eingabe fehlt: noch nicht gewählt oder gelöscht</translation>
+    </message>
+    <message>
+      <source>A loft needs at least two sections</source>
+      <translation>Eine Ausformung braucht mindestens zwei Querschnitte</translation>
+    </message>
+    <message>
+      <source>The sweep has no path</source>
+      <translation>Die Austragung hat keinen Pfad</translation>
+    </message>
+    <message>
+      <source>The axis crosses the sketch: choose another axis or move the sketch</source>
+      <translation>Die Achse schneidet die Skizze: andere Achse wählen oder Skizze verschieben</translation>
+    </message>
+    <message>
+      <source>The hole sketch needs circles or points as hole centers</source>
+      <translation>Die Bohrungsskizze braucht Kreise oder Punkte als Bohrungsmitten</translation>
+    </message>
+    <message>
+      <source>No face chosen to extrude up to</source>
+      <translation>Keine Fläche gewählt, bis zu der extrudiert wird</translation>
+    </message>
+    <message>
+      <source>No edges chosen</source>
+      <translation>Keine Kanten gewählt</translation>
+    </message>
+    <message>
+      <source>The sections do not fit together: all closed, or all open?</source>
+      <translation>Die Querschnitte passen nicht zusammen: alle geschlossen oder alle offen?</translation>
+    </message>
+    <message>
+      <source>Cannot revolve: does the axis cross the profile?</source>
+      <translation>Rotation nicht möglich: schneidet die Achse das Profil?</translation>
+    </message>
+    <message>
+      <source>Cannot sweep: is the profile too large for the bends of the path?</source>
+      <translation>Austragung nicht möglich: ist das Profil zu groß für die Biegungen des Pfads?</translation>
+    </message>
+    <message>
+      <source>The offset is too large for this shape</source>
+      <translation>Der Versatz ist zu groß für diese Form</translation>
+    </message>
+    <message>
+      <source>Recompute failed</source>
+      <translation>Neuberechnung fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>Use the largest size</source>
+      <translation>Größte passende Größe verwenden</translation>
+    </message>
+    <message>
+      <source>Close the gaps</source>
+      <translation>Lücken schließen</translation>
+    </message>
+    <message>
+      <source>Correct the formula</source>
+      <translation>Formel korrigieren</translation>
+    </message>
+    <message>
+      <source>Reverse direction</source>
+      <translation>Richtung umkehren</translation>
+    </message>
+    <message>
+      <source>Remove redundant constraints</source>
+      <translation>Überflüssige Constraints entfernen</translation>
+    </message>
+    <message>
+      <source>Allow several solids</source>
+      <translation>Mehrere Körper erlauben</translation>
+    </message>
+    <message>
+      <source>Link to the moved file</source>
+      <translation>Mit verschobener Datei verknüpfen</translation>
+    </message>
+    <message>
+      <source>Length</source>
+      <translation>Länge</translation>
+    </message>
+    <message>
+      <source>Area</source>
+      <translation>Fläche</translation>
+    </message>
+    <message>
+      <source>Min. distance</source>
+      <translation>Min. Abstand</translation>
+    </message>
+    <message>
+      <source>Angle</source>
+      <translation>Winkel</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Größe</translation>
+    </message>
+    <message>
+      <source>Arc</source>
+      <translation>Bogen</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Abstand</translation>
+    </message>
+    <message>
+      <source>Total length</source>
+      <translation>Gesamtlänge</translation>
+    </message>
+    <message>
+      <source>Edges</source>
+      <translation>Kanten</translation>
+    </message>
+    <message>
+      <source>Total area</source>
+      <translation>Gesamtfläche</translation>
+    </message>
+    <message>
+      <source>Faces</source>
+      <translation>Flächen</translation>
+    </message>
+    <message>
+      <source>Volume</source>
+      <translation>Volumen</translation>
+    </message>
+    <message>
+      <source>Number</source>
+      <translation>Zahl</translation>
+    </message>
+    <message>
+      <source>Whole number</source>
+      <translation>Ganzzahl</translation>
+    </message>
+    <message>
+      <source>Yes/No</source>
+      <translation>Ja/Nein</translation>
+    </message>
+    <message>
+      <source>Yes</source>
+      <translation>Ja</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>Nein</translation>
+    </message>
+    <message>
+      <source>Enter a value</source>
+      <translation>Wert eingeben</translation>
+    </message>
+    <message>
+      <source>A reference dimension is computed by the sketch</source>
+      <translation>Ein Referenzmaß wird von der Skizze berechnet</translation>
+    </message>
+    <message>
+      <source>Change parameter %s</source>
+      <translation>Parameter %s ändern</translation>
+    </message>
+    <message>
+      <source>Use letters, digits and _ only, starting with a letter</source>
+      <translation>Nur Buchstaben, Ziffern und _, beginnend mit einem Buchstaben</translation>
+    </message>
+    <message>
+      <source>Add parameter %s</source>
+      <translation>Parameter %s hinzufügen</translation>
+    </message>
+    <message>
+      <source>Parameters</source>
+      <translation>Parameter</translation>
+    </message>
+    <message>
+      <source>Remove parameter %s</source>
+      <translation>Parameter %s entfernen</translation>
+    </message>
+    <message>
+      <source>Reference dimension, computed by the sketch</source>
+      <translation>Referenzmaß, von der Skizze berechnet</translation>
+    </message>
+    <message>
+      <source>The sketch cannot be solved with %s</source>
+      <translation>Mit %s lässt sich die Skizze nicht lösen</translation>
+    </message>
+    <message>
+      <source>“%s” is not a valid value, e.g. 12 mm</source>
+      <translation>„%s“ ist kein gültiger Wert, z. B. 12 mm</translation>
+    </message>
+    <message>
+      <source>The sketch does not accept %s</source>
+      <translation>Die Skizze akzeptiert %s nicht</translation>
+    </message>
+    <message>
+      <source>Enter a whole number</source>
+      <translation>Ganzzahl eingeben</translation>
+    </message>
+    <message>
+      <source>Enter a number</source>
+      <translation>Zahl eingeben</translation>
+    </message>
+    <message>
+      <source>There is already a parameter %s</source>
+      <translation>Es gibt bereits einen Parameter %s</translation>
+    </message>
+    <message>
+      <source>Expression not valid: %s</source>
+      <translation>Ausdruck ungültig: %s</translation>
+    </message>
+    <message>
+      <source>Add parameter</source>
+      <translation>Parameter hinzufügen</translation>
+    </message>
+    <message>
+      <source>e.g. Wall</source>
+      <translation>z. B. Wand</translation>
+    </message>
+    <message>
+      <source>Type:</source>
+      <translation>Typ:</translation>
+    </message>
+    <message>
+      <source>Value:</source>
+      <translation>Wert:</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Filter</translation>
+    </message>
+    <message>
+      <source>+ Parameter</source>
+      <translation>+ Parameter</translation>
+    </message>
+    <message>
+      <source>Adds a named value that any field can use with =Name</source>
+      <translation>Fügt einen benannten Wert hinzu, den jedes Feld mit =Name verwenden kann</translation>
+    </message>
+    <message>
+      <source>Select users</source>
+      <translation>Verwender auswählen</translation>
+    </message>
+    <message>
+      <source>Copy reference</source>
+      <translation>Verweis kopieren</translation>
+    </message>
+    <message>
+      <source>No parameters yet.
+
+Add one with “+ Parameter” and use it in any field with =Name, e.g. =Wall * 2.</source>
+      <translation>Noch keine Parameter.
+
+Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B. =Wand * 2.</translation>
+    </message>
+    <message>
+      <source>No document open.</source>
+      <translation>Kein Dokument geöffnet.</translation>
+    </message>
+    <message>
+      <source>Not used yet</source>
+      <translation>Noch nicht verwendet</translation>
+    </message>
+    <message>
+      <source>Enter applies, Up/Down change by 1 (Shift: 10), =… makes an expression</source>
+      <translation>Enter übernimmt, Pfeil hoch/runter ändert um 1 (Umschalt: 10), =… macht einen Ausdruck</translation>
+    </message>
+    <message>
+      <source>For a field: =%s</source>
+      <translation>Für ein Feld: =%s</translation>
+    </message>
+    <message>
+      <source>Used by: %s</source>
+      <translation>Verwendet von: %s</translation>
+    </message>
+    <message>
       <source>Data</source>
       <translation>Daten</translation>
     </message>
@@ -808,8 +1188,220 @@
       <translation>Ende der Historie dieses Körpers. Am Griff ziehen, um zurück- oder vorzurollen.</translation>
     </message>
     <message>
+      <source>Sets the largest size that works for these edges</source>
+      <translation>Setzt die größte Größe, die für diese Kanten funktioniert</translation>
+    </message>
+    <message>
+      <source>Too large for its edges</source>
+      <translation>Zu groß für die Kanten</translation>
+    </message>
+    <message>
+      <source>1 open end</source>
+      <translation>1 offenes Ende</translation>
+    </message>
+    <message>
+      <source>Marked red in the 3D view</source>
+      <translation>Rot markiert in der 3D-Ansicht</translation>
+    </message>
+    <message>
+      <source>Close gap</source>
+      <translation>Lücke schließen</translation>
+    </message>
+    <message>
+      <source>Joins the open ends with coincident constraints</source>
+      <translation>Verbindet die offenen Enden mit Koinzidenz-Constraints</translation>
+    </message>
+    <message>
+      <source>Tries the other direction and keeps it if the feature then changes the part</source>
+      <translation>Probiert die andere Richtung und behält sie, wenn das Feature das Teil dann verändert</translation>
+    </message>
+    <message>
+      <source>Remove redundant</source>
+      <translation>Überflüssige entfernen</translation>
+    </message>
+    <message>
+      <source>Removes the constraints the sketch already has in other form</source>
+      <translation>Entfernt die Constraints, die die Skizze schon in anderer Form hat</translation>
+    </message>
+    <message>
+      <source>%s of %s no longer exists</source>
+      <translation>%s von %s gibt es nicht mehr</translation>
+    </message>
+    <message>
+      <source>Choose new reference</source>
+      <translation>Neue Referenz wählen</translation>
+    </message>
+    <message>
+      <source>Opens the feature to pick the edge or face again</source>
+      <translation>Öffnet das Feature, um die Kante oder Fläche neu zu wählen</translation>
+    </message>
+    <message>
+      <source>Opens the spreadsheet at this cell</source>
+      <translation>Öffnet die Tabelle an dieser Zelle</translation>
+    </message>
+    <message>
+      <source>Find file…</source>
+      <translation>Datei suchen…</translation>
+    </message>
+    <message>
+      <source>Where is “%s”?</source>
+      <translation>Wo ist „%s“?</translation>
+    </message>
+    <message>
+      <source>FreeCAD documents</source>
+      <translation>FreeCAD-Dokumente</translation>
+    </message>
+    <message>
+      <source>Previous problem</source>
+      <translation>Vorheriges Problem</translation>
+    </message>
+    <message>
+      <source>Next problem</source>
+      <translation>Nächstes Problem</translation>
+    </message>
+    <message>
+      <source>works up to %s</source>
+      <translation>geht bis %s</translation>
+    </message>
+    <message>
+      <source>Sets %s to %s, the largest size that works for these edges</source>
+      <translation>Setzt %s auf %s, die größte Größe, die für diese Kanten funktioniert</translation>
+    </message>
+    <message>
+      <source>Use %s</source>
+      <translation>%s verwenden</translation>
+    </message>
+    <message>
+      <source>%d open ends</source>
+      <translation>%d offene Enden</translation>
+    </message>
+    <message>
+      <source>Close %d gaps</source>
+      <translation>%d Lücken schließen</translation>
+    </message>
+    <message>
+      <source>%s: “%s” not found</source>
+      <translation>%s: „%s“ nicht gefunden</translation>
+    </message>
+    <message>
+      <source>Formula: %s</source>
+      <translation>Formel: %s</translation>
+    </message>
+    <message>
+      <source>Formula becomes: %s</source>
+      <translation>Formel wird: %s</translation>
+    </message>
+    <message>
+      <source>the other direction does not help either</source>
+      <translation>die andere Richtung hilft auch nicht</translation>
+    </message>
+    <message>
+      <source>redundant: %s</source>
+      <translation>überflüssig: %s</translation>
+    </message>
+    <message>
+      <source>Go to %s</source>
+      <translation>Zu %s</translation>
+    </message>
+    <message>
+      <source>Lets %s hold separate solids (Allow Compound)</source>
+      <translation>Erlaubt %s getrennte Körper (Allow Compound)</translation>
+    </message>
+    <message>
+      <source>“%s” not found</source>
+      <translation>„%s“ nicht gefunden</translation>
+    </message>
+    <message>
+      <source>Links to %s in %s</source>
+      <translation>Verweist auf %s in %s</translation>
+    </message>
+    <message>
+      <source>Pick the moved or renamed file; the link keeps pointing at %s</source>
+      <translation>Verschobene oder umbenannte Datei wählen; die Verknüpfung zeigt weiter auf %s</translation>
+    </message>
+    <message>
+      <source>1 follow-up error</source>
+      <translation>1 Folgefehler</translation>
+    </message>
+    <message>
+      <source>after “%s”</source>
+      <translation>nach „%s“</translation>
+    </message>
+    <message>
+      <source>Undoes “%s”</source>
+      <translation>Macht „%s“ rückgängig</translation>
+    </message>
+    <message>
+      <source>gap %s</source>
+      <translation>Lücke %s</translation>
+    </message>
+    <message>
+      <source>in conflict: %s</source>
+      <translation>im Widerspruch: %s</translation>
+    </message>
+    <message>
+      <source>(+%d more)</source>
+      <translation>(+%d weitere)</translation>
+    </message>
+    <message>
+      <source>%s becomes: %s</source>
+      <translation>%s wird zu: %s</translation>
+    </message>
+    <message>
+      <source>%s is empty</source>
+      <translation>%s ist leer</translation>
+    </message>
+    <message>
+      <source>%s contains no object %s.</source>
+      <translation>%s enthält kein Objekt %s.</translation>
+    </message>
+    <message>
+      <source>%d follow-up errors</source>
+      <translation>%d Folgefehler</translation>
+    </message>
+    <message>
+      <source>Fail only because of this one:</source>
+      <translation>Schlagen nur deswegen fehl:</translation>
+    </message>
+    <message>
       <source>Property view</source>
       <translation>Eigenschaften</translation>
+    </message>
+    <message>
+      <source>Click to copy</source>
+      <translation>Klicken zum Kopieren</translation>
+    </message>
+    <message>
+      <source>Copied</source>
+      <translation>Kopiert</translation>
+    </message>
+    <message>
+      <source>Hide</source>
+      <translation>Ausblenden</translation>
+    </message>
+    <message>
+      <source>Ring: %s</source>
+      <translation>Ring: %s</translation>
+    </message>
+    <message>
+      <source>Remove “%s”</source>
+      <translation>„%s“ entfernen</translation>
+    </message>
+    <message>
+      <source>Add command here...</source>
+      <translation>Befehl hier hinzufügen...</translation>
+    </message>
+    <message>
+      <source>Replace “%s”...</source>
+      <translation>„%s“ ersetzen...</translation>
+    </message>
+    <message>
+      <source>Add to the ring</source>
+      <translation>Zum Ring hinzufügen</translation>
+    </message>
+    <message>
+      <source>Replace “%s”</source>
+      <translation>„%s“ ersetzen</translation>
     </message>
     <message>
       <source>Unsaved changes</source>
@@ -988,16 +1580,44 @@
       <translation>Ribbon automatisch ausblenden</translation>
     </message>
     <message>
-      <source>Move to group menu</source>
-      <translation>Ins Gruppenmenü verschieben</translation>
-    </message>
-    <message>
-      <source>Pin to ribbon</source>
-      <translation>Im Ribbon anpinnen</translation>
+      <source>Arrange this group's commands: in the ribbon or in the group menu</source>
+      <translation>Befehle dieser Gruppe anordnen: im Ribbon oder im Gruppenmenü</translation>
     </message>
     <message>
       <source>Ribbon settings...</source>
       <translation>Ribbon-Einstellungen...</translation>
+    </message>
+    <message>
+      <source>Edit group “%s”...</source>
+      <translation>Gruppe „%s“ bearbeiten...</translation>
+    </message>
+    <message>
+      <source>Drag commands to reorder them or to move them between the ribbon and this menu. Click a command for its options.</source>
+      <translation>Ziehe Befehle, um sie umzusortieren oder zwischen Ribbon und diesem Menü zu verschieben. Klicke einen Befehl für seine Optionen.</translation>
+    </message>
+    <message>
+      <source>In the group menu</source>
+      <translation>Im Gruppenmenü</translation>
+    </message>
+    <message>
+      <source>+ Command</source>
+      <translation>+ Befehl</translation>
+    </message>
+    <message>
+      <source>Otherwise the command is only in the group menu</source>
+      <translation>Sonst ist der Befehl nur im Gruppenmenü</translation>
+    </message>
+    <message>
+      <source>Drop commands here to put them in the menu</source>
+      <translation>Befehle hierher ziehen, um sie ins Menü zu legen</translation>
+    </message>
+    <message>
+      <source>Editing group “%s”</source>
+      <translation>Gruppe „%s“ bearbeiten</translation>
+    </message>
+    <message>
+      <source>%s · click for options, drag to move</source>
+      <translation>%s · Klick: Optionen, Ziehen: verschieben</translation>
     </message>
     <message>
       <source>More tabs</source>
@@ -1102,10 +1722,6 @@
     <message>
       <source>Construct</source>
       <translation>Konstruktion</translation>
-    </message>
-    <message>
-      <source>Parameters</source>
-      <translation>Parameter</translation>
     </message>
     <message>
       <source>Export</source>

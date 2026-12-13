@@ -44,12 +44,20 @@ tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
 | `overlay_roundtrip.py` | On: Model panel and property view in the overlay; off: FreeCAD's combined Model panel docked again | `t5_log.txt` |
 | `restart_part1_quit_active.py`, `restart_part2_check.py` | Quit with Nyro UI active, restart, original state afterwards (run one after the other) | `t6_log.txt` |
 | `ring_menu.py` | Ring menu in all contexts, submenu, selection by release, side button, editor | `<TAG>_log.txt` |
+| `ring_quick_edit.py` | Right click in the open ring: replace a command (popover), add the same command again on a free place, remove it, remove in an automatic ring (the workbench's automatic rings become own rings); the ring opens again after each change | `<TAG>_log.txt` |
 | `ring_editor.py` | Ring editor tree: a row opens its ring, muted rows name and show what opens instead (read-only) and get an own ring, special cases are inserted where they open, duplicates are not created, a shared ring is only taken out of one workbench, a workbench without rings shows its automatic ring and keeps it when it gets its first own ring, OK saves; the ring menu uses automatic rings only for workbenches without rings | `<TAG>_log.txt`, `<TAG>_start.png`, `<TAG>_muted.png`, `<TAG>_automatic.png` |
 | `theme_roundtrip.py` | Theme on and off, all parameters unchanged afterwards (`param diff`), property editor without theme leftovers. `VARIANT` = `auto`/`dark`/`light`, `OVERLAY` = `1`/`0` | `<TAG>_log.txt` |
 | `tree_rollback.py` | Rollback line below the tip of a body that is not active, dragging it moves the tip, faded features after the tip. `VARIANT` as above | `<TAG>_log.txt`, `<TAG>_before/dragging/after.png` |
 | `tree_search.py` | Search field above the model tree: matches highlighted, their collapsed parents expanded and collapsed again, first match scrolled into view, Enter selects it, *No match*, a real mouse click focuses the field, removed on deactivation. Needs `xdotool`. `OVERLAY` = `1`/`0` | `<TAG>_log.txt`, `<TAG>_*.png` |
+| `selection_info.py` | Pill at the bottom of the 3D view with the measures of the selection: edge length, circle Ø, face area, distance of two vertices, distance and angle of two faces, size and volume of an object; hidden without selection and in sketch edit, removed on deactivation | `<TAG>_log.txt`, `<TAG>_<case>.png` |
+| `error_hints.py` | Recompute errors: a pocket on an open sketch is named as the cause ("The sketch is not closed", *Edit sketch*), the chamfer after it as a follow-up, also in the model tree; two causes are stepped through, × hides until the problems change, *Edit sketch* opens the sketch (pill hidden in edit), a clean recompute removes everything | `<TAG>_log.txt`, `<TAG>_*.png` |
+| `error_fixes.py` | A fillet too large: *works up to …* and *Use …* fix it; a pocket on a sketch with a small gap: open ends marked, *Close gap* fixes it, undo brings it back; deleting the cause removes the pill; Part fillet too large; formula typo → *Use Thickness*; pocket into the air → *Reverse direction* |
+| `error_more.py` | A fillet broken by a change: *after “Change Radius”* and *Undo*; redundant constraints named and removed; conflicting ones named and selected in the open sketch; lost edge and lost attachment face named, *Choose new reference* opens the feature or the attachment editor | `<TAG>_log.txt`, `<TAG>_*.png` |
+| `error_workbenches.py` | Runs `tools/error_zoo.py` (error documents for PartDesign, Part, Spreadsheet, Draft, Assembly and links; also for trying by hand) and checks the plain text of every cause; *Allow several solids* fixes a second solid; spreadsheet cells with errors named, *Use width* corrects a misspelt alias in a cell, *Go to …* opens the sheet at the next one; a link into a moved file linked again; a fillet too large through `Parameters.Corner`: *Use …* sets the parameter and keeps the formula | `<TAG>_log.txt`, `<TAG>_Zoo_*.png` |
+| `parameter_card.py` | Card page *ƒx* (Parameters): variables of a variable set and aliased spreadsheet cells, users in the tooltip, unused ones dimmed; editing recomputes and is one undo step, `=…` sets an expression, Up steps by one, an invalid value shows a message, an added parameter appears, a task switches to Tasks and back | `<TAG>_log.txt`, `<TAG>_list.png`, `<TAG>_edited.png` |
+| `sketch_parameters.py` | Card page *ƒx*: named sketch dimensions listed under the sketch, reference dimensions read only, users in the tooltip; editing changes sketch and pad (one undo step), a bare number keeps the unit, `=…` sets an expression, Up steps by one, a value the sketch rejects shows a message and keeps the old one | `<TAG>_log.txt`, `<TAG>_list.png`, `<TAG>_edited.png` |
 | `face_edit.py` | Double-click on a face edits the feature that created it: pad top → Pad, pocket floor → Pocket, fillet face → Fillet | `<TAG>_log.txt`, `<TAG>_<target>.png` |
-| `ribbon_context_menu.py` | Right click in the ribbon: unpin a command, pin it again from the group menu without running it, disabled button, empty area, *Customize ribbon…* starts the edit mode | `<TAG>_log.txt` |
+| `ribbon_context_menu.py` | Right click in the ribbon: *Edit group…* from a button edits that group in place (shade, open menu, tabs locked, unpin saved), from a group menu entry without running it (the group menu stays open behind the context menu, closed after the choice), disabled button, empty area, *Customize ribbon…* starts the edit mode | `<TAG>_log.txt` |
 | `doc_state.py` | Undo/Redo tooltips name the step, without FreeCAD's own HTML; Save marks unsaved changes, also after switching documents; *Copy diagnostics* fills the clipboard | `<TAG>_log.txt`, `<TAG>_*.png` |
 | `ribbon_whats_this.py` | Every ribbon command button carries What's This and status tip of its command; Shift+F1 and a click on *Pad* opens its help page | `<TAG>_log.txt` |
 | `ribbon_edit_mode.py` | Edit mode: move a command and a group by drag, unpin by dragging across the divider, add a command, undo, cancel (nothing saved), done (saved; a layout equal to the default is stored as no change) | `<TAG>_log.txt`, `<TAG>_enter.png`, `<TAG>_edited.png` |
@@ -80,3 +88,17 @@ tools/tests/run.sh tools/demo_gif.py 1280x800
 ```
 
 The GIF is written to `docs/images/demo.gif`.
+
+## Error GIFs
+
+`fillet_fix.gif` (fillet and chamfer too large, *Use …* in the pill) and `error_fixes.gif` (Close gap, Use Thickness, Reverse direction), with Nyro UI switched on:
+
+```
+tools/tests/reset_profile.sh
+tools/tests/run.sh tools/tests/setup_no_notifications.py
+tools/tests/run.sh tools/tests/setup_enable_nyroui.py
+NYROUI_GIF=fillet tools/tests/run.sh tools/error_gif.py 1600x900
+NYROUI_GIF=fixes  tools/tests/run.sh tools/error_gif.py 1600x900
+```
+
+The GIFs are written to `docs/images`. Recording and input helpers for both scripts: `tools/gif_tools.py`.

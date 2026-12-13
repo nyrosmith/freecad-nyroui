@@ -146,20 +146,41 @@ def command_button(command_id):
     return [b for b in bar.findChildren(CommandButton) if b.command_id == command_id and b.isVisible()][0]
 
 
-def s_pin():
-    """Right click on a ribbon command: pin, move to the group menu, customize."""
-    button = command_button("PartDesign_Pad")
+def s_group_menu():
+    """Right click on an entry of a group menu: the menu stays open, Edit group."""
+    bar = mw.findChild(QtWidgets.QWidget, "NyroUIRibbon")
+    button = [b for b in bar.findChildren(QtWidgets.QToolButton)
+              if b.objectName() == "NyroUIGroupMenu" and b.isVisible() and b.text().startswith("Modify")][0]
     corner = button.mapTo(mw, QtCore.QPoint(0, 0))
 
-    def grab_menu():
-        shot("pin", (max(0, corner.x() - 160), 0, 620, ribbon_height() + 120))
+    def choose():
+        shot("edit_group_menu", (max(0, corner.x() - 120), 0, 560, ribbon_height() + 215))
         menu = QtWidgets.QApplication.activePopupWidget()
-        if menu is not None:
-            menu.close()
-    QtCore.QTimer.singleShot(1200, grab_menu)
-    local = button.rect().center()
-    QtWidgets.QApplication.sendEvent(button, QtGui.QContextMenuEvent(
-        QtGui.QContextMenuEvent.Reason.Mouse, local, button.mapToGlobal(local)))
+        entry = [a for a in menu.actions() if a.text().startswith("Edit group")][0]
+        menu.setActiveAction(entry)
+        QtWidgets.QApplication.sendEvent(menu, QtGui.QKeyEvent(
+            QtCore.QEvent.Type.KeyPress, QtCore.Qt.Key.Key_Return, QtCore.Qt.KeyboardModifier.NoModifier))
+
+    def right_click():
+        menu = QtWidgets.QApplication.activePopupWidget()
+        entry = [a for a in menu.actions() if "Defeaturing" in a.text()][0]
+        local = QtCore.QPointF(menu.actionGeometry(entry).center())
+        for kind in (QtCore.QEvent.Type.MouseButtonPress, QtCore.QEvent.Type.MouseButtonRelease):
+            QtWidgets.QApplication.sendEvent(menu, QtGui.QMouseEvent(
+                kind, local, QtCore.QPointF(menu.mapToGlobal(local)), QtCore.Qt.MouseButton.RightButton,
+                QtCore.Qt.MouseButton.RightButton, QtCore.Qt.KeyboardModifier.NoModifier))
+        QtCore.QTimer.singleShot(1000, choose)
+    QtCore.QTimer.singleShot(1000, right_click)
+    button.showMenu()
+
+
+def s_group_edit_shot():
+    from freecad.NyroUI import mode
+    editor = mode.instance().active_component("ribbon")._edit
+    area = editor.panel.geometry().adjusted(-200, 0, 200, 40)
+    area.setTop(0)
+    shot("edit_group", (max(0, area.left()), 0, min(mw.width(), area.right()) - max(0, area.left()), area.bottom()))
+    editor.finish(False)
 
 
 def s_rollback():
@@ -197,6 +218,79 @@ def s_tree_search_shot():
     mode.instance().reload()
 
 
+def s_measure():
+    shape = App.ActiveDocument.Pocket.Shape
+    top = max(e.CenterOfMass.z for e in shape.Edges)
+    circle = next(n for n, e in enumerate(shape.Edges)
+                  if type(e.Curve).__name__ == "Circle" and abs(e.Curve.Radius - 6) < 1e-6
+                  and abs(e.CenterOfMass.z - top) < 1e-6)
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection("Bracket", "Body", "Pocket.Edge%d" % (circle + 1))
+
+
+def s_measure_shot():
+    pill = [w for w in mw.findChildren(QtWidgets.QFrame, "NyroUIHud") if w.isVisible()]
+    center = view_center()
+    bottom = pill[0].mapToGlobal(QtCore.QPoint(0, pill[0].height())).y() + 16 if pill else mw.height() - 60
+    shot("selection_info", (center.x() - 420, center.y() - 220, 840, bottom - (center.y() - 220)))
+    Gui.Selection.clearSelection()
+
+
+def s_error():
+    # A fillet larger than the part: the fillet fails, the sketch on it and the pocket follow.
+    App.ActiveDocument.Fillet.Radius = 30
+    App.ActiveDocument.recompute()
+
+
+def s_error_shot():
+    # The error GIFs (fillet_fix.gif, error_fixes.gif) are recorded by tools/error_gif.py.
+    shot("errors")
+    shot("errors_zoom", (0, ribbon_height(), min(mw.width(), 1250), 300))
+
+
+def s_error_fixed():
+    App.ActiveDocument.Fillet.Radius = 8
+    App.ActiveDocument.recompute()
+
+
+def s_parameters():
+    doc = App.ActiveDocument
+    params = doc.addObject("App::VarSet", "Parameters")
+    params.addProperty("App::PropertyLength", "Thickness", "Base", "Plate thickness")
+    params.addProperty("App::PropertyLength", "Corner", "Base", "Corner radius")
+    params.addProperty("App::PropertyLength", "Spare", "Base")
+    params.Thickness, params.Corner, params.Spare = 14, 8, 3
+    doc.Box.setExpression("Height", "Parameters.Thickness")
+    doc.Fillet.setExpression("Radius", "Parameters.Corner")
+    import Sketcher
+    for index, name in ((0, "HoleLeft"), (1, "HoleRight")):  # named sketch dimensions show up too
+        doc.Sketch.addConstraint(Sketcher.Constraint("Diameter", index, 12))
+        doc.Sketch.renameConstraint(doc.Sketch.ConstraintCount - 1, name)
+    doc.recompute()
+    header = mw.findChild(QtWidgets.QWidget, "NyroUIPanelCardHeader")
+    header.findChild(QtWidgets.QToolButton, "NyroUIPanelCardParams").click()
+
+
+def s_parameters_edit():
+    tree = mw.findChild(QtWidgets.QTreeWidget, "NyroUIParameterTree")
+    heading = tree.topLevelItem(0)
+    item = next(heading.child(i) for i in range(heading.childCount()) if heading.child(i).text(0) == "Thickness")
+    tree.setCurrentItem(item)
+    tree.editItem(item, 1)
+    QtWidgets.QApplication.processEvents()
+    editors = [e for e in tree.findChildren(QtWidgets.QLineEdit) if e.isVisible()]
+    if editors:
+        editors[-1].setText("20 mm")
+
+
+def s_parameters_shot():
+    view = mw.findChild(QtWidgets.QWidget, "NyroUIParameterView")
+    corner = view.mapToGlobal(QtCore.QPoint(0, 0))
+    shot("parameters", (corner.x() - 760, corner.y() - 60, view.width() + 790, 420))
+    header = mw.findChild(QtWidgets.QWidget, "NyroUIPanelCardHeader")
+    next(b for b in header.findChildren(QtWidgets.QToolButton) if b.text() == "Data").click()
+
+
 def s_ribbon_edit():
     Gui.runCommand("NyroUI_CustomizeRibbon")
 
@@ -227,8 +321,9 @@ def s_quit():
 
 
 STEPS = [s_setup, s_model, s_select, s_overview, s_ring, s_ring_shot, s_search, s_search_type, s_search_shot,
-         s_sketch_fit, s_sketch, s_pin, s_rollback, s_rollback_shot, s_tree_search, s_tree_search_type,
-         s_tree_search_shot, s_ribbon_edit, s_ribbon_edit_shot, s_ring_editor, s_quit]
+         s_sketch_fit, s_sketch, s_group_menu, s_group_edit_shot, s_rollback, s_rollback_shot, s_tree_search, s_tree_search_type,
+         s_tree_search_shot, s_measure, s_measure_shot, s_error, s_error_shot, s_error_fixed,
+         s_parameters, s_parameters_edit, s_parameters_shot, s_ribbon_edit, s_ribbon_edit_shot, s_ring_editor, s_quit]
 
 
 def run(index=0):

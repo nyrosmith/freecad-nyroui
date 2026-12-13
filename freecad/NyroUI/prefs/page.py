@@ -321,6 +321,27 @@ class NyroUIPrefsGeneral(_Page):
             translate("Show model tree, properties and tasks as overlay panels over the 3D view"),
         )
         form.addRow(translate("Side panels:"), self.overlay)
+        self.parameter_card = self._check(
+            translate("Parameters in the card"),
+            translate("A page “Parameters” in the card on the right lists the variables of the document "
+                      "(variable sets, spreadsheet aliases) to change them in place. Needs the overlay panels"),
+        )
+        form.addRow("", self.parameter_card)
+        self.overlay.toggled.connect(self.parameter_card.setEnabled)
+
+        form = self._group(translate("3D view"))
+        self.selection_info = self._check(
+            translate("Measures of the selection"),
+            translate("Shows length, diameter, area, distance or angle of the selected geometry "
+                      "at the bottom of the 3D view; a click on a value copies it"),
+        )
+        form.addRow(translate("Selection:"), self.selection_info)
+        self.error_hints = self._check(
+            translate("Explain recompute errors"),
+            translate("After a failed recompute: names the object that caused it in plain words, with a button "
+                      "that usually fixes it, at the top of the 3D view; marks it in the model tree"),
+        )
+        form.addRow(translate("Errors:"), self.error_hints)
 
         form = self._group(translate("Shortcuts"))
         self.toggle_shortcut = ShortcutField(ids.TOGGLE, self.form)
@@ -359,9 +380,13 @@ class NyroUIPrefsGeneral(_Page):
         self.enabled.setChecked(mode.instance().is_active)
         self.theme.setCurrentIndex(max(0, self.theme.findData(settings.theme())))
         self.overlay.setChecked(settings.overlay_enabled())
+        self.parameter_card.setChecked(settings.parameter_card_enabled())
+        self.parameter_card.setEnabled(self.overlay.isChecked())
         self.tree_style.setChecked(settings.tree_style_enabled())
         self.tree_search.setChecked(settings.tree_search_enabled())
         self.tree_search.setEnabled(self.tree_style.isChecked())
+        self.selection_info.setChecked(settings.selection_info_enabled())
+        self.error_hints.setChecked(settings.error_hints_enabled())
         self.toggle_shortcut.load()
         self.search_shortcut.load()
         self.ring_shortcut.load()
@@ -369,8 +394,11 @@ class NyroUIPrefsGeneral(_Page):
     def saveSettings(self):  # noqa: N802 - FreeCAD API
         settings.set_theme(self.theme.currentData())
         settings.set_overlay_enabled(self.overlay.isChecked())
+        settings.set_parameter_card_enabled(self.parameter_card.isChecked())
         settings.set_tree_style_enabled(self.tree_style.isChecked())
         settings.set_tree_search_enabled(self.tree_search.isChecked())
+        settings.set_selection_info_enabled(self.selection_info.isChecked())
+        settings.set_error_hints_enabled(self.error_hints.isChecked())
         self.toggle_shortcut.save()
         self.search_shortcut.save()
         self.ring_shortcut.save()

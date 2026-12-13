@@ -10,7 +10,9 @@ A button with a second level carries three small dots on its outer side. A
 click on it opens its entries as a fan on an outer circle, centered on the
 button's direction; the inner ring stays visible. A click on the center or on
 empty space, Esc or Backspace close the fan, or the menu if no fan is open.
-A right click or a click outside closes the whole menu.
+A click outside closes the whole menu. A right click reports what is under
+the mouse (a button, a free place or the center) through context_requested;
+the button stays highlighted until hold(None).
 """
 
 import math
@@ -46,6 +48,7 @@ class Entry:
     action: Optional[QtGui.QAction] = None
     children: list = field(default_factory=list)
     slot: int = -1  # fixed place in the ring (0 = top); -1: spread evenly
+    ref: object = None  # what the entry was made from (the ring item), for quick edits
 
     @property
     def enabled(self) -> bool:
@@ -55,7 +58,11 @@ class Entry:
 
 
 class RingMenu(QtWidgets.QWidget):
+    """context_requested(target, global position): target is ("ring", index),
+    ("fan", index), ("free", slot) or None (the center or empty space)."""
+
     closed = QtCore.Signal()
+    context_requested = QtCore.Signal(object, QtCore.QPoint)
 
     def __init__(self, title: str, entries: list, colors: Colors, trigger_key: int = 0):
         flags = (QtCore.Qt.WindowType.Popup | QtCore.Qt.WindowType.FramelessWindowHint
@@ -72,6 +79,7 @@ class RingMenu(QtWidgets.QWidget):
         self._entries = entries
         self._open = -1             # index of the ring button whose fan is open
         self._hover = None          # ("ring", index), ("fan", index) or None
+        self._held = None           # target of an open context menu: stays highlighted
         # Room for the widest fan, so it never ends up off screen: near a
         # screen edge the whole menu moves inwards instead.
         reach = RING_RADIUS + BUTTON_RADIUS
@@ -168,8 +176,42 @@ class RingMenu(QtWidgets.QWidget):
                 return ("ring", index)
         return None
 
-    def _entry(self, target) -> Optional[Entry]:
+    def free_at(self, pos: QtCore.QPointF):
+        """Slot of the free place under pos, or None."""
+        used = {e.slot for e in self._entries}
+        if -1 in used:
+            return None
+        for slot in range(SLOTS):
+            if slot not in used and _distance(pos, self._point(_slot_angle(slot), RING_RADIUS)) <= BUTTON_RADIUS:
+                return slot
+        return None
+
+    def entry(self, target) -> Optional[Entry]:
+        return self._entry(target)
+
+    def button_center(self, target) -> QtCore.QPoint:
+        """Global position of a target's button (of the center for None)."""
         if target is None:
+            point = self._center()
+        elif target[0] == "fan":
+            point = self._fan_center(target[1])
+        elif target[0] == "free":
+            point = self._point(_slot_angle(target[1]), RING_RADIUS)
+        else:
+            point = self._ring_center(target[1])
+        return self.mapToGlobal(point.toPoint())
+
+    def center_global(self) -> QtCore.QPoint:
+        return self.mapToGlobal(self._center().toPoint())
+
+    def hold(self, target) -> None:
+        self._held = target
+        if target is not None and target[0] != "free":
+            self._hover = target
+        self.update()
+
+    def _entry(self, target) -> Optional[Entry]:
+        if target is None or target[0] == "free":
             return None
         kind, index = target
         return self._fan()[index] if kind == "fan" else self._entries[index]
@@ -247,13 +289,23 @@ class RingMenu(QtWidgets.QWidget):
         self._set_hover(None)
 
     def _set_hover(self, target) -> None:
+        if self._held is not None:
+            return  # a context menu is open for the held button
         if target != self._hover:
             self._hover = target
             self.update()
 
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802 - Qt API
         if event.button() == QtCore.Qt.MouseButton.RightButton:
-            self.close()
+            pos = event.position()
+            target = self._hit(pos)
+            if target is None:
+                slot = self.free_at(pos)
+                target = ("free", slot) if slot is not None else None
+            self.hold(target if target is not None else ("free", -1))
+            global_pos = event.globalPosition().toPoint()
+            # After the event: the context menu runs its own event loop.
+            QtCore.QTimer.singleShot(0, lambda: self.context_requested.emit(target, global_pos))
             return
         if event.button() != QtCore.Qt.MouseButton.LeftButton:
             return
