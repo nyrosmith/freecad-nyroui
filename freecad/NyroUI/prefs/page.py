@@ -80,14 +80,12 @@ class ShortcutField:
         return not conflicts
 
     def load(self) -> None:
-        command = Gui.Command.get(self.command_id)
-        self.edit.setKeySequence(QtGui.QKeySequence(command.getShortcut() if command else ""))
+        self.edit.setKeySequence(QtGui.QKeySequence(commands.shortcut(self.command_id)))
         self.check()
 
     def save(self) -> None:
-        command = Gui.Command.get(self.command_id)
-        if command is not None and self.check() and self.text() != command.getShortcut():
-            command.setShortcut(self.text())
+        if self.check():
+            commands.set_shortcut(self.command_id, self.text())
 
 
 # Applying changes ---------------------------------------------------------------
@@ -124,8 +122,7 @@ def _copy_diagnostics() -> None:
 
 
 def _shortcut_text(command_id: str) -> str:
-    command = Gui.Command.get(command_id)
-    text = command.getShortcut() if command else ""
+    text = commands.shortcut(command_id)
     native = QtGui.QKeySequence(text).toString(QtGui.QKeySequence.SequenceFormat.NativeText)
     return native or translate("none")
 
