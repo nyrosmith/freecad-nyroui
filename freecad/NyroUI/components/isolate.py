@@ -10,6 +10,8 @@ exit:
   bounding box then no longer counts, so fitting the view fits the isolated
   objects. Visibility changes by the user win: an object shown again with
   Space stays shown, one hidden meanwhile stays hidden.
+- shown: a kept object that is hidden (e.g. a sketch after its pad) is shown
+  the same way, with its display mode switched on.
 - ghost: a transparent material override at the top of the view provider's
   root (the body around a picked face, a feature or a sketch); a kept object
   below it gets a counter override.
@@ -28,7 +30,7 @@ from PySide import QtCore, QtGui
 
 from ..core import mainwindow, palette
 from ..core.i18n import translate
-from .hud import BOTTOM, Hud
+from .hud import BOTTOM, Hud, alive
 
 GHOST_TRANSPARENCY = 0.82
 ADD_COLOR = QtGui.QColor("#2fbf71")
@@ -170,6 +172,7 @@ class Isolate:
     def __init__(self):
         self._doc = None
         self._hidden = []     # (view object, previous whichChild)
+        self._shown = []      # (view object, whichChild set) of hidden kept objects
         self._nodes = []      # (root node, inserted node)
         self._overlays = []   # (scene graph, node)
         self._names = []
@@ -193,10 +196,8 @@ class Isolate:
         mainwindow.disconnect(self._view_connection)
         self._view_connection = None
         if self._hud is not None:
-            try:
+            if alive(self._hud):
                 self._hud.stop()
-            except RuntimeError:
-                pass
             self._hud = None
 
     # Public -------------------------------------------------------------------------------
@@ -233,6 +234,13 @@ class Isolate:
                     switch.whichChild = previous
             except Exception as exc:  # the object was deleted
                 App.Console.PrintLog("Nyro UI: isolate: not shown again: %s\n" % exc)
+        for view_object, child in self._shown:
+            try:
+                switch = view_object.SwitchNode
+                if switch.whichChild.getValue() == child and not view_object.Visibility:
+                    switch.whichChild = -1
+            except Exception as exc:  # the object was deleted
+                App.Console.PrintLog("Nyro UI: isolate: not hidden again: %s\n" % exc)
         for root, node in self._nodes:
             try:
                 index = root.findChild(node)
@@ -245,7 +253,7 @@ class Isolate:
                 graph.removeChild(node)
             except Exception as exc:  # the view is gone, and with it the overlay
                 App.Console.PrintLog("Nyro UI: isolate: overlay not removed: %s\n" % exc)
-        self._hidden, self._nodes, self._overlays = [], [], []
+        self._hidden, self._shown, self._nodes, self._overlays = [], [], [], []
         self._doc, self._targets, self._names = None, [], []
         if self._escape is not None:
             QtCore.QCoreApplication.instance().removeEventFilter(self._escape)
@@ -285,6 +293,8 @@ class Isolate:
         for obj in targets:
             if _is_body(obj):
                 self._hide_extras(obj, plan.kept)
+        for obj in plan.kept:
+            self._show(obj)
         for ghost in plan.ghosts:
             self._override(ghost, GHOST_TRANSPARENCY, coin)
             for kept in plan.kept:
@@ -328,6 +338,20 @@ class Isolate:
             return
         switch.whichChild = -1
         self._hidden.append((view_object, previous))
+
+    def _show(self, obj) -> None:
+        view_object = getattr(obj, "ViewObject", None)
+        if view_object is None or getattr(view_object, "Visibility", True):
+            return
+        try:
+            switch = view_object.SwitchNode
+            child = view_object.DefaultMode
+            if switch.whichChild.getValue() != -1 or not 0 <= child < switch.getNumChildren():
+                return
+        except Exception:
+            return
+        switch.whichChild = child
+        self._shown.append((view_object, child))
 
     def _override(self, obj, transparency: float, coin) -> None:
         view_object = getattr(obj, "ViewObject", None)
@@ -384,9 +408,9 @@ class Isolate:
 
     def _hide_pill(self) -> None:
         if self._hud is not None:
-            try:
+            if alive(self._hud):
                 self._hud.hide()
-            except RuntimeError:  # deleted with the 3D view it was shown over
+            else:
                 self._hud = None
 
     def _update_pill(self) -> None:
@@ -394,12 +418,7 @@ class Isolate:
         if self._doc is None or view is None or App.ActiveDocument is not self._doc:
             self._hide_pill()
             return
-        try:
-            if self._hud is not None:
-                self._hud.isVisible()
-        except RuntimeError:
-            self._hud = None
-        if self._hud is None:
+        if self._hud is None or not alive(self._hud):
             self._hud = Hud(BOTTOM, row=1)
         hud = self._hud
         hud.clear()

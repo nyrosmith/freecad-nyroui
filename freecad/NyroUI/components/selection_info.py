@@ -12,7 +12,7 @@ import FreeCADGui as Gui
 from PySide import QtCore
 
 from ..core import context, mainwindow, measure
-from .hud import BOTTOM, Hud
+from .hud import BOTTOM, Hud, alive
 
 SETTLE_MS = 120
 
@@ -68,12 +68,15 @@ class SelectionInfo:
             self._timer.stop()
             self._timer = None
         if self._hud is not None:
-            self._hud.stop()
+            if alive(self._hud):
+                self._hud.stop()
             self._hud = None
 
     def _update(self) -> None:
         if self._hud is None:
             return
+        if not alive(self._hud):
+            self._hud = Hud(BOTTOM)
         view = mainwindow.active_3d_view()
         items = []
         if view is not None and context.edit_object() is None:

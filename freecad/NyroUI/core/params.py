@@ -24,6 +24,31 @@ def _current(group, kind: str, name: str):
     return None
 
 
+class GroupSnapshot:
+    """The booleans of one parameter group, to put back after FreeCAD itself
+    wrote to the group (e.g. toolbar visibility saved on a workbench switch)."""
+
+    def __init__(self, path: str):
+        self._path = path
+        self._values = None
+
+    def take(self) -> None:
+        self._values = {name: value for kind, name, value in App.ParamGet(self._path).GetContents() or []
+                        if kind == "Boolean"}
+
+    def restore(self) -> None:
+        if self._values is None:
+            return
+        group = App.ParamGet(self._path)
+        for kind, name, value in group.GetContents() or []:
+            if kind == "Boolean" and name not in self._values:
+                group.RemBool(name)
+        for name, value in self._values.items():
+            if _current(group, "Boolean", name) != value:
+                group.SetBool(name, value)
+        self._values = None
+
+
 class ParamChanges:
     def __init__(self, absent_defaults: dict = None):
         """absent_defaults: {(path, kind, name): value} for parameters that must

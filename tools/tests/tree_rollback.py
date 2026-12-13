@@ -43,6 +43,10 @@ def s0():
     for it in (item("T"), item("Body")):
         if it: it.setExpanded(True)
 def s1():
+    # Expanded only now: the tree is rebuilt after the document was created.
+    for it in (item("T"), item("Body")):
+        if it: it.setExpanded(True)
+    QtWidgets.QApplication.processEvents()
     center, label = line_point()
     log("tip=%s line below %s at %s" % (App.ActiveDocument.Body.Tip.Name, label, center))
     shot("before")

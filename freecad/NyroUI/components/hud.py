@@ -50,6 +50,16 @@ class _Value(QtWidgets.QToolButton):
             pass  # the pill was rebuilt meanwhile
 
 
+def alive(hud) -> bool:
+    """False once Qt deleted the pill: it is a child of the 3D view it was
+    shown over and goes with it when that document is closed."""
+    try:
+        hud.isVisible()
+    except RuntimeError:
+        return False
+    return True
+
+
 class Hud(QtWidgets.QFrame):
     """One pill. Build its content with clear() and add_*(), then show_over()
     the active 3D view; hide() removes it from sight."""

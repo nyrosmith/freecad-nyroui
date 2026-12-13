@@ -158,7 +158,8 @@ class _HeightForWidth(QtCore.QObject):
         page.installEventFilter(self)
 
     def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
-        if watched is self._page and event.type() in (QtCore.QEvent.Type.Resize,
+        # getattr: events still arrive while the page is destroyed, after Python dropped _page.
+        if watched is getattr(self, "_page", None) and event.type() in (QtCore.QEvent.Type.Resize,
                                                        QtCore.QEvent.Type.LayoutRequest):
             layout = self._page.layout()
             height = layout.heightForWidth(self._page.width()) if layout.hasHeightForWidth() else -1

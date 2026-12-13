@@ -13,11 +13,12 @@ def shot(n):
 def gl():
     from freecad.NyroUI.core import mainwindow
     return mainwindow.view3d_mouse_widgets()[0]
-def fillet_point():
+def fillet_face():
     f=App.ActiveDocument.Fillet.Shape.Faces[2]; u0,u1,v0,v1=f.ParameterRange
-    return f.valueAt((u0+u1)/2,(v0+v1)/2)
+    return f.valueAt((u0+u1)/2,(v0+v1)/2), f.normalAt((u0+u1)/2,(v0+v1)/2)
+def fillet_point(): return fillet_face()[0]
 # (name, expected feature, point on the face or None for the fillet, view)
-TARGETS=[("pad top","Pad",App.Vector(4,8,5),"top"), ("pocket floor","Pocket",App.Vector(10,5,2),"top"), ("fillet","Fillet",None,"iso")]
+TARGETS=[("pad top","Pad",App.Vector(4,8,5),"top"), ("pocket floor","Pocket",App.Vector(10,5,2),"top"), ("fillet","Fillet",None,"face")]
 def s0():
     from freecad.NyroUI import mode
     if mode.instance().is_active: mode.instance().reload()
@@ -38,7 +39,9 @@ def make_step(i):
     def step():
         name, expected, p, view = TARGETS[i]
         v=Gui.activeDocument().activeView()
-        v.viewTop() if view=="top" else v.viewIsometric()
+        if view=="top": v.viewTop()
+        else:  # look straight at the narrow fillet face, seen edge-on from the iso view
+            n=fillet_face()[1]; v.setViewDirection((-n.x,-n.y,-n.z))
         Gui.SendMsgToActiveView("ViewFit")
         QtCore.QTimer.singleShot(1500, lambda: click(i, p or fillet_point()))  # after the view animation
     return step
