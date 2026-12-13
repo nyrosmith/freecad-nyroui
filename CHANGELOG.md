@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2 – 2026-12-13
+
+- Fixed: a lost reference was named with FreeCAD's internal marker ("?Edge14"); it now reads "Edge 14 of Pocket"
+- Fixed: an empty body (e.g. a boolean without bodies) was explained as a sketch without a closed shape
+- More errors explained: taper angle too steep, sketch attached to an edge, open profile extruded as a solid, loft sections that do not match, mirror without plane, fusion of one shape, draft angle too large
+
 ## 1.5.1 – 2026-12-13
 
 - Fixed: the shortcut panel, the preferences and the profile export showed Nyro UI's shortcuts as empty although they worked
