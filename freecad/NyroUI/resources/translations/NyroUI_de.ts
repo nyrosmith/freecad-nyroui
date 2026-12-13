@@ -678,6 +678,14 @@
       <translation>Auswahl:</translation>
     </message>
     <message>
+      <source>Preview features</source>
+      <translation>Features in der Vorschau zeigen</translation>
+    </message>
+    <message>
+      <source>Hovering or selecting a feature in the model tree shows what it does in the 3D view: added material green, removed material red</source>
+      <translation>Zeigt beim Überfahren oder Auswählen eines Features im Modellbaum, was es im 3D-View bewirkt: hinzugefügtes Material grün, entferntes rot</translation>
+    </message>
+    <message>
       <source>Explain recompute errors</source>
       <translation>Neuberechnungsfehler erklären</translation>
     </message>
