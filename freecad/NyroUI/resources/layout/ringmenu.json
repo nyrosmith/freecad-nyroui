@@ -203,6 +203,10 @@
           "slot": 3
         },
         {
+          "command": "NyroUI_SendToSlicer",
+          "slot": 4
+        },
+        {
           "command": "Std_SetAppearance",
           "slot": 5
         },
@@ -1157,6 +1161,10 @@
         {
           "command": "Std_SetAppearance",
           "slot": 3
+        },
+        {
+          "command": "NyroUI_SendToSlicer",
+          "slot": 4
         },
         {
           "command": "Std_Export",

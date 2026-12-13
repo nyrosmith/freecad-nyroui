@@ -1,15 +1,16 @@
 # SPDX-License-Identifier: MIT
 """FreeCAD commands provided by Nyro UI (Tools menu)."""
 
+import FreeCAD as App
 import FreeCADGui as Gui
 
 from . import mode
-from .core import paths
+from .core import paths, settings
 from .core.i18n import QT_TRANSLATE_NOOP
 
 from .command_ids import (  # noqa: F401
     COPY_DIAGNOSTICS, CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, MENU, PREFS_GROUP, PREFS_PAGE_GENERAL, RESTORE, RING_MENU,
-    SEARCH, SETTINGS, TOGGLE,
+    SEARCH, SEND_TO_SLICER, SETTINGS, TOGGLE,
 )
 
 # Ring menu and search belong in the menu too: FreeCAD creates a command's
@@ -113,6 +114,25 @@ class CopyDiagnosticsCommand:
         diagnostics.copy_to_clipboard()
 
 
+class SendToSlicerCommand:
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "Pixmap": paths.resource("icons", "slicer.svg"),
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Send to slicer"),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "NyroUI", "Opens the selected bodies, or all visible solids, in a 3D printing slicer"
+            ),
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        return App.ActiveDocument is not None and settings.command_enabled(SEND_TO_SLICER)
+
+    def Activated(self):  # noqa: N802 - FreeCAD API
+        from . import slicer_dialog
+
+        slicer_dialog.send()
+
+
 class SettingsCommand:
     def GetResources(self):  # noqa: N802 - FreeCAD API
         return {
@@ -187,5 +207,6 @@ def register() -> None:
     Gui.addCommand(RING_MENU, RingMenuCommand())
     Gui.addCommand(SEARCH, SearchCommand())
     Gui.addCommand(COPY_DIAGNOSTICS, CopyDiagnosticsCommand())
+    Gui.addCommand(SEND_TO_SLICER, SendToSlicerCommand())
     Gui.addCommand(MENU, MenuCommand())
     Gui.addWorkbenchManipulator(MenuManipulator())
