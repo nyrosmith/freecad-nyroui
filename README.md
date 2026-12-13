@@ -76,7 +76,7 @@ Select an edge, a face, two points or a whole part: its length, diameter, area, 
 <td valign="top">
 <img src="docs/images/dark_parameters.png" alt="The Parameters page of the card with Corner, Spare and Thickness, Thickness being edited">
 <h3>Parameters in one place</h3>
-All variables and spreadsheet aliases of your document in the card on the right. Change a value and the model follows; the tooltip shows where it is used.
+All variables, spreadsheet aliases and named sketch dimensions of your document in the card on the right. Change a value and the model follows; the tooltip shows where it is used.
 </td>
 </tr>
 <tr>

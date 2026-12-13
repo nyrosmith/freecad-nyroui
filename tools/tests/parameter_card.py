@@ -51,7 +51,7 @@ def s0():
     doc.recompute()
     Gui.activeDocument().activeView().viewIsometric(); Gui.SendMsgToActiveView("ViewFit")
 def s1():
-    b=header_button("Parameters"); expect("header button", b is not None)
+    b=header_button("ƒx"); expect("header button", b is not None and b.toolTip()=="Parameters", b.toolTip() if b else None)
     b.click()
 def s2():
     v=view(); expect("page shown", v is not None and v.isVisible())
@@ -92,7 +92,7 @@ def s9():
     Gui.Control.closeDialog()
 def s10():
     t=next((b for b in mw.findChild(QtWidgets.QWidget,"NyroUIPanelCardHeader").findChildren(QtWidgets.QToolButton) if b.isChecked()), None)
-    expect("back to parameters", t is not None and t.text()=="Parameters" and view().isVisible(), t.text() if t else None)
+    expect("back to parameters", t is not None and t.text()=="ƒx" and view().isVisible(), t.text() if t else None)
 def s_end():
     from freecad.NyroUI import mode
     mode.instance().deactivate()

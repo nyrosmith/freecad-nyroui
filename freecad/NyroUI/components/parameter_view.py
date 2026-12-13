@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """The parameter page of the card: all named parameters of the active
-document (variable sets and aliased spreadsheet cells), editable in place.
+document (variable sets, aliased spreadsheet cells, named sketch dimensions),
+editable in place; reference dimensions are shown read only.
 
 Enter applies a value and recomputes (one undo step); "=..." makes it an
 expression; Up/Down change a number by one (Shift: ten). The tooltip of a
@@ -37,7 +38,8 @@ class _Observer:
     slotActivateDocument = slotDeletedDocument = _changed  # noqa: N815
 
     def slotChangedObject(self, obj, prop):  # noqa: N802 - FreeCAD API
-        if prop in ("Label", "ExpressionEngine") or obj.TypeId in (parameters.VARSET, parameters.SHEET):
+        if (prop in ("Label", "ExpressionEngine") or obj.TypeId in (parameters.VARSET, parameters.SHEET)
+                or (prop == "Constraints" and obj.TypeId == parameters.SKETCH)):
             self._on_change()
 
     def slotAppendDynamicProperty(self, _obj, _prop):  # noqa: N802 - FreeCAD API
@@ -82,7 +84,7 @@ class _Delegate(QtWidgets.QStyledItemDelegate):
 
     def createEditor(self, parent, _option, index):  # noqa: N802 - Qt API
         param = self._view.param_at(index)
-        if param is None or index.column() != 1:
+        if param is None or index.column() != 1 or not param.editable:
             return None
         return _ValueEditor(parent, param, self._view.show_error)
 
@@ -290,8 +292,12 @@ class ParameterView(QtWidgets.QWidget):
             value = "?"
         expression = param.expression()
         item = QtWidgets.QTreeWidgetItem([param.name, (EXPRESSION_MARK + value) if expression else value])
-        item.setFlags(QtCore.Qt.ItemFlag.ItemIsEnabled | QtCore.Qt.ItemFlag.ItemIsSelectable
-                      | QtCore.Qt.ItemFlag.ItemIsEditable)
+        flags = QtCore.Qt.ItemFlag.ItemIsEnabled | QtCore.Qt.ItemFlag.ItemIsSelectable
+        if param.editable:
+            flags |= QtCore.Qt.ItemFlag.ItemIsEditable
+        else:
+            item.setForeground(1, muted)  # a reference dimension: shown, not edited
+        item.setFlags(flags)
         used = parameters.users(param)
         lines = [param.name]
         if param.description():
@@ -333,7 +339,8 @@ class ParameterView(QtWidgets.QWidget):
     # Interaction -------------------------------------------------------------------------
 
     def _clicked(self, item, column) -> None:
-        if column == 1 and self._param_of(item) is not None:
+        param = self._param_of(item)
+        if column == 1 and param is not None and param.editable:
             self.tree.editItem(item, 1)
 
     def show_error(self, text: str) -> None:
@@ -367,9 +374,9 @@ class ParameterView(QtWidgets.QWidget):
         show.setEnabled(bool(used))
         show.triggered.connect(lambda: _select_users(param.source.Document, used))
         copy = menu.addAction(translate("Copy reference"))
-        copy.setToolTip(translate("For a field: =%s.%s") % (param.source.Label, param.name))
+        copy.setToolTip(translate("For a field: =%s") % _reference(param))
         copy.triggered.connect(lambda: QtWidgets.QApplication.clipboard().setText(_reference(param)))
-        if not param.is_sheet:
+        if param.removable:
             menu.addSeparator()
             remove = menu.addAction(translate("Remove"))
             remove.setEnabled(not used)
@@ -412,7 +419,7 @@ class ParameterView(QtWidgets.QWidget):
 def _reference(param) -> str:
     label = param.source.Label
     source = label if parameters.NAME.match(label) else "<<%s>>" % label
-    return "%s.%s" % (source, param.name)
+    return "%s.%s" % (source, param.path)
 
 
 def _select_users(doc, used: list) -> None:

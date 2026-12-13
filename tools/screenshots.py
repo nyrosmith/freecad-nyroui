@@ -322,7 +322,7 @@ def s_parameters():
     doc.Fillet.setExpression("Radius", "Parameters.Corner")
     doc.recompute()
     header = mw.findChild(QtWidgets.QWidget, "NyroUIPanelCardHeader")
-    next(b for b in header.findChildren(QtWidgets.QToolButton) if b.text() == "Parameters").click()
+    header.findChild(QtWidgets.QToolButton, "NyroUIPanelCardParams").click()
 
 
 def s_parameters_edit():

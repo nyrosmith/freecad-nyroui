@@ -69,12 +69,12 @@ Everything Nyro UI adds to FreeCAD, area by area. All of it disappears when you 
 ![Nyro UI in the light theme](images/light_overview.png)
 
 - **Light and dark theme** for the whole interface; *automatic* follows FreeCAD's theme.
-- **Floating panels:** the model tree on the left and one card on the right with **Data**, **View**, **Parameters** and **Tasks**, so the model gets the whole window. The card switches to Tasks while a task runs and shrinks when nothing is selected.
+- **Floating panels:** the model tree on the left and one card on the right with **Data**, **View**, **ƒx** (parameters) and **Tasks**, so the model gets the whole window. The card switches to Tasks while a task runs and shrinks when nothing is selected.
 - **Measures of the selection** in a pill below the model: length of an edge, diameter and radius of a circle or hole, area of a face, distance of two points, distance and angle of two faces or edges, total length or area of several, size and volume of a part. Click a value to copy it.
 
 <img src="images/dark_selection_info.png" alt="A hole edge selected, its diameter and radius below the model" width="620">
 
-- **Parameters** page in the card: all variables of the document's variable sets and the named cells of its spreadsheets. Click a value to change it, Enter applies and recomputes (one undo step); `=Thickness * 2` makes an expression; ↑/↓ change a number by one. The tooltip shows where a parameter is used, unused ones are dimmed. *+ Parameter* adds one, usable in any field as `=Name`.
+- **Parameters** page in the card (**ƒx**): all variables of the document's variable sets, the named cells of its spreadsheets and the named dimensions of its sketches (give a dimension a name in the sketcher's dimension dialog). Click a value to change it, Enter applies and recomputes (one undo step); `=Thickness * 2` makes an expression; ↑/↓ change a number by one. The tooltip shows where a parameter is used, unused ones are dimmed. *+ Parameter* adds one, usable in any field as `=Name`.
 
 <img src="images/dark_parameters.png" alt="The Parameters page with Thickness being edited" width="620">
 
