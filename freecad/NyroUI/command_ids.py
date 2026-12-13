@@ -8,13 +8,14 @@ RING_MENU = "NyroUI_RingMenu"
 SEARCH = "NyroUI_Search"
 CUSTOMIZE_RIBBON = "NyroUI_CustomizeRibbon"
 COPY_DIAGNOSTICS = "NyroUI_CopyDiagnostics"
+ISOLATE = "NyroUI_Isolate"
 MENU = "NyroUI_Menu"  # the "Nyro UI" submenu in the Tools menu
 # Preferences: group name and page indices (order of prefs.page.PAGES).
 PREFS_GROUP = "Nyro UI"
 PREFS_PAGE_GENERAL = 0
 PREFS_PAGE_RIBBON = 1
 PREFS_PAGE_RING_MENU = 2
-DEFAULT_SHORTCUTS = {TOGGLE: "Ctrl+Shift+U", RING_MENU: "Shift+Space", SEARCH: "Ctrl+F"}
+DEFAULT_SHORTCUTS = {TOGGLE: "Ctrl+Shift+U", RING_MENU: "Shift+Space", SEARCH: "Ctrl+F", ISOLATE: "Shift+I"}
 
 # Classic toolbars every workbench shows (file, edit, view, ...). Automatic
 # ribbon tabs and automatic rings skip them: they hold the workbench's own tools.

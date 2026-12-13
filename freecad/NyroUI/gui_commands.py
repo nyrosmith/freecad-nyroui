@@ -9,7 +9,7 @@ from .core.i18n import QT_TRANSLATE_NOOP
 
 from .command_ids import (  # noqa: F401
     COPY_DIAGNOSTICS, CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, MENU, PREFS_GROUP, PREFS_PAGE_GENERAL, RESTORE, RING_MENU,
-    SEARCH, SETTINGS, TOGGLE,
+    ISOLATE, SEARCH, SETTINGS, TOGGLE,
 )
 
 # Ring menu and search belong in the menu too: FreeCAD creates a command's
@@ -17,7 +17,7 @@ from .command_ids import (  # noqa: F401
 # FreeCAD's Python group commands know no separators: the placeholder becomes
 # an empty entry, which mark_menu_separators() turns into a separator.
 SEPARATOR = "NyroUI_Separator"
-MENU_COMMANDS = (TOGGLE, RESTORE, SETTINGS, CUSTOMIZE_RIBBON, SEPARATOR, RING_MENU, SEARCH, SEPARATOR,
+MENU_COMMANDS = (TOGGLE, RESTORE, SETTINGS, CUSTOMIZE_RIBBON, SEPARATOR, RING_MENU, SEARCH, ISOLATE, SEPARATOR,
                  COPY_DIAGNOSTICS)
 
 
@@ -93,6 +93,28 @@ class SearchCommand:
         ribbon = mode.instance().active_component("ribbon")
         if ribbon is not None:
             ribbon.focus_search()
+
+
+class IsolateCommand:
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "Pixmap": paths.resource("icons", "isolate.svg"),
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Isolate"),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "NyroUI", "Shows only the selection; a face, feature or sketch with its body see-through. "
+                "Again or Esc shows everything"
+            ),
+            "Accel": DEFAULT_SHORTCUTS[ISOLATE],
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        isolate = mode.instance().active_component("isolate")
+        return isolate is not None and isolate.can_toggle()
+
+    def Activated(self):  # noqa: N802 - FreeCAD API
+        isolate = mode.instance().active_component("isolate")
+        if isolate is not None:
+            isolate.toggle()
 
 
 class CopyDiagnosticsCommand:
@@ -186,6 +208,7 @@ def register() -> None:
     Gui.addCommand(CUSTOMIZE_RIBBON, CustomizeRibbonCommand())
     Gui.addCommand(RING_MENU, RingMenuCommand())
     Gui.addCommand(SEARCH, SearchCommand())
+    Gui.addCommand(ISOLATE, IsolateCommand())
     Gui.addCommand(COPY_DIAGNOSTICS, CopyDiagnosticsCommand())
     Gui.addCommand(MENU, MenuCommand())
     Gui.addWorkbenchManipulator(MenuManipulator())
