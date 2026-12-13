@@ -40,6 +40,14 @@
       <translation>Findet und startet beliebige FreeCAD-Befehle</translation>
     </message>
     <message>
+      <source>Isolate</source>
+      <translation>Isolieren</translation>
+    </message>
+    <message>
+      <source>Shows only the selection; a face, feature or sketch with its body see-through. Again or Esc shows everything</source>
+      <translation>Zeigt nur die Auswahl; bei Fläche, Feature oder Skizze den Körper durchsichtig dazu. Erneut oder Esc zeigt wieder alles</translation>
+    </message>
+    <message>
       <source>Copy diagnostics</source>
       <translation>Diagnose kopieren</translation>
     </message>
@@ -686,6 +694,10 @@
       <translation>Ringmenü:</translation>
     </message>
     <message>
+      <source>Isolate:</source>
+      <translation>Isolieren:</translation>
+    </message>
+    <message>
       <source>Profile</source>
       <translation>Profil</translation>
     </message>
@@ -1242,6 +1254,18 @@
       <translation>Ausdruck ungültig: %s</translation>
     </message>
     <message>
+      <source>Isolated</source>
+      <translation>Isoliert</translation>
+    </message>
+    <message>
+      <source>Show all</source>
+      <translation>Alle zeigen</translation>
+    </message>
+    <message>
+      <source>Leave the isolation (Esc)</source>
+      <translation>Isolierung beenden (Esc)</translation>
+    </message>
+    <message>
       <source>Add parameter</source>
       <translation>Parameter hinzufügen</translation>
     </message>
@@ -1340,6 +1364,10 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
     <message>
       <source>Ring menu with commands for the current selection (hold, point, release)</source>
       <translation>Ringmenü mit Befehlen für die aktuelle Auswahl (halten, zeigen, loslassen)</translation>
+    </message>
+    <message>
+      <source>Show only the selection; again or Esc shows everything</source>
+      <translation>Nur die Auswahl zeigen; erneut oder Esc zeigt wieder alles</translation>
     </message>
     <message>
       <source>no shortcut</source>

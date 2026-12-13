@@ -349,6 +349,8 @@ class NyroUIPrefsGeneral(_Page):
         self.search_shortcut.add_to(form, translate("Search command:"))
         self.ring_shortcut = ShortcutField(ids.RING_MENU, self.form)
         self.ring_shortcut.add_to(form, translate("Ring menu:"))
+        self.isolate_shortcut = ShortcutField(ids.ISOLATE, self.form)
+        self.isolate_shortcut.add_to(form, translate("Isolate:"))
 
         form = self._group(translate("Profile"))
         form.addRow("", self._note(
@@ -389,6 +391,7 @@ class NyroUIPrefsGeneral(_Page):
         self.toggle_shortcut.load()
         self.search_shortcut.load()
         self.ring_shortcut.load()
+        self.isolate_shortcut.load()
 
     def saveSettings(self):  # noqa: N802 - FreeCAD API
         settings.set_theme(self.theme.currentData())
@@ -401,6 +404,7 @@ class NyroUIPrefsGeneral(_Page):
         self.toggle_shortcut.save()
         self.search_shortcut.save()
         self.ring_shortcut.save()
+        self.isolate_shortcut.save()
         _apply_later(self.enabled.isChecked())
 
     def _export_profile(self) -> None:
