@@ -950,16 +950,28 @@
       <translation>SVG-Bilder (*.svg)</translation>
     </message>
     <message>
-      <source>Changes nothing: probably points the wrong way</source>
-      <translation>Ändert nichts: zeigt wahrscheinlich in die falsche Richtung</translation>
-    </message>
-    <message>
       <source>The fillet or chamfer does not fit: size too large for the edge?</source>
       <translation>Verrundung oder Fase passt nicht: Größe zu groß für die Kante?</translation>
     </message>
     <message>
       <source>Cannot extrude: taper angle too steep for this length?</source>
       <translation>Extrusion nicht möglich: Schrägungswinkel zu steil für diese Länge?</translation>
+    </message>
+    <message>
+      <source>Changes nothing: probably points the wrong way</source>
+      <translation>Ändert nichts: zeigt wahrscheinlich in die falsche Richtung</translation>
+    </message>
+    <message>
+      <source>Changes nothing: the copies miss the part</source>
+      <translation>Ändert nichts: Die Kopien verfehlen das Teil</translation>
+    </message>
+    <message>
+      <source>Changes nothing: no faces or edges chosen, or a size of zero?</source>
+      <translation>Ändert nichts: keine Flächen oder Kanten gewählt, oder eine Größe von null?</translation>
+    </message>
+    <message>
+      <source>Changes nothing: the tool does not touch the base</source>
+      <translation>Ändert nichts: Das Werkzeug berührt die Basis nicht</translation>
     </message>
     <message>
       <source>Edit sketch</source>
