@@ -22,7 +22,8 @@ from .i18n import QT_TRANSLATE_NOOP, translate
 
 CAUSE, FOLLOW_UP = "cause", "follow_up"
 # Problems core/fixes.py can say more about. NO_EFFECT is no recompute error:
-# a pad or pocket at the tip of a body that changes nothing (wrong direction).
+# a feature of a body, or a Part cut, that changes nothing (wrong direction,
+# copies beside the part, nothing chosen, tool beside the base).
 ROUNDING_TOO_LARGE, OPEN_SKETCH, FORMULA, NO_EFFECT = "rounding", "open_sketch", "formula", "no_effect"
 CONSTRAINTS, LOST_REFERENCE = "constraints", "lost_reference"
 CELLS, MISSING_FILE, MISSING_INPUT, COMPOUND = "cells", "missing_file", "missing_input", "compound"
@@ -98,7 +99,12 @@ RULES = (
     (r"no suitable edges",
      QT_TRANSLATE_NOOP("NyroUI", "No edges chosen"), (EDIT, SHOW)),
 )
-NO_EFFECT_TEXT = QT_TRANSLATE_NOOP("NyroUI", "Changes nothing: probably points the wrong way")
+NO_EFFECT_TEXTS = {  # keys: the kinds of fixes.no_effect_kind()
+    "directed": QT_TRANSLATE_NOOP("NyroUI", "Changes nothing: probably points the wrong way"),
+    "copies": QT_TRANSLATE_NOOP("NyroUI", "Changes nothing: the copies miss the part"),
+    "dress_up": QT_TRANSLATE_NOOP("NyroUI", "Changes nothing: no faces or edges chosen, or a size of zero?"),
+    "cut": QT_TRANSLATE_NOOP("NyroUI", "Changes nothing: the tool does not touch the base"),
+}
 # OpenCascade often only says that it failed; for some types the reason is
 # usually the same: (pattern, types, plain text, actions), checked before RULES.
 ROUNDING = ("PartDesign::Fillet", "PartDesign::Chamfer", "Part::Fillet", "Part::Chamfer")
@@ -324,13 +330,17 @@ def _scan_document(doc, result: Report) -> None:
 
 
 def _scan_no_effect(doc, result: Report) -> None:
-    """The newest feature of each body (its tip) that changes nothing."""
+    """Features of bodies, and Part cuts, that change nothing."""
     from . import fixes
 
-    for body in doc.findObjects("PartDesign::Body"):
-        tip = body.Tip
-        if tip is not None and not _is_invalid(tip) and fixes.has_no_effect(tip):
-            result.problems.append(Problem(tip, "", translate(NO_EFFECT_TEXT), (EDIT, SHOW), kind=NO_EFFECT))
+    candidates = [o for body in doc.findObjects("PartDesign::Body") for o in body.Group]
+    candidates += doc.findObjects("Part::Cut")
+    for obj in candidates:
+        if _is_invalid(obj):
+            continue
+        kind = fixes.no_effect_kind(obj)
+        if kind:
+            result.problems.append(Problem(obj, "", translate(NO_EFFECT_TEXTS[kind]), (EDIT, SHOW), kind=NO_EFFECT))
 
 
 def _is_container(obj) -> bool:

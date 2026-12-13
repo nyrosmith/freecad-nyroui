@@ -241,6 +241,8 @@ class ErrorHints:
                 translate("Formula becomes: %s") % corrected)
 
     def _direction_fix(self, problem):
+        if not fixes.has_no_effect(problem.obj):  # not a pad, pocket, ...: no direction to reverse
+            return None
         if problem.key in self._reverse_failed:
             self._hud.add_separator()
             self._hud.add_text(translate("the other direction does not help either"))
