@@ -242,73 +242,15 @@ def s_error():
     App.ActiveDocument.recompute()
 
 
-FIX_SIZE = (900, 560)  # the error fix frames: pill and model, the same area every time
-
-
-def fix_frame(name):
-    center = mw.mapFromGlobal(view_center())
-    left = max(0, center.x() - FIX_SIZE[0] // 2)
-    shot(name, (left, ribbon_height(), FIX_SIZE[0], FIX_SIZE[1]))
-
-
-def error_button(prefix):
-    pill = next((w for w in mw.findChildren(QtWidgets.QFrame, "NyroUIHud") if w.isVisible() and w.y() < 200), None)
-    if pill is None:
-        return None
-    return next((b for b in pill.findChildren(QtWidgets.QToolButton)
-                 if b.isVisible() and b.text().startswith(prefix)), None)
-
-
 def s_error_shot():
+    # The error GIFs (fillet_fix.gif, error_fixes.gif) are recorded by tools/error_gif.py.
     shot("errors")
     shot("errors_zoom", (0, ribbon_height(), min(mw.width(), 1250), 300))
-    fix_frame("fix_1")
-    button = error_button("Use ")
-    if button is not None:
-        button.click()  # the largest radius that works
 
 
 def s_error_fixed():
-    fix_frame("fix_2")
     App.ActiveDocument.Fillet.Radius = 8
     App.ActiveDocument.recompute()
-
-
-def s_open_sketch():
-    # A slot whose outline stops 2.5 mm short: the pocket fails, the open ends are marked.
-    doc = App.ActiveDocument
-    body = doc.Body
-    sketch = doc.Sketch
-    slot = body.newObject("Sketcher::SketchObject", "SlotSketch")
-    slot.AttachmentSupport = sketch.AttachmentSupport
-    slot.MapMode = "FlatFace"
-    corners = [(30, 15), (50, 15), (50, 35), (30, 35), (30, 17.5)]
-    for a, b in zip(corners, corners[1:]):
-        slot.addGeometry(Part.LineSegment(App.Vector(*a, 0), App.Vector(*b, 0)))
-    pocket = body.newObject("PartDesign::Pocket", "Slot")
-    pocket.Profile = slot
-    pocket.Length = 4
-    doc.recompute()
-    # Shown for the picture: the part before the slot and the slot's outline.
-    doc.Pocket.Visibility = True
-    slot.Visibility = True
-
-
-def s_open_sketch_shot():
-    fix_frame("fix_3")
-    button = error_button("Close")
-    if button is not None:
-        button.click()
-
-
-def s_open_sketch_closed():
-    App.ActiveDocument.SlotSketch.Visibility = False
-    fix_frame("fix_4")
-    doc = App.ActiveDocument
-    for name in ("Slot", "SlotSketch"):
-        doc.removeObject(name)
-    doc.Body.Tip = doc.Pocket
-    doc.recompute()
 
 
 def s_parameters():
@@ -320,6 +262,10 @@ def s_parameters():
     params.Thickness, params.Corner, params.Spare = 14, 8, 3
     doc.Box.setExpression("Height", "Parameters.Thickness")
     doc.Fillet.setExpression("Radius", "Parameters.Corner")
+    import Sketcher
+    for index, name in ((0, "HoleLeft"), (1, "HoleRight")):  # named sketch dimensions show up too
+        doc.Sketch.addConstraint(Sketcher.Constraint("Diameter", index, 12))
+        doc.Sketch.renameConstraint(doc.Sketch.ConstraintCount - 1, name)
     doc.recompute()
     header = mw.findChild(QtWidgets.QWidget, "NyroUIPanelCardHeader")
     header.findChild(QtWidgets.QToolButton, "NyroUIPanelCardParams").click()
@@ -343,54 +289,6 @@ def s_parameters_shot():
     shot("parameters", (corner.x() - 760, corner.y() - 60, view.width() + 790, 420))
     header = mw.findChild(QtWidgets.QWidget, "NyroUIPanelCardHeader")
     next(b for b in header.findChildren(QtWidgets.QToolButton) if b.text() == "Data").click()
-
-
-def s_formula():
-    # A typo in a formula: the box height names "Thicknes".
-    App.ActiveDocument.Box.setExpression("Height", "Parameters.Thicknes")
-    App.ActiveDocument.recompute()
-
-
-def s_formula_shot():
-    fix_frame("fix_5")
-    button = error_button("Use ")
-    if button is not None:
-        button.click()
-
-
-def s_formula_fixed():
-    fix_frame("fix_6")
-    # A pocket from the base plane cuts into the air: it changes nothing.
-    doc = App.ActiveDocument
-    body = doc.Body
-    plane = next(o for o in body.Origin.OriginFeatures if o.Role == "XY_Plane")
-    sketch = body.newObject("Sketcher::SketchObject", "SlotSketch")
-    sketch.AttachmentSupport = [(plane, "")]
-    sketch.MapMode = "FlatFace"
-    corners = [(30, 15), (50, 15), (50, 35), (30, 35), (30, 15)]
-    for a, b in zip(corners, corners[1:]):
-        sketch.addGeometry(Part.LineSegment(App.Vector(*a, 0), App.Vector(*b, 0)))
-    pocket = body.newObject("PartDesign::Pocket", "Slot")
-    pocket.Profile = sketch
-    pocket.Length = 30  # once reversed, it cuts through the plate
-    doc.recompute()
-    sketch.Visibility = False
-
-
-def s_direction_shot():
-    fix_frame("fix_7")
-    button = error_button("Reverse")
-    if button is not None:
-        button.click()
-
-
-def s_direction_fixed():
-    fix_frame("fix_8")
-    doc = App.ActiveDocument
-    for name in ("Slot", "SlotSketch"):
-        doc.removeObject(name)
-    doc.Body.Tip = doc.Pocket
-    doc.recompute()
 
 
 def s_ribbon_edit():
@@ -425,9 +323,7 @@ def s_quit():
 STEPS = [s_setup, s_model, s_select, s_overview, s_ring, s_ring_shot, s_search, s_search_type, s_search_shot,
          s_sketch_fit, s_sketch, s_group_menu, s_group_edit_shot, s_rollback, s_rollback_shot, s_tree_search, s_tree_search_type,
          s_tree_search_shot, s_measure, s_measure_shot, s_error, s_error_shot, s_error_fixed,
-         s_open_sketch, s_open_sketch_shot, s_open_sketch_closed, s_parameters, s_parameters_edit,
-         s_parameters_shot, s_formula, s_formula_shot, s_formula_fixed, s_direction_shot, s_direction_fixed,
-         s_ribbon_edit, s_ribbon_edit_shot, s_ring_editor, s_quit]
+         s_parameters, s_parameters_edit, s_parameters_shot, s_ribbon_edit, s_ribbon_edit_shot, s_ring_editor, s_quit]
 
 
 def run(index=0):

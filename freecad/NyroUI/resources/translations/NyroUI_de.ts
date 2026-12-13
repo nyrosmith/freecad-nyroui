@@ -1188,12 +1188,12 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
       <translation>Ende der Historie dieses Körpers. Am Griff ziehen, um zurück- oder vorzurollen.</translation>
     </message>
     <message>
-      <source>Too large for its edges</source>
-      <translation>Zu groß für die Kanten</translation>
-    </message>
-    <message>
       <source>Sets the largest size that works for these edges</source>
       <translation>Setzt die größte Größe, die für diese Kanten funktioniert</translation>
+    </message>
+    <message>
+      <source>Too large for its edges</source>
+      <translation>Zu groß für die Kanten</translation>
     </message>
     <message>
       <source>1 open end</source>
@@ -1262,6 +1262,10 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
     <message>
       <source>works up to %s</source>
       <translation>geht bis %s</translation>
+    </message>
+    <message>
+      <source>Sets %s to %s, the largest size that works for these edges</source>
+      <translation>Setzt %s auf %s, die größte Größe, die für diese Kanten funktioniert</translation>
     </message>
     <message>
       <source>Use %s</source>

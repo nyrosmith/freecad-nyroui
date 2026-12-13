@@ -124,16 +124,56 @@ def _round_down(value: float) -> float:
     return max(MIN_SIZE, math.floor(value / step + 1e-9) * step)
 
 
+REFERENCE = re.compile(r"^\s*(?:<<([^>]+)>>|([A-Za-z_]\w*))\.([A-Za-z_]\w*)\s*$")
+
+
+def rounding_target(obj):
+    """Where the size of a fillet or chamfer is set: (object, property, cell).
+    Its own property, or the parameter its formula names ("Parameters.Corner",
+    a spreadsheet alias; cell is then the cell). None if a longer formula
+    drives it: there is no single value to change."""
+    prop = _size_property(obj)
+    if not prop:
+        return None
+    formula = dict(getattr(obj, "ExpressionEngine", ())).get(prop)
+    if not formula:
+        return obj, prop, ""
+    match = REFERENCE.match(formula)
+    if match is None:
+        return None
+    label, name, target_prop = match.groups()
+    doc = obj.Document
+    target = doc.getObject(name) if name else None
+    if target is None:
+        target = next(iter(doc.getObjectsByLabel(label or name)), None)
+    if target is None:
+        return None
+    if target.isDerivedFrom("Spreadsheet::Sheet"):
+        cell = target.getCellFromAlias(target_prop)
+        if not cell or str(target.getContents(cell)).startswith("="):
+            return None  # no such alias, or the cell holds a formula itself
+        return target, target_prop, cell
+    if target_prop not in target.PropertiesList or dict(target.ExpressionEngine).get(target_prop):
+        return None  # not there, or driven by a formula itself
+    return target, target_prop, ""
+
+
 def set_rounding(obj, size: float) -> None:
-    """Sets the size as one undo step and recomputes."""
+    """Sets the size, on the parameter that drives it if there is one, as one
+    undo step and recomputes."""
+    found = rounding_target(obj)
+    if found is None:
+        return
+    target, prop, cell = found
     doc = obj.Document
     doc.openTransaction(translate("Use the largest size"))
     try:
-        prop = _size_property(obj)
-        if prop == "Edges":
-            obj.Edges = [(edge[0], size, size) for edge in obj.Edges]
+        if cell:
+            target.set(cell, "%s mm" % repr(size))
+        elif prop == "Edges":
+            target.Edges = [(edge[0], size, size) for edge in target.Edges]
         else:
-            setattr(obj, prop, size)
+            setattr(target, prop, size)
     finally:
         doc.commitTransaction()
     doc.recompute()
