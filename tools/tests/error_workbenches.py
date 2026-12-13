@@ -42,13 +42,14 @@ EXPECTED={
     "Zoo_PartDesign": ["Too large for its edges", "not closed", "names something that does not exist", "Reference lost",
                        "redundant constraints", "contradict", "axis crosses the sketch", "hole centers",
                        "No face chosen", "zero or too small", "all closed, or all open", "Changes nothing", "after “Change Radius”",
-                       "several solids"],
+                       "several solids", "taper angle too steep", "not a flat face", "sections do not match",
+                       "draft: angle too large", "No mirror plane", "body is empty"],
     "Zoo_Part": ["zero or too small", "input is missing", "offset is too large", "all closed, or all open",
                  "at least two sections", "no path", "axis cross the profile", "Too large for its edges", "No edges chosen",
-                 "Reference lost"],
+                 "Reference lost", "is the profile closed", "at least two shapes"],
     "Zoo_Spreadsheet": ["Cells of the spreadsheet have errors", "Use width"],
     "Zoo_Draft": ["input is missing"],
-    "Zoo_Assembly": ["Face99 of Second no longer exists"],
+    "Zoo_Assembly": ["Face 99 of Second no longer exists"],
     "Zoo_Links": ["linked file cannot be found"],
 }
 s=[]

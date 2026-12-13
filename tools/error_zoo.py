@@ -10,12 +10,15 @@ the pill at the top of the 3D view steps through them (‹ ›):
   sketch, hole without centers, "up to face" without a face, pad of length
   zero, loft with an open section, a pocket into the air (changes nothing),
   a fillet broken by an undoable change ("after …"), a second solid in a
-  body that does not allow several, and a fillet too large through its
-  parameter (Parameters.Corner).
+  body that does not allow several, a fillet too large through its
+  parameter (Parameters.Corner), a taper angle too steep, a sketch attached
+  to an edge, a loft whose sections do not match, a draft angle too large, a
+  mirror without plane and a boolean without bodies.
 - Zoo_Part: box of length zero, cut without tool, offset too large, loft of a
   circle and a line, loft with one section, sweep without path, revolution
   through the axis, fillet too large, fillet without edges, sketch attached to
-  a face that does not exist.
+  a face that does not exist, an open sketch extruded as a solid, a fusion of
+  one shape.
 - Zoo_Spreadsheet: a formula with a misspelt alias, cells with errors (a
   misspelt alias first, then a division by zero).
 - Zoo_Draft: an array whose base was deleted.
@@ -182,6 +185,40 @@ def part_design():
     driven = doc.FilletByParameter.newObject("PartDesign::Fillet", "ParamFillet")
     driven.Base = (pad, ["Edge1", "Edge3"])
     driven.setExpression("Radius", "Parameters.Corner")
+
+    body = _body(doc, "TaperTooSteep", 15)
+    sketch = _sketch(body, "TaperSketch")
+    _rectangle(sketch, 0, 0, 10, 10)
+    tapered = _pad(body, "TaperPad", sketch, length=50)
+    tapered.TaperAngle = -40
+
+    _sketch_, pad = _box_pad(_body(doc, "SketchOnEdge", 16), "Q")
+    on_edge = doc.SketchOnEdge.newObject("Sketcher::SketchObject", "EdgeSketch")
+    on_edge.AttachmentSupport = [(pad, "Edge1")]
+    on_edge.MapMode = "FlatFace"
+
+    body = _body(doc, "LoftMismatch", 17)
+    bottom = _sketch(body, "MismatchBottom")
+    _rectangle(bottom, 0, 0, 10, 10)
+    top = _sketch(body, "MismatchTop", z=10)
+    _rectangle(top, 0, 0, 10, 10)
+    _rectangle(top, 20, 0, 5, 5)
+    mismatch = body.newObject("PartDesign::AdditiveLoft", "MismatchLoft")
+    mismatch.Profile = bottom
+    mismatch.Sections = [top]
+
+    _sketch_, pad = _box_pad(_body(doc, "DraftTooSteep", 18), "R")
+    draft_ = doc.DraftTooSteep.newObject("PartDesign::Draft", "SteepDraft")
+    draft_.Base = (pad, ["Face1", "Face2", "Face3", "Face4"])
+    draft_.NeutralPlane = (pad, ["Face5"])
+    draft_.Angle = 80
+
+    _sketch_, pad = _box_pad(_body(doc, "MirrorWithoutPlane", 19), "S")
+    doc.MirrorWithoutPlane.newObject("PartDesign::Mirrored", "PlanelessMirror").Originals = [pad]
+
+    body = _body(doc, "EmptyBoolean", 20)
+    _box_pad(body, "T")
+    body.newObject("PartDesign::Boolean", "BooleanWithoutBodies")
     doc.recompute()
     return doc
 
@@ -260,6 +297,21 @@ def part():
     sketch = doc.addObject("Sketcher::SketchObject", "SketchOnLostFace")
     sketch.AttachmentSupport = (support, ["Face99"])
     sketch.MapMode = "FlatFace"
+
+    corner = doc.addObject("Sketcher::SketchObject", "OpenCorner")
+    corner.Placement = App.Placement(V(10 * SPACING, 0, 0), App.Rotation())
+    corner.addGeometry(Part.LineSegment(V(0, 0, 0), V(10, 0, 0)))
+    corner.addGeometry(Part.LineSegment(V(10, 0, 0), V(10, 10, 0)))
+    corner.Visibility = False
+    extrusion = doc.addObject("Part::Extrusion", "ExtrudeOpenAsSolid")
+    extrusion.Base = corner
+    extrusion.Solid = True
+    extrusion.LengthFwd = 0
+
+    single = doc.addObject("Part::Box", "OnlyShape")
+    at(single, 11)
+    single.Visibility = False
+    doc.addObject("Part::MultiFuse", "FuseOfOne").Shapes = [single]
     doc.recompute()
     return doc
 
