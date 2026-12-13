@@ -9,12 +9,17 @@ SEARCH = "NyroUI_Search"
 CUSTOMIZE_RIBBON = "NyroUI_CustomizeRibbon"
 COPY_DIAGNOSTICS = "NyroUI_CopyDiagnostics"
 ISOLATE = "NyroUI_Isolate"
+SEND_TO_SLICER = "NyroUI_SendToSlicer"
 MENU = "NyroUI_Menu"  # the "Nyro UI" submenu in the Tools menu
 # Preferences: group name and page indices (order of prefs.page.PAGES).
 PREFS_GROUP = "Nyro UI"
 PREFS_PAGE_GENERAL = 0
 PREFS_PAGE_RIBBON = 1
 PREFS_PAGE_RING_MENU = 2
+PREFS_PAGE_SLICER = 3
+# Commands the user can switch off: command id -> setting (on by default).
+# Ribbon, ring menu and search leave a switched-off command out.
+OPTIONAL_COMMANDS = {SEND_TO_SLICER: "SendToSlicer"}
 DEFAULT_SHORTCUTS = {TOGGLE: "Ctrl+Shift+U", RING_MENU: "Shift+Space", SEARCH: "Ctrl+F", ISOLATE: "Shift+I"}
 
 # Classic toolbars every workbench shows (file, edit, view, ...). Automatic
