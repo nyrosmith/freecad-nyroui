@@ -9,6 +9,14 @@
   the unknown name and the closest existing one, and the corrected formula.
 - Pad, pocket, groove or revolution that changes nothing: try the other
   direction, keep it only if it helps.
+- Sketch constraints that conflict or are redundant: which ones; redundant
+  ones removed by a click.
+- Lost references: which property points at which edge or face that no
+  longer exists.
+- Spreadsheet cells with errors: which cells and why.
+- Link to an object in a file that cannot be found: which object and file;
+  linked again to the same object in a file the user picks.
+- Missing input: which of the usual input properties is empty.
 
 Everything is computed on request for the problem shown, never in a loop.
 """
@@ -219,6 +227,8 @@ def expression_fix(obj, message: str):
     doc = obj.Document
     owner = doc.getObject(owner_name) or next(iter(doc.getObjectsByLabel(owner_name)), None)
     candidates = list(owner.PropertiesList) if owner is not None else []
+    if owner is not None and owner.isDerivedFrom("Spreadsheet::Sheet"):
+        candidates += _aliases(owner)
     if owner is obj:  # the first name of the formula: an object of the document, or a property of obj
         candidates += [o.Name for o in doc.Objects]
     match = difflib.get_close_matches(unknown, candidates, n=1, cutoff=SIMILAR)
@@ -226,6 +236,13 @@ def expression_fix(obj, message: str):
     pattern = r"(?<![\w])%s(?![\w])" % re.escape(unknown)
     corrected = re.sub(pattern, suggestion, formula, count=1) if suggestion and formula else ""
     return prop, unknown, suggestion, corrected
+
+
+def _aliases(sheet) -> list:
+    try:
+        return [a for a in (sheet.getAlias(c) for c in sheet.getUsedCells()) if a]
+    except Exception:
+        return []
 
 
 def set_expression(obj, prop: str, formula: str) -> None:
@@ -272,3 +289,154 @@ def try_reversed(obj) -> bool:
         doc.recompute()
         return False
     return True
+
+
+# Sketch constraints --------------------------------------------------------------------------
+
+def constraint_text(sketch, number: int) -> str:
+    """'Distance 12 mm (#3)' for constraint number (1-based, as the solver reports)."""
+    try:
+        constraint = sketch.Constraints[number - 1]
+    except Exception:
+        return "#%d" % number
+    words = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", constraint.Type)
+    if constraint.Name:
+        words = "%s “%s”" % (words, constraint.Name)
+    elif constraint.Type in ("Distance", "DistanceX", "DistanceY", "Radius", "Diameter"):
+        words = "%s %s" % (words, length_text(constraint.Value))
+    elif constraint.Type == "Angle":
+        words = "%s %s" % (words, App.Units.Quantity(math.degrees(constraint.Value), App.Units.Angle).UserString)
+    return "%s (#%d)" % (words, number)
+
+
+def bad_constraints(sketch) -> tuple:
+    """(conflicting, redundant) constraint numbers, 1-based."""
+    try:
+        return list(sketch.ConflictingConstraints), list(sketch.RedundantConstraints)
+    except Exception:
+        return [], []
+
+
+def remove_redundant(sketch) -> None:
+    doc = sketch.Document
+    doc.openTransaction(translate("Remove redundant constraints"))
+    try:
+        sketch.autoRemoveRedundants()
+    finally:
+        doc.commitTransaction()
+    doc.recompute()
+
+
+# Lost references -----------------------------------------------------------------------------
+
+LINK_TYPES = ("App::PropertyLinkSub", "App::PropertyLinkSubList")
+
+
+def _pairs(value) -> list:
+    """(object, subname) pairs of a link-sub value."""
+    if not value:
+        return []
+    if isinstance(value, tuple) and value and not isinstance(value[0], tuple):
+        value = [value]
+    pairs = []
+    for linked, subs in value:
+        for sub in (subs if isinstance(subs, (list, tuple)) else [subs]):
+            pairs.append((linked, sub))
+    return pairs
+
+
+def _linked_elements(obj, prop: str) -> list:
+    try:
+        if obj.getTypeIdOfProperty(prop) not in LINK_TYPES:
+            return []
+        return _pairs(getattr(obj, prop))
+    except Exception:
+        return []  # a property that cannot be read links nothing we can check
+
+
+def missing_references(obj) -> list:
+    """[(property, linked object, element)] that no longer exist."""
+    missing = []
+    for prop in obj.PropertiesList:
+        for linked, sub in _linked_elements(obj, prop):
+            element = sub.split(".")[-1] if sub else ""
+            if not element or element.startswith(";") or linked is None:
+                continue
+            try:
+                linked.Shape.getElement(element)
+            except Exception:
+                missing.append((prop, linked, element))
+    return missing
+
+
+# Spreadsheet cells ---------------------------------------------------------------------------
+
+def cell_errors(sheet) -> list:
+    """[(cell, message)] of the cells whose value is an error, in sheet order."""
+    errors = []
+    try:
+        cells = sheet.getUsedCells()
+    except Exception:
+        return []
+    for cell in cells:
+        try:
+            value = sheet.get(cell)
+        except Exception as exc:
+            value = "ERR: %s" % exc
+        if isinstance(value, str) and value.startswith("ERR:"):
+            errors.append((cell, value[4:].strip().splitlines()[0] if value[4:].strip() else ""))
+    return sorted(errors, key=lambda e: _cell_order(e[0]))
+
+
+def _cell_order(cell: str) -> tuple:
+    match = re.match(r"([A-Z]+)(\d+)$", cell)
+    return (int(match.group(2)), len(match.group(1)), match.group(1)) if match else (0, 0, cell)
+
+
+# Links into missing files --------------------------------------------------------------------
+
+MISSING_FILE = re.compile(r"Object: (.+)\s*\n\s*File: (.+)")
+
+
+def missing_file(message: str):
+    """(object name, file name) of a link into a file that cannot be found, else None."""
+    match = MISSING_FILE.search(message)
+    return (match.group(1).strip(), match.group(2).strip()) if match else None
+
+
+def relink(obj, path: str, name: str) -> bool:
+    """Links `obj` to the object `name` in the file at `path` (opened if needed),
+    as one undo step. False if the file has no such object."""
+    target_doc = next((d for d in App.listDocuments().values() if d.FileName == path), None)
+    if target_doc is None:
+        target_doc = App.openDocument(path, hidden=True)
+    target = target_doc.getObject(name)
+    if target is None:
+        return False
+    doc = obj.Document
+    doc.openTransaction(translate("Link to the moved file"))
+    try:
+        obj.LinkedObject = target
+    finally:
+        doc.commitTransaction()
+    doc.recompute()
+    return True
+
+
+# Missing input -------------------------------------------------------------------------------
+
+# The properties features take their input from; empty ones are named.
+INPUT_PROPERTIES = ("Base", "Tool", "Profile", "Source", "Spine", "PathObject", "Sections", "Shapes",
+                    "Objects", "Originals", "LinkedObject")
+
+
+def empty_inputs(obj) -> list:
+    """Names of input properties of `obj` that are empty."""
+    empty = []
+    for prop in INPUT_PROPERTIES:
+        if prop not in obj.PropertiesList:
+            continue
+        value = getattr(obj, prop, None)
+        if value is None or value == [] or value == () or (isinstance(value, tuple) and value[0] is None):
+            empty.append(prop)
+    return empty

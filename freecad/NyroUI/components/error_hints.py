@@ -15,7 +15,14 @@ after the pill is shown), or the open ends of a sketch, marked in the 3D view,
 with a button that closes the gaps; for a formula with an unknown name the
 property, the name and the closest existing one, with a button that corrects
 it; for a pad or pocket that changes nothing, a button that tries the other
-direction.
+direction; for sketch constraints, which ones conflict or are redundant
+(selected when the sketch opens, redundant ones removed by a click); for a
+lost reference, which edge or face is gone and a button to choose a new one;
+for spreadsheet cells with errors, the first cells and why, and a button that
+opens the sheet at the first one; for a link into a file that cannot be found,
+the file and a button to pick it; for a missing input, which one is empty.
+A problem that appeared right after an undo step says so ("after …") and
+offers to undo it.
 """
 
 import FreeCAD as App
@@ -127,14 +134,31 @@ class ErrorHints:
             fix = self._formula_fix(problem)
         elif problem.kind == problems.NO_EFFECT:
             fix = self._direction_fix(problem)
+        elif problem.kind == problems.CONSTRAINTS:
+            fix = self._constraint_fix(problem)
+        elif problem.kind == problems.LOST_REFERENCE:
+            fix = self._reference_fix(problem)
+        elif problem.kind == problems.CELLS:
+            fix = self._cells_fix(problem)
+        elif problem.kind == problems.MISSING_FILE:
+            fix = self._file_fix(problem)
+        elif problem.kind == problems.MISSING_INPUT:
+            fix = self._input_fix(problem)
+        undo = self._undo_info(problem)
         if problem.follow_ups:
             hud.add_separator()
             label = hud.add_text(translate("%d follow-up errors") % len(problem.follow_ups)
                                  if len(problem.follow_ups) != 1 else translate("1 follow-up error"))
             label.setObjectName("NyroUIHudLabel")
             label.setToolTip(translate("Fail only because of this one:") + "\n" + "\n".join(problem.follow_ups))
+        if undo is not None:
+            hud.add_separator()
+            hud.add_label(translate("after “%s”") % _escape(undo))
         if fix is not None:
             hud.add_button(fix[0], fix[1], fix[2], primary=True)
+        if undo is not None:
+            hud.add_button(translate("Undo"), lambda d=problem.obj.Document: _undo(d),
+                           translate("Undoes “%s”") % undo)
         for i, action in enumerate(problem.actions):
             hud.add_button(translate(problems.ACTION_LABELS[action]),
                            lambda a=action, o=problem.obj: self._run(a, o), primary=fix is None and i == 0)
@@ -217,6 +241,77 @@ class ErrorHints:
             self._reverse_failed.add(problem.key)
             self._refresh()
 
+    def _undo_info(self, problem):
+        """The undo step after which the problem appeared, if it is still the newest one."""
+        doc = problem.obj.Document
+        try:
+            newest = problems.undo_top(doc)[1]
+        except Exception:
+            return None
+        return problem.since if problem.since and problem.since == newest else None
+
+    def _constraint_fix(self, problem):
+        sketch = problems.sketch_of(problem.obj)
+        conflicting, redundant = fixes.bad_constraints(sketch)
+        if not conflicting and not redundant:
+            return None
+        self._hud.add_separator()
+        if conflicting:
+            names = [fixes.constraint_text(sketch, n) for n in conflicting]
+            self._hud.add_text(translate("in conflict: %s") % _escape(", ".join(names[:3])),
+                               "\n".join(names))
+            return None
+        names = [fixes.constraint_text(sketch, n) for n in redundant]
+        self._hud.add_text(translate("redundant: %s") % _escape(", ".join(names[:3])), "\n".join(names))
+        return (translate("Remove redundant"), lambda s=sketch: fixes.remove_redundant(s),
+                translate("Removes the constraints the sketch already has in other form"))
+
+    def _reference_fix(self, problem):
+        missing = fixes.missing_references(problem.obj)
+        if not missing:
+            return None
+        prop, linked, element = missing[0]
+        self._hud.add_separator()
+        text = translate("%s of %s no longer exists") % (element, _escape(linked.Label))
+        if len(missing) > 1:
+            text += " " + translate("(+%d more)") % (len(missing) - 1)
+        self._hud.add_text(text, "\n".join("%s: %s.%s" % (p, o.Label, e) for p, o, e in missing))
+        return (translate("Choose new reference"), lambda o=problem.obj, p=prop: _choose_reference(o, p),
+                translate("Opens the feature to pick the edge or face again"))
+
+    def _cells_fix(self, problem):
+        errors = fixes.cell_errors(problem.obj)
+        if not errors:
+            return None
+        self._hud.add_separator()
+        cell, reason = errors[0]
+        text = "%s: %s" % (cell, _escape(reason))
+        if len(errors) > 1:
+            text += " " + translate("(+%d more)") % (len(errors) - 1)
+        self._hud.add_text(text, "\n".join("%s: %s" % e for e in errors))
+        return (translate("Go to %s") % cell, lambda o=problem.obj, c=cell: _go_to_cell(o, c),
+                translate("Opens the spreadsheet at this cell"))
+
+    def _file_fix(self, problem):
+        found = fixes.missing_file(problem.message)
+        if found is None:
+            return None
+        name, file_name = found
+        self._hud.add_separator()
+        self._hud.add_text(translate("“%s” not found") % _escape(file_name),
+                           translate("Links to %s in %s") % (name, file_name))
+        if "LinkedObject" not in problem.obj.PropertiesList:
+            return None
+        return (translate("Find file…"), lambda o=problem.obj, n=name, f=file_name: _find_file(o, n, f),
+                translate("Pick the moved or renamed file; the link keeps pointing at %s") % name)
+
+    def _input_fix(self, problem):
+        empty = fixes.empty_inputs(problem.obj)
+        if empty:
+            self._hud.add_separator()
+            self._hud.add_text(translate("%s is empty") % ", ".join(empty))
+        return None
+
     def _step(self, delta: int) -> None:
         if self._shown:
             self._index = (self._index + delta) % len(self._shown)
@@ -237,8 +332,65 @@ class ErrorHints:
             target = problems.sketch_of(obj) if action == problems.EDIT_SKETCH else obj
             Gui.Selection.clearSelection()
             Gui.getDocument(target.Document.Name).setEdit(target.Name)
+            if action == problems.EDIT_SKETCH:
+                conflicting, redundant = fixes.bad_constraints(target)
+                if conflicting or redundant:
+                    # Selected in the open sketch, so they are easy to find.
+                    QtCore.QTimer.singleShot(0, lambda: _select_constraints(target, conflicting or redundant))
         except Exception as exc:
             App.Console.PrintWarning("Nyro UI: %s failed for %s: %s\n" % (action, obj.Name, exc))
+
+
+def _undo(doc) -> None:
+    doc.undo()
+    doc.recompute()
+
+
+def _select_constraints(sketch, numbers: list) -> None:
+    for number in numbers:
+        Gui.Selection.addSelection(sketch.Document.Name, sketch.Name, "Constraint%d" % number)
+
+
+def _choose_reference(obj, prop: str) -> None:
+    """Attachment: the attachment editor; otherwise the feature's own task panel."""
+    Gui.Selection.clearSelection()
+    try:
+        if prop == "AttachmentSupport":
+            Gui.Selection.addSelection(obj.Document.Name, obj.Name)
+            Gui.runCommand("Part_EditAttachment")
+        else:
+            Gui.getDocument(obj.Document.Name).setEdit(obj.Name)
+    except Exception as exc:
+        App.Console.PrintWarning("Nyro UI: cannot open %s: %s\n" % (obj.Name, exc))
+
+
+def _go_to_cell(sheet, cell: str) -> None:
+    try:
+        Gui.getDocument(sheet.Document.Name).setEdit(sheet.Name)
+        view = Gui.getDocument(sheet.Document.Name).ActiveView
+        if hasattr(view, "setCurrentIndex"):
+            view.setCurrentIndex(cell)
+    except Exception as exc:
+        App.Console.PrintWarning("Nyro UI: cannot open %s at %s: %s\n" % (sheet.Name, cell, exc))
+
+
+def _find_file(obj, name: str, file_name: str) -> None:
+    import os
+
+    from PySide import QtWidgets
+
+    folder = os.path.dirname(obj.Document.FileName or "")
+    path, _filter = QtWidgets.QFileDialog.getOpenFileName(
+        mainwindow.main_window(), translate("Where is “%s”?") % file_name, folder,
+        translate("FreeCAD documents") + " (*.FCStd)")
+    if not path:
+        return
+    try:
+        if not fixes.relink(obj, path, name):
+            QtWidgets.QMessageBox.information(mainwindow.main_window(), "Nyro UI",
+                                              translate("%s contains no object %s.") % (os.path.basename(path), name))
+    except Exception as exc:
+        App.Console.PrintWarning("Nyro UI: cannot link %s to %s: %s\n" % (obj.Name, path, exc))
 
 
 def _show(obj) -> None:

@@ -84,9 +84,11 @@ class Picked:
             if entry.SubElementNames:
                 for sub in entry.SubElementNames:
                     shape = _shape(part, entry.Object, sub, True)
-                    if shape is not None and shape.ShapeType in ("Vertex", "Edge", "Face"):
+                    if shape is None or shape.isNull():
+                        continue  # e.g. a sketch constraint: no geometry
+                    if shape.ShapeType in ("Vertex", "Edge", "Face"):
                         picked.elements.append(shape)
-                    elif shape is not None and not shape.isNull():
+                    else:
                         picked.objects.append(shape)  # a sub-object, e.g. the Pad picked through its Body
             else:
                 shape = _shape(part, entry.Object, "", False)
