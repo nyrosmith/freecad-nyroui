@@ -13,8 +13,13 @@ Built on FreeCAD's own theme mechanism instead of replacing it:
 
 Every parameter change goes through ParamChanges and is undone exactly on
 deactivation, which also makes FreeCAD reload the original theme.
+
+Sketches follow the sketcher color parameters by setting their view
+properties, which marks their documents as modified. Documents without
+unsaved changes before are marked unmodified again.
 """
 
+import contextlib
 import hashlib
 import json
 import os
@@ -23,6 +28,7 @@ import re
 import xml.etree.ElementTree as ET  # nosec B405
 
 import FreeCAD as App
+import FreeCADGui as Gui
 
 from ...core import palette, paths, settings
 from ...core.params import ParamChanges
@@ -92,6 +98,10 @@ class Theme:
         self._changes = ParamChanges(ABSENT_DEFAULTS)
 
     def activate(self) -> None:
+        with _documents_kept_saved():
+            self._activate()
+
+    def _activate(self) -> None:
         variant = resolve_variant(settings.theme())
         if not variant:
             return
@@ -117,7 +127,8 @@ class Theme:
         self._changes.set(MAIN_WINDOW, "String", "StyleSheet", stylesheet)
 
     def deactivate(self) -> None:
-        self._changes.restore()
+        with _documents_kept_saved():
+            self._changes.restore()
 
     # Files -----------------------------------------------------------------------
 
@@ -188,6 +199,21 @@ class Theme:
             value = _pack_value(kind, element)
             if value is not None:
                 self._changes.set(group_path, kind, element.get("Name"), value)
+
+
+@contextlib.contextmanager
+def _documents_kept_saved():
+    """Documents without unsaved changes stay so, whatever the block changes in their view properties."""
+    saved = [Gui.getDocument(name) for name in App.listDocuments()]
+    saved = [document for document in saved if document is not None and not document.Modified]
+    try:
+        yield
+    finally:
+        for document in saved:
+            try:
+                document.Modified = False
+            except Exception as exc:  # closed meanwhile
+                App.Console.PrintLog("Nyro UI: theme: document state not kept: %s\n" % exc)
 
 
 def _walk(group, prefix: str):

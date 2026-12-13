@@ -202,6 +202,10 @@
           "title": "Export",
           "items": [
             {
+              "command": "NyroUI_SendToSlicer",
+              "size": "large"
+            },
+            {
               "command": "Std_Export",
               "size": "large"
             }

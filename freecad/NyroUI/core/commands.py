@@ -14,7 +14,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui
 
-from . import mainwindow
+from . import mainwindow, settings
 
 _loading = False
 _fallback_actions = {}
@@ -97,10 +97,10 @@ def actions(command_id: str) -> list:
     """QActions for a command: one for plain commands, several for group commands.
 
     Returns an empty list if the command does not exist (e.g. its workbench
-    is not installed).
+    is not installed) or the user switched it off.
     """
     command = Gui.Command.get(command_id)
-    if command is None:
+    if command is None or not settings.command_enabled(command_id):
         return []
     found = [a for a in command.getAction() if isinstance(a, QtGui.QAction)]
     if found:
@@ -227,7 +227,7 @@ def description(action) -> str:
     if tip:
         return tip
     tip = action.toolTip()
-    if QtCore.Qt.mightBeRichText(tip):
+    if QtGui.Qt.mightBeRichText(tip):
         document = QtGui.QTextDocument()
         document.setHtml(tip)
         return document.toPlainText().strip()

@@ -306,20 +306,57 @@ def set_expression(obj, prop: str, formula: str) -> None:
 # Features that change nothing ---------------------------------------------------------------
 
 DIRECTED_TYPES = ("PartDesign::Pad", "PartDesign::Pocket", "PartDesign::Revolution", "PartDesign::Groove")
+# What a feature that changes nothing probably got wrong.
+DIRECTED, COPIES, DRESS_UP, CUT = "directed", "copies", "dress_up", "cut"
 SAME_VOLUME = 1e-7  # relative
+_volumes = {}  # shape hash -> volume; a recompute makes new shapes, so entries never go stale
+
+
+def _volume(shape):
+    """Volume of a shape, computed once per shape (the scan runs after every recompute)."""
+    key = shape.hashCode()
+    if key not in _volumes:
+        if len(_volumes) > 5000:
+            _volumes.clear()
+        _volumes[key] = shape.Volume
+    return _volumes[key]
+
+
+def _same_volume(base, obj) -> bool:
+    try:
+        if base is None or base.Shape.isNull() or obj.Shape.isNull():
+            return False
+        before, after = _volume(base.Shape), _volume(obj.Shape)
+    except Exception:
+        return False
+    return before > 0 and abs(after - before) <= before * SAME_VOLUME
+
+
+def no_effect_kind(obj) -> str:
+    """DIRECTED, COPIES, DRESS_UP or CUT if the feature's result is the same as
+    its base, else "". Only for features that are meant to change the part."""
+    if getattr(obj, "Suppressed", False):
+        return ""
+    try:
+        if obj.TypeId in DIRECTED_TYPES:
+            kind = DIRECTED
+        elif obj.isDerivedFrom("PartDesign::Transformed") and getattr(obj, "Originals", None):
+            kind = COPIES
+        elif obj.isDerivedFrom("PartDesign::DressUp"):
+            kind = DRESS_UP
+        elif obj.TypeId == "Part::Cut" and obj.Tool is not None:
+            return CUT if _same_volume(obj.Base, obj) else ""
+        else:
+            return ""
+    except Exception:
+        return ""
+    return kind if _same_volume(getattr(obj, "BaseFeature", None), obj) else ""
 
 
 def has_no_effect(obj) -> bool:
     """True for a pad, pocket, revolution or groove whose result is the same
     as its base: it probably points the wrong way."""
-    if obj.TypeId not in DIRECTED_TYPES:
-        return False
-    base = getattr(obj, "BaseFeature", None)
-    try:
-        before, after = base.Shape.Volume, obj.Shape.Volume
-    except Exception:
-        return False
-    return base is not None and before > 0 and abs(after - before) <= before * SAME_VOLUME
+    return no_effect_kind(obj) == DIRECTED
 
 
 def try_reversed(obj) -> bool:

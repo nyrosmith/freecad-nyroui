@@ -106,6 +106,10 @@
           "slot": 3
         },
         {
+          "command": "NyroUI_Isolate",
+          "slot": 4
+        },
+        {
           "command": "Std_ToggleVisibility",
           "slot": 5
         },
@@ -195,12 +199,16 @@
           "slot": 1
         },
         {
-          "command": "Std_ViewFitSelection",
+          "command": "NyroUI_Isolate",
           "slot": 2
         },
         {
           "command": "Std_Placement",
           "slot": 3
+        },
+        {
+          "command": "NyroUI_SendToSlicer",
+          "slot": 4
         },
         {
           "command": "Std_SetAppearance",
@@ -260,6 +268,10 @@
         {
           "command": "Std_ToggleVisibility",
           "slot": 3
+        },
+        {
+          "command": "NyroUI_Isolate",
+          "slot": 4
         },
         {
           "command": "Std_ViewFitSelection",
@@ -336,6 +348,10 @@
         {
           "command": "PartDesign_Fillet",
           "slot": 0
+        },
+        {
+          "command": "NyroUI_Isolate",
+          "slot": 1
         },
         {
           "command": "PartDesign_Chamfer",
@@ -622,6 +638,10 @@
           "slot": 1
         },
         {
+          "command": "NyroUI_Isolate",
+          "slot": 2
+        },
+        {
           "command": "Part_CompOffset",
           "slot": 3
         },
@@ -654,6 +674,10 @@
         {
           "command": "Part_Fillet",
           "slot": 0
+        },
+        {
+          "command": "NyroUI_Isolate",
+          "slot": 1
         },
         {
           "command": "Part_Chamfer",
@@ -1076,6 +1100,10 @@
           "slot": 0
         },
         {
+          "command": "NyroUI_Isolate",
+          "slot": 1
+        },
+        {
           "command": "Std_AlignToSelection",
           "slot": 2
         },
@@ -1100,6 +1128,10 @@
         {
           "command": "Std_Measure",
           "slot": 0
+        },
+        {
+          "command": "NyroUI_Isolate",
+          "slot": 1
         },
         {
           "command": "Std_ViewFitSelection",
@@ -1147,7 +1179,7 @@
           "slot": 0
         },
         {
-          "command": "Std_ViewFitSelection",
+          "command": "NyroUI_Isolate",
           "slot": 1
         },
         {
@@ -1157,6 +1189,10 @@
         {
           "command": "Std_SetAppearance",
           "slot": 3
+        },
+        {
+          "command": "NyroUI_SendToSlicer",
+          "slot": 4
         },
         {
           "command": "Std_Export",

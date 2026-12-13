@@ -24,7 +24,8 @@ mw = Gui.getMainWindow()
 # Images the docs actually use; other shots are skipped so no unused files pile up.
 USED = {
     "dark": {"overview", "ribbon", "ring_zoom", "search_zoom", "edit_group_menu", "edit_group", "rollback",
-             "tree_search", "selection_info", "errors_zoom", "parameters", "ribbon_edit", "ring_editor"},
+             "tree_search", "selection_info", "errors_zoom", "parameters", "ribbon_edit", "ring_editor",
+             "isolate", "slicer"},
     "light": {"overview"},
 }
 
@@ -270,6 +271,52 @@ def s_error_fixed():
     App.ActiveDocument.recompute()
 
 
+def s_isolate():
+    # A feature: its body see-through, the volume the pocket removes in red. Through all would
+    # draw that volume far beyond the part, so the pocket gets the plate's depth for the picture.
+    doc = App.ActiveDocument
+    doc.Pocket.Type, doc.Pocket.Length = "Length", 14
+    doc.recompute()
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(App.ActiveDocument.Pocket)
+    Gui.runCommand("NyroUI_Isolate")
+    Gui.Selection.clearSelection()
+
+
+def s_isolate_shot():
+    view = mw.centralWidget()
+    corner = view.mapToGlobal(QtCore.QPoint(0, 0))
+    pill = [w for w in mw.findChildren(QtWidgets.QFrame, "NyroUIHud") if w.isVisible()]
+    bottom = pill[0].mapToGlobal(QtCore.QPoint(0, pill[0].height())).y() + 16 if pill else view.height()
+    shot("isolate", (corner.x(), corner.y(), view.width(), bottom - corner.y()))
+    Gui.runCommand("NyroUI_Isolate")
+    App.ActiveDocument.Pocket.Type = "ThroughAll"
+    App.ActiveDocument.recompute()
+
+
+def s_slicer():
+    from freecad.NyroUI import slicer, slicer_dialog
+    # Fixed entries, so the picture does not depend on what is installed on this machine.
+    slicer.store([slicer.Slicer("PrusaSlicer", ["prusa-slicer"]), slicer.Slicer("OrcaSlicer", ["orca-slicer"]),
+                  slicer.Slicer("Bambu Studio", ["bambu-studio"]), slicer.Slicer("UltiMaker Cura", ["cura"])])
+    from freecad.NyroUI.core import settings
+    settings.set_slicer_folder(os.path.expanduser("~/3D prints"))  # shown in the card, not written
+    doc = App.ActiveDocument
+    objects = slicer.objects_to_send(doc, [doc.Body])
+    card = slicer_dialog.SendCard(mw, objects, [], False)
+    card.place_near(view_center())
+    card.show()
+    global slicer_card
+    slicer_card = card
+
+
+def s_slicer_shot():
+    card = slicer_card
+    corner = card.mapToGlobal(QtCore.QPoint(0, 0))
+    shot("slicer", (corner.x(), corner.y(), card.width(), card.height()))
+    card.reject()
+
+
 def s_parameters():
     doc = App.ActiveDocument
     params = doc.addObject("App::VarSet", "Parameters")
@@ -343,6 +390,7 @@ def s_quit():
 STEPS = [s_setup, s_model, s_select, s_overview, s_ring, s_ring_shot, s_search, s_search_type, s_search_shot,
          s_sketch_fit, s_sketch, s_group_menu, s_group_edit_shot, s_rollback, s_rollback_shot, s_tree_search, s_tree_search_type,
          s_tree_search_shot, s_measure, s_measure_shot, s_error, s_error_shot, s_error_fixed,
+         s_isolate, s_isolate_shot, s_slicer, s_slicer_shot,
          s_parameters, s_parameters_edit, s_parameters_shot, s_ribbon_edit, s_ribbon_edit_shot, s_ring_editor, s_quit]
 
 

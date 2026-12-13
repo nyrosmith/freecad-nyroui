@@ -446,7 +446,7 @@ class RingEditor(QtWidgets.QDialog):
             text = translate("%s has no rings of its own: this ring is made from its toolbars "
                              "and follows them.") % title
             if model.automatic_shortened(self._workbench_toolbars(scope)):
-                text += " " + translate("Not everything fits: some toolbars or commands are left out.")
+                text += " " + translate("Not everything fits: some commands are left out.")
             return text
         return translate("%s has no ring of its own for this situation; “%s” opens here.") % (
             title, self._path(opened, scope))

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 – 2026-12-13
+
+- Isolate: shows only the selection; faces and features are shown with their body see-through
+- Open in slicer: exports the selection and opens it in a slicer, a card with slicer tiles and the format to use, a *Slicer* preferences page; respects isolation; the commands can be hidden
+- More features that change nothing are explained: anywhere in a body, patterns whose copies miss the part, fillets or chamfers without edges, cuts without a base
+- Ring menu: tools of a workbench that do not fit on its automatic ring go into a *More* fan instead of being left out
+- Fixed: ribbon group titles were clipped when a tab is crowded; they are now shortened with "…"
+- Fixed: toolbars were lost after a workbench switch
+- Fixed: the theme marked open documents as modified
+- Fixed: pills over the 3D view were deleted together with their view
+- Fixed: commands with a formatted tooltip and no status tip had no description in search and tooltips (an error was raised)
+
 ## 1.5.2 – 2026-12-13
 
 - Fixed: a lost reference was named with FreeCAD's internal marker ("?Edge14"); it now reads "Edge 14 of Pocket"

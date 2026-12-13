@@ -36,7 +36,7 @@ from PySide import QtCore
 
 from ..core import context, fixes, mainwindow, palette, problems
 from ..core.i18n import QT_TRANSLATE_NOOP, translate
-from .hud import TOP, Hud, error_color
+from .hud import TOP, Hud, alive, error_color
 from .view_markers import Markers
 
 WARNING = "⚠"
@@ -91,7 +91,8 @@ class ErrorHints:
         self._view_connection = None
         self._markers.clear()
         if self._hud is not None:
-            self._hud.stop()
+            if alive(self._hud):
+                self._hud.stop()
             self._hud = None
 
     # Content -----------------------------------------------------------------------------
@@ -103,6 +104,8 @@ class ErrorHints:
     def _refresh(self) -> None:
         if self._hud is None:
             return
+        if not alive(self._hud):
+            self._hud = Hud(TOP, tone="error")
         found = self._current_problems()
         keys = frozenset(p.key for p in found)
         if keys != self._dismissed:
@@ -241,6 +244,8 @@ class ErrorHints:
                 translate("Formula becomes: %s") % corrected)
 
     def _direction_fix(self, problem):
+        if not fixes.has_no_effect(problem.obj):  # not a pad, pocket, ...: no direction to reverse
+            return None
         if problem.key in self._reverse_failed:
             self._hud.add_separator()
             self._hud.add_text(translate("the other direction does not help either"))

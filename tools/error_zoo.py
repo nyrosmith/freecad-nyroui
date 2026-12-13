@@ -13,12 +13,14 @@ the pill at the top of the 3D view steps through them (‹ ›):
   body that does not allow several, a fillet too large through its
   parameter (Parameters.Corner), a taper angle too steep, a sketch attached
   to an edge, a loft whose sections do not match, a draft angle too large, a
-  mirror without plane and a boolean without bodies.
+  mirror without plane, a boolean without bodies, a pocket into the air
+  with a pad after it, a pattern whose copies miss the part and a thickness
+  without faces (the last three change nothing).
 - Zoo_Part: box of length zero, cut without tool, offset too large, loft of a
   circle and a line, loft with one section, sweep without path, revolution
   through the axis, fillet too large, fillet without edges, sketch attached to
   a face that does not exist, an open sketch extruded as a solid, a fusion of
-  one shape.
+  one shape, a cut whose tool misses the base (changes nothing).
 - Zoo_Spreadsheet: a formula with a misspelt alias, cells with errors (a
   misspelt alias first, then a division by zero).
 - Zoo_Draft: an array whose base was deleted.
@@ -219,6 +221,34 @@ def part_design():
     body = _body(doc, "EmptyBoolean", 20)
     _box_pad(body, "T")
     body.newObject("PartDesign::Boolean", "BooleanWithoutBodies")
+
+    body = _body(doc, "EarlierAirPocket", 21)
+    _box_pad(body, "U")
+    sketch = _sketch(body, "EarlierAirSketch", z=10)
+    _circle(sketch, 10, 10, 3)
+    earlier = body.newObject("PartDesign::Pocket", "AirPocketBeforePad")
+    earlier.Profile = sketch
+    earlier.Length = 3
+    earlier.Reversed = True
+    later = _sketch(body, "LaterSketch", z=10)
+    _circle(later, 30, 10, 3)
+    _pad(body, "LaterPad", later, length=3)
+
+    body = _body(doc, "PatternBeside", 22)
+    _box_pad(body, "W")
+    sketch = _sketch(body, "BesideSketch", z=10)
+    _circle(sketch, 5, 10, 3)
+    hole = body.newObject("PartDesign::Pocket", "PatternedPocket")
+    hole.Profile = sketch
+    hole.Length = 5
+    pattern = body.newObject("PartDesign::LinearPattern", "PatternBesidePart")
+    pattern.Originals = [hole]
+    pattern.Direction = (sketch, ["H_Axis"])
+    pattern.Length = 200
+    pattern.Occurrences = 3
+
+    _sketch_, pad = _box_pad(_body(doc, "ThicknessWithoutFaces", 23), "X")
+    doc.ThicknessWithoutFaces.newObject("PartDesign::Thickness", "FacelessThickness").Base = (pad, [])
     doc.recompute()
     return doc
 
@@ -312,6 +342,16 @@ def part():
     at(single, 11)
     single.Visibility = False
     doc.addObject("Part::MultiFuse", "FuseOfOne").Shapes = [single]
+
+    block = doc.addObject("Part::Box", "CutBase")
+    at(block, 12)
+    block.Visibility = False
+    beside = doc.addObject("Part::Cylinder", "CutToolBeside")
+    beside.Placement = App.Placement(V(12 * SPACING + 30, 0, 0), App.Rotation())
+    beside.Visibility = False
+    cut = doc.addObject("Part::Cut", "CutBesideBase")
+    cut.Base = block
+    cut.Tool = beside
     doc.recompute()
     return doc
 

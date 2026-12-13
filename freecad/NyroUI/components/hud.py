@@ -16,6 +16,7 @@ from ..core.i18n import translate
 BOTTOM, TOP = "bottom", "top"
 EDGE_GAP = 14  # distance to the view's edge
 HEIGHT = 30
+ROW_GAP = 8  # between two pills at the same edge
 FONT_SCALE = 0.92  # as the model tree and the card
 COPIED_MS = 900
 
@@ -49,14 +50,27 @@ class _Value(QtWidgets.QToolButton):
             pass  # the pill was rebuilt meanwhile
 
 
+def alive(hud) -> bool:
+    """False once Qt deleted the pill: it is a child of the 3D view it was
+    shown over and goes with it when that document is closed."""
+    try:
+        hud.isVisible()
+    except RuntimeError:
+        return False
+    return True
+
+
 class Hud(QtWidgets.QFrame):
     """One pill. Build its content with clear() and add_*(), then show_over()
     the active 3D view; hide() removes it from sight."""
 
-    def __init__(self, edge: str = BOTTOM, tone: str = "normal"):
+    def __init__(self, edge: str = BOTTOM, tone: str = "normal", row: int = 0):
+        """row: 1 places the pill one pill further from the edge, so it can sit
+        next to the pill of row 0 at the same edge."""
         super().__init__(None)
         self.setObjectName("NyroUIHud")
         self._edge = edge
+        self._row = row
         self._tone = tone
         self._view = None
         layout = QtWidgets.QHBoxLayout(self)
@@ -164,7 +178,8 @@ class Hud(QtWidgets.QFrame):
             return
         width = min(self.sizeHint().width(), max(80, view.width() - 2 * EDGE_GAP))
         x = (view.width() - width) // 2
-        y = EDGE_GAP if self._edge == TOP else view.height() - HEIGHT - EDGE_GAP
+        offset = EDGE_GAP + self._row * (HEIGHT + ROW_GAP)
+        y = offset if self._edge == TOP else view.height() - HEIGHT - offset
         self.setGeometry(x, y, width, HEIGHT)
 
     def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
