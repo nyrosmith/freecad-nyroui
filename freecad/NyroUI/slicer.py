@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Send to slicer, without widgets: finding slicers, exporting, launching.
+"""Open in slicer, without widgets: finding slicers, exporting, launching.
 
 A slicer is stored as a name and a command line prefix; the exported file is
 appended as the last argument. Slicers accept models only as files given on

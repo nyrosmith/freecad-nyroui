@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Send to slicer: the card and the flow around it (recompute, export,
+"""Open in slicer: the card and the flow around it (recompute, export,
 launch, confirmation). Works with and without Nyro UI switched on.
 
 The card is a frameless, rounded window near the mouse pointer: what is sent
@@ -14,7 +14,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import slicer
+from . import mode, slicer
 from .core import mainwindow, palette, settings
 from .core.i18n import translate
 
@@ -110,13 +110,13 @@ class _Tile(QtWidgets.QToolButton):
 
 
 class SendCard(QtWidgets.QDialog):
-    def __init__(self, parent, objects: list, failed: list, unsaved: bool):
+    def __init__(self, parent, objects: list, failed: list, unsaved: bool, isolated: bool = False):
         super().__init__(parent)
         self.setObjectName("NyroUISlicerCard")
         self.setWindowFlags(QtCore.Qt.WindowType.Dialog | QtCore.Qt.WindowType.FramelessWindowHint
                             | QtCore.Qt.WindowType.NoDropShadowWindowHint)
         self.setAttribute(QtCore.Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.setWindowTitle(translate("Send to slicer"))
+        self.setWindowTitle(translate("Open in slicer"))
         self._slicers = slicer.configured()
         self._folder = settings.slicer_folder()
         self._colors = palette.current()
@@ -126,7 +126,7 @@ class SendCard(QtWidgets.QDialog):
         outer.setSpacing(0)
 
         header = QtWidgets.QHBoxLayout()
-        title = QtWidgets.QLabel(translate("Send to slicer"), self)
+        title = QtWidgets.QLabel(translate("Open in slicer"), self)
         title.setObjectName("NyroUISlicerTitle")
         header.addWidget(title, 1)
         close = QtWidgets.QToolButton(self)
@@ -139,7 +139,7 @@ class SendCard(QtWidgets.QDialog):
         outer.addSpacing(8)
         outer.addLayout(self._chips(objects))
 
-        notes = self._notes(failed, unsaved)
+        notes = self._notes(failed, unsaved, isolated)
         if notes is not None:
             outer.addSpacing(10)
             outer.addWidget(notes)
@@ -218,14 +218,16 @@ class SendCard(QtWidgets.QDialog):
         row.addStretch(1)
         return row
 
-    def _notes(self, failed: list, unsaved: bool):
+    def _notes(self, failed: list, unsaved: bool, isolated: bool):
         lines = []
         if failed:
             names = ", ".join(o.Label for o in failed)
             lines.append(("error", translate("%s could not be recomputed: the slicer gets the last shape "
                                              "that worked, not your latest change.") % names))
+        if isolated:
+            lines.append(("info", translate("Isolated view: only the isolated objects are opened.")))
         if unsaved:
-            lines.append(("info", translate("Sends what you see, including unsaved changes.")))
+            lines.append(("info", translate("Opens what you see, including unsaved changes.")))
         if not lines:
             return None
         box = QtWidgets.QWidget(self)
@@ -325,7 +327,7 @@ class SendCard(QtWidgets.QDialog):
     def _update_send(self, *_args) -> None:
         entry = self._current()
         self._send.setEnabled(entry is not None)
-        self._send.setText(translate("Open in %s") % entry.name if entry else translate("Send"))
+        self._send.setText(translate("Open in %s") % entry.name if entry else translate("Open"))
 
     def _add(self) -> None:
         title = translate("Choose the slicer program")
@@ -364,7 +366,7 @@ class SendCard(QtWidgets.QDialog):
 
     def _change_folder(self) -> None:
         path = QtWidgets.QFileDialog.getExistingDirectory(
-            self, translate("Folder for the files sent to the slicer"), self.folder_path())
+            self, translate("Folder for the files opened in the slicer"), self.folder_path())
         if path:
             self._folder = path
             self._show_folder()
@@ -482,6 +484,11 @@ def _confirm(message: str) -> None:
     QtCore.QTimer.singleShot(TOAST_MS, pill.stop)
 
 
+def _isolated_objects(doc) -> list:
+    isolate = mode.instance().active_component("isolate")
+    return isolate.isolated_objects(doc) if isolate is not None else []
+
+
 def send() -> None:
     parent = mainwindow.main_window()
     doc = App.ActiveDocument
@@ -492,13 +499,16 @@ def send() -> None:
     # The slicer gets what is on screen, so changes still waiting for a recompute go first.
     if any("Touched" in o.State for o in doc.Objects):
         doc.recompute()
-    objects = slicer.objects_to_send(doc, Gui.Selection.getSelection(doc.Name))
+    # Without a selection an isolated view stands for what is meant: what is on screen.
+    selection = Gui.Selection.getSelection(doc.Name)
+    isolated = [] if selection else _isolated_objects(doc)
+    objects = slicer.objects_to_send(doc, selection or isolated)
     if not objects:
-        QtWidgets.QMessageBox.information(parent, translate("Send to slicer"),
-                                          translate("There is no solid to send. Select a body or a solid, "
+        QtWidgets.QMessageBox.information(parent, translate("Open in slicer"),
+                                          translate("There is no solid to open. Select a body or a solid, "
                                                     "or show the ones to print."))
         return
-    card = SendCard(parent, objects, slicer.failed_objects(objects), unsaved)
+    card = SendCard(parent, objects, slicer.failed_objects(objects), unsaved, bool(isolated))
     card.place_near(pointer)
     if card.exec() != QtWidgets.QDialog.DialogCode.Accepted:
         return
@@ -513,10 +523,10 @@ def send() -> None:
     QtWidgets.QApplication.restoreOverrideCursor()
     if not slicer.launch(entry, path):
         QtWidgets.QMessageBox.warning(
-            parent, translate("Send to slicer"),
+            parent, translate("Open in slicer"),
             translate("%s could not be started. The file was saved as:\n%s") % (entry.name, path))
         return
     if len(objects) == 1:
-        _confirm(translate("%s sent to %s") % (objects[0].Label, entry.name))
+        _confirm(translate("%s opened in %s") % (objects[0].Label, entry.name))
     else:
-        _confirm(translate("%d objects sent to %s") % (len(objects), entry.name))
+        _confirm(translate("%d objects opened in %s") % (len(objects), entry.name))
