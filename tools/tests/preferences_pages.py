@@ -5,6 +5,7 @@
 # Screenshots of the three pages. Env: TAG (default "prefs"), NYROUI_TEST_OUT.
 import os, FreeCAD as App, FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
+from PySide6.QtTest import QTest
 TAG=os.environ.get("TAG","prefs"); OUT=os.environ.get("NYROUI_TEST_OUT","/tmp/nyroui-tests")+"/"; os.makedirs(OUT, exist_ok=True)
 mw=Gui.getMainWindow(); app=QtWidgets.QApplication.instance()
 B={}
@@ -50,7 +51,8 @@ def s2():
     page=mw.findChild(QtWidgets.QWidget,"NyroUIRibbon").body.currentWidget()
     def pick():
         m=app.activePopupWidget(); log("context menu: %s" % [a.text() for a in m.actions()])
-        act=[a for a in m.actions() if a.text()=="Ribbon settings..."][0]; m.close(); act.trigger()
+        # Chosen like a user does: the ribbon acts on what the menu returns.
+        act=[a for a in m.actions() if a.text()=="Ribbon settings..."][0]; m.setActiveAction(act); QTest.keyClick(m, QtCore.Qt.Key_Return)
     QtCore.QTimer.singleShot(600, pick)
     QtCore.QTimer.singleShot(2100, check("Ribbon", "context", lambda d: d.reject()))
     local=QtCore.QPoint(page.width()-50, 40)
