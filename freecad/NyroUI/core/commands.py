@@ -177,6 +177,46 @@ def shortcut_conflicts(sequence: str, ignore: str = "") -> list:
     return [c for c in Gui.Command.listByShortcut(sequence) if c not in (ignore, MENU)]
 
 
+def _menu_entry(command_id: str):
+    """The action of a Nyro UI command in the "Nyro UI" submenu, or None.
+
+    The Nyro UI commands have no action of their own, only an entry in this
+    group command; FreeCAD binds their shortcuts to these entries, and
+    Command.getShortcut() reports them only for commands with an own action."""
+    from ..command_ids import MENU
+
+    group = Gui.Command.get(MENU)
+    for action in group.getAction() if group else []:
+        name = action.property("CommandName")
+        if name is not None and bytes(name) == command_id.encode():
+            return action
+    return None
+
+
+def shortcut(command_id: str) -> str:
+    """Key sequence of a command ("" for none), in FreeCAD's notation."""
+    command = Gui.Command.get(command_id)
+    if command is None:
+        return ""
+    text = command.getShortcut()
+    if not text:
+        entry = _menu_entry(command_id)
+        if entry is not None:
+            text = entry.shortcut().toString()
+    return text
+
+
+def set_shortcut(command_id: str, text: str) -> None:
+    """Binds a command to a key sequence; takes effect at once."""
+    command = Gui.Command.get(command_id)
+    if command is None or text == shortcut(command_id):
+        return
+    command.setShortcut(text)  # saved by FreeCAD, used for the menu entry after a restart
+    entry = _menu_entry(command_id)
+    if entry is not None:
+        entry.setShortcut(QtGui.QKeySequence(text))
+
+
 def description(action) -> str:
     """Plain description of a command action.
 

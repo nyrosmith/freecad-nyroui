@@ -217,8 +217,7 @@ class RingMenuComponent(QtCore.QObject):
 
 
 def _shortcut_key() -> int:
-    command = Gui.Command.get(COMMAND)
-    sequence = QtGui.QKeySequence(command.getShortcut() if command else "")
+    sequence = QtGui.QKeySequence(commands.shortcut(COMMAND))
     if sequence.isEmpty():
         return 0
     return sequence[0].key()
