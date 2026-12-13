@@ -329,7 +329,8 @@ def remove_redundant(sketch) -> None:
 
 # Lost references -----------------------------------------------------------------------------
 
-LINK_TYPES = ("App::PropertyLinkSub", "App::PropertyLinkSubList")
+LINK_TYPES = ("App::PropertyLinkSub", "App::PropertyLinkSubList", "App::PropertyXLinkSub",
+              "App::PropertyXLinkSubList", "App::PropertyXLinkSubHidden")
 
 
 def _pairs(value) -> list:
@@ -354,18 +355,29 @@ def _linked_elements(obj, prop: str) -> list:
         return []  # a property that cannot be read links nothing we can check
 
 
+def _owner(linked, path: str):
+    """The object a sub path like "Part.Box." leads to (in an assembly: the box)."""
+    if not path:
+        return linked
+    try:
+        return linked.getSubObject(path, retType=1) or linked
+    except Exception:
+        return linked
+
+
 def missing_references(obj) -> list:
-    """[(property, linked object, element)] that no longer exist."""
+    """[(property, object, element)] that no longer exist."""
     missing = []
     for prop in obj.PropertiesList:
         for linked, sub in _linked_elements(obj, prop):
             element = sub.split(".")[-1] if sub else ""
             if not element or element.startswith(";") or linked is None:
                 continue
+            owner = _owner(linked, sub[:-len(element)])
             try:
-                linked.Shape.getElement(element)
+                owner.Shape.getElement(element)
             except Exception:
-                missing.append((prop, linked, element))
+                missing.append((prop, owner, element))
     return missing
 
 

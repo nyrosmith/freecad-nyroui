@@ -16,6 +16,7 @@ the pill at the top of the 3D view steps through them (‹ ›):
   a face that does not exist.
 - Zoo_Spreadsheet: cells with errors, a formula with a misspelt alias.
 - Zoo_Draft: an array whose base was deleted.
+- Zoo_Assembly: a joint on a face that does not exist.
 - Zoo_Links: a link into a file that was moved (saved in a temporary folder;
   "Find file…" wants Lib_moved.FCStd from there).
 
@@ -276,6 +277,29 @@ def draft():
     return doc
 
 
+def assembly():
+    Gui.activateWorkbench("AssemblyWorkbench")  # its Python modules need the workbench loaded
+    import JointObject
+
+    doc = App.newDocument("Zoo_Assembly")
+    asm = doc.addObject("Assembly::AssemblyObject", "Assembly")
+    joints = asm.newObject("Assembly::JointGroup", "Joints")
+    first = doc.addObject("Part::Box", "First")
+    second = doc.addObject("Part::Box", "Second")
+    second.Placement.Base = V(30, 0, 0)
+    asm.addObject(first)
+    asm.addObject(second)
+    doc.recompute()
+    ground = joints.newObject("App::FeaturePython", "GroundedFirst")
+    JointObject.GroundedJoint(ground, first)
+    joint = joints.newObject("App::FeaturePython", "JointOnLostFace")
+    JointObject.Joint(joint, 0)
+    joint.Reference1 = [asm, ["First.Face2", "First.Vertex6"]]
+    joint.Reference2 = [asm, ["Second.Face99", "Second.Vertex99"]]
+    doc.recompute()
+    return doc
+
+
 def links():
     folder = tempfile.mkdtemp(prefix="nyroui-zoo-")
     lib = App.newDocument("Lib")
@@ -298,9 +322,11 @@ def links():
 
 
 def main():
-    docs = [links(), draft(), spreadsheet(), part(), part_design()]
     if Gui is None:
+        links(), draft(), spreadsheet(), part(), part_design()
         return
+    docs = [links(), assembly(), draft(), spreadsheet(), part(), part_design()]
+    Gui.activateWorkbench("PartDesignWorkbench")
     for doc in docs:
         Gui.getDocument(doc.Name).ActiveView.viewIsometric()
         Gui.getDocument(doc.Name).ActiveView.fitAll()

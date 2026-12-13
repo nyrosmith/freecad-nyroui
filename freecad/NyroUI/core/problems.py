@@ -28,7 +28,8 @@ CONSTRAINTS, LOST_REFERENCE = "constraints", "lost_reference"
 CELLS, MISSING_FILE, MISSING_INPUT = "cells", "missing_file", "missing_input"
 EDIT, EDIT_SKETCH, SHOW = "edit", "edit_sketch", "show"
 
-LOST_PATTERN = r"invalid (edge|face|vertex) link|subshape not found|missing (edge|face|vertex)|element not found"
+LOST_PATTERN = (r"invalid (edge|face|vertex) link|subshape not found|missing (edge|face|vertex)|element not found"
+                r"|shape index \d+ out of bound")
 CONSTRAINT_PATTERN = r"conflicting constraints|redundant constraints"
 CELLS_PATTERN = r"cells? failed|contains errors"
 MISSING_FILE_PATTERN = r"link broken![\s\S]*\bfile: "

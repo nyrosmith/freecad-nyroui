@@ -46,6 +46,7 @@ EXPECTED={
                  "Reference lost"],
     "Zoo_Spreadsheet": ["Cells of the spreadsheet have errors", "Use width"],
     "Zoo_Draft": ["input is missing"],
+    "Zoo_Assembly": ["Face99 of Second no longer exists"],
     "Zoo_Links": ["linked file cannot be found"],
 }
 s=[]
