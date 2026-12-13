@@ -1012,6 +1012,10 @@
       <translation>Wert eingeben</translation>
     </message>
     <message>
+      <source>A reference dimension is computed by the sketch</source>
+      <translation>Ein Referenzmaß wird von der Skizze berechnet</translation>
+    </message>
+    <message>
       <source>Change parameter %s</source>
       <translation>Parameter %s ändern</translation>
     </message>
@@ -1032,8 +1036,20 @@
       <translation>Parameter %s entfernen</translation>
     </message>
     <message>
+      <source>Reference dimension, computed by the sketch</source>
+      <translation>Referenzmaß, von der Skizze berechnet</translation>
+    </message>
+    <message>
+      <source>The sketch cannot be solved with %s</source>
+      <translation>Mit %s lässt sich die Skizze nicht lösen</translation>
+    </message>
+    <message>
       <source>“%s” is not a valid value, e.g. 12 mm</source>
       <translation>„%s“ ist kein gültiger Wert, z. B. 12 mm</translation>
+    </message>
+    <message>
+      <source>The sketch does not accept %s</source>
+      <translation>Die Skizze akzeptiert %s nicht</translation>
     </message>
     <message>
       <source>Enter a whole number</source>
@@ -1108,8 +1124,8 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
       <translation>Enter übernimmt, Pfeil hoch/runter ändert um 1 (Umschalt: 10), =… macht einen Ausdruck</translation>
     </message>
     <message>
-      <source>For a field: =%s.%s</source>
-      <translation>Für ein Feld: =%s.%s</translation>
+      <source>For a field: =%s</source>
+      <translation>Für ein Feld: =%s</translation>
     </message>
     <message>
       <source>Used by: %s</source>

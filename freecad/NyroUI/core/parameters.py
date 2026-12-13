@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Named parameters of a document: the variables of every variable set
-(App::VarSet) and the aliased cells of every spreadsheet.
+(App::VarSet), the aliased cells of every spreadsheet and the named
+dimensions of every sketch (reference dimensions read only).
 
 Reads and writes them for the parameter card: values are entered as text
 ("12", "12 mm", "45°"), a leading "=" makes an expression ("=Wall * 2").
@@ -15,7 +16,9 @@ import FreeCAD as App
 
 from .i18n import QT_TRANSLATE_NOOP, translate
 
-VARSET, SHEET = "App::VarSet", "Spreadsheet::Sheet"
+VARSET, SHEET, SKETCH = "App::VarSet", "Spreadsheet::Sheet", "Sketcher::SketchObject"
+# Sketch constraints with a value (a dimension)
+DIMENSIONS = ("Distance", "DistanceX", "DistanceY", "Radius", "Diameter", "Angle")
 VARSET_BASE = {"ExpressionEngine", "Label", "Label2", "Visibility"}  # properties every VarSet has
 
 # Types offered when a parameter is added: (property type, label, default value text)
@@ -32,9 +35,10 @@ TRUE_WORDS = ("1", "true", "yes", "on", "ja", "wahr")
 
 @dataclass
 class Parameter:
-    source: object  # the VarSet or the spreadsheet
-    name: str  # property name or cell alias
+    source: object  # the VarSet, spreadsheet or sketch
+    name: str  # property name, cell alias or constraint name
     cell: str = ""  # spreadsheet cell, e.g. "B2"
+    constraint: bool = False  # a named dimension of a sketch
 
     @property
     def key(self) -> tuple:
@@ -44,9 +48,28 @@ class Parameter:
     def is_sheet(self) -> bool:
         return bool(self.cell)
 
+    @property
+    def path(self) -> str:
+        """How a formula names it after the source: "Wall", "Constraints.width"."""
+        return "Constraints." + self.name if self.constraint else self.name
+
+    @property
+    def editable(self) -> bool:
+        """False for a reference dimension: the sketch computes it."""
+        return not self.constraint or self._constraint().Driving
+
+    @property
+    def removable(self) -> bool:
+        return not self.is_sheet and not self.constraint
+
+    def _constraint(self):
+        return next(c for c in self.source.Constraints if c.Name == self.name)
+
     def value(self):
         if self.is_sheet:
             return self.source.get(self.name)
+        if self.constraint:
+            return self.source.getDatum(self.name)
         return getattr(self.source, self.name)
 
     def value_text(self) -> str:
@@ -59,7 +82,10 @@ class Parameter:
             if content.startswith("=") and not _is_constant(content[1:]):
                 return content[1:]
             return ""
-        return dict(self.source.ExpressionEngine).get(self.name, "")
+        engine = dict(self.source.ExpressionEngine)
+        if self.constraint:
+            return engine.get("." + self.path, engine.get(self.path, ""))
+        return engine.get(self.name, "")
 
     def edit_text(self) -> str:
         """What an editor starts with: "=expression" or the value."""
@@ -67,9 +93,11 @@ class Parameter:
         return "=" + expression if expression else self.value_text()
 
     def type_id(self) -> str:
-        return "" if self.is_sheet else self.source.getTypeIdOfProperty(self.name)
+        return "" if self.is_sheet or self.constraint else self.source.getTypeIdOfProperty(self.name)
 
     def description(self) -> str:
+        if self.constraint:
+            return translate("Reference dimension, computed by the sketch") if not self.editable else ""
         return "" if self.is_sheet else self.source.getDocumentationOfProperty(self.name)
 
 
@@ -95,19 +123,21 @@ def _is_constant(text: str) -> bool:
 
 def sources(doc) -> list:
     """[(source object, [Parameter])] of a document: variable sets first, then
-    spreadsheets, each in document order; sources without parameters are left
-    out except variable sets (an empty one is where new parameters go)."""
+    spreadsheets, then sketches, each in document order; sources without
+    parameters are left out except variable sets (an empty one is where new
+    parameters go)."""
     if doc is None:
         return []
     result = []
     for obj in doc.Objects:
         if obj.isDerivedFrom(VARSET):
             result.append((obj, _varset_parameters(obj)))
-    for obj in doc.Objects:
-        if obj.isDerivedFrom(SHEET):
-            found = _sheet_parameters(obj)
-            if found:
-                result.append((obj, found))
+    for kind, read in ((SHEET, _sheet_parameters), (SKETCH, _sketch_parameters)):
+        for obj in doc.Objects:
+            if obj.isDerivedFrom(kind):
+                found = read(obj)
+                if found:
+                    result.append((obj, found))
     return result
 
 
@@ -132,6 +162,12 @@ def _sheet_parameters(sheet) -> list:
     return found
 
 
+def _sketch_parameters(sketch) -> list:
+    """The named dimensions, in constraint order."""
+    return [Parameter(sketch, c.Name, constraint=True) for c in sketch.Constraints
+            if c.Name and c.Type in DIMENSIONS]
+
+
 def count(doc) -> int:
     return sum(len(params) for _source, params in sources(doc))
 
@@ -144,11 +180,15 @@ def set_text(param: Parameter, text: str) -> None:
     text = text.strip()
     if not text:
         raise ValueError(translate("Enter a value"))
+    if not param.editable:
+        raise ValueError(translate("A reference dimension is computed by the sketch"))
     doc = param.source.Document
     doc.openTransaction(translate("Change parameter %s") % param.name)
     try:
         if param.is_sheet:
             param.source.set(param.cell, text)
+        elif param.constraint:
+            _set_dimension(param, text)
         elif text.startswith("="):
             param.source.setExpression(param.name, text[1:].strip())
         else:
@@ -164,6 +204,25 @@ def set_text(param: Parameter, text: str) -> None:
         raise ValueError(translate("“%s” is not a valid value, e.g. 12 mm") % text) from exc
     doc.commitTransaction()
     doc.recompute()
+    if param.constraint and "Invalid" in param.source.State:
+        doc.undo()  # the sketch cannot be solved with it: keep the old value
+        doc.recompute()
+        raise ValueError(translate("The sketch cannot be solved with %s") % text)
+
+
+def _set_dimension(param: Parameter, text: str) -> None:
+    sketch = param.source
+    if text.startswith("="):
+        sketch.setExpression(param.path, text[1:].strip())
+        return
+    sketch.setExpression(param.path, None)
+    quantity = App.Units.Quantity(text.replace(",", "."))
+    if quantity.Unit == App.Units.Unit():  # a bare number: in the unit of the dimension
+        quantity = App.Units.Quantity(quantity.Value, param.value().Unit)
+    try:
+        sketch.setDatum(param.name, quantity)
+    except Exception as exc:  # e.g. a negative radius
+        raise ValueError(translate("The sketch does not accept %s") % text) from exc
 
 
 def _converted(param: Parameter, text: str):
@@ -233,7 +292,7 @@ def add(doc, name: str, type_id: str, text: str) -> Parameter:
 
 
 def remove(param: Parameter) -> None:
-    if param.is_sheet:
+    if not param.removable:
         return
     doc = param.source.Document
     doc.openTransaction(translate("Remove parameter %s") % param.name)
@@ -255,13 +314,14 @@ def users(param: Parameter) -> list:
     names = {re.escape(source.Name), re.escape("<<%s>>" % source.Label)}
     if NAME.match(source.Label):
         names.add(re.escape(source.Label))
-    qualified = r"(?:%s)\.%s\b" % ("|".join(sorted(names)), re.escape(param.name))
+    qualified = r"(?:%s)\.%s\b" % ("|".join(sorted(names)), re.escape(param.path))
     pattern = re.compile(r"(?<![\w.])" + qualified)
-    local = re.compile(r"(?<![\w.<>])%s\b" % re.escape(param.name))  # inside the same object
+    # Inside the same object: "Wall", or ".Constraints.width" in a sketch.
+    local = re.compile((r"(?<![\w])\.?" if param.constraint else r"(?<![\w.<>])") + r"%s\b" % re.escape(param.path))
     found = []
     for obj in source.Document.Objects:
         for path, expression in getattr(obj, "ExpressionEngine", ()):
-            if obj is source and path == param.name:
+            if obj is source and path.lstrip(".") == param.path:
                 continue
             if pattern.search(expression) or (obj is source and local.search(expression)):
                 found.append("%s.%s" % (obj.Label, path))

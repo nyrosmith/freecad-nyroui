@@ -50,6 +50,7 @@ LABELS = (
     (PARAMS, QT_TRANSLATE_NOOP("NyroUI", "Parameters")),
     (TASKS, QT_TRANSLATE_NOOP("NyroUI", "Tasks")),
 )
+PARAMS_SYMBOL = "ƒx"
 PROPERTY_TABS = {VIEW: 0, DATA: 1}  # tab order in FreeCAD's property view
 
 
@@ -171,12 +172,20 @@ class _Header(QtWidgets.QWidget):
             if key == PARAMS and not settings.parameter_card_enabled():
                 continue
             button = QtWidgets.QToolButton(self)
-            button.setText(translate(label))
             button.setCheckable(True)
             font = QtGui.QFont(button.font())
             font.setPointSizeF(font.pointSizeF() * FONT_SCALE)
+            if key == PARAMS:  # a symbol, not a word: leaves room for the others
+                button.setObjectName("NyroUIPanelCardParams")
+                button.setText(PARAMS_SYMBOL)
+                button.setToolTip(translate(label))
+                font.setItalic(True)
+                width = QtWidgets.QSizePolicy.Policy.Fixed
+            else:
+                button.setText(translate(label))
+                width = QtWidgets.QSizePolicy.Policy.Expanding
             button.setFont(font)
-            button.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
+            button.setSizePolicy(width, QtWidgets.QSizePolicy.Policy.Fixed)
             button.clicked.connect(lambda _checked=False, k=key: on_select(k, True))
             group.addButton(button)
             layout.addWidget(button)
