@@ -195,7 +195,7 @@ def set_command_enabled(command_id: str, value: bool) -> None:
     _set_bool(OPTIONAL_COMMANDS[command_id], value)
 
 
-# Send to slicer ------------------------------------------------------------------------
+# Open in slicer ------------------------------------------------------------------------
 # The slicer list, the last choice and the folder are machine-specific (program
 # paths), so they are not part of the profile; the format is.
 
@@ -225,7 +225,7 @@ def set_slicer_format(value: str) -> None:
 
 
 def slicer_folder() -> str:
-    """Folder for the files sent to the slicer, empty for the default."""
+    """Folder for the files opened in the slicer, empty for the default."""
     return _get_str("SlicerFolder", "")
 
 

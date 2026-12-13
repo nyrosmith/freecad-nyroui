@@ -140,7 +140,7 @@ class SendToSlicerCommand:
     def GetResources(self):  # noqa: N802 - FreeCAD API
         return {
             "Pixmap": paths.resource("icons", "slicer.svg"),
-            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Send to slicer"),
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Open in slicer"),
             "ToolTip": QT_TRANSLATE_NOOP(
                 "NyroUI", "Opens the selected bodies, or all visible solids, in a 3D printing slicer"
             ),

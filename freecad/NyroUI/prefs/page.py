@@ -616,15 +616,15 @@ class _SlicerRow(QtWidgets.QWidget):
 
 
 class NyroUIPrefsSlicer(_Page):
-    """Send to slicer: on/off, the slicers, format and folder."""
+    """Open in slicer: on/off, the slicers, format and folder."""
 
     title = QT_TRANSLATE_NOOP("NyroUI", "Slicer")
 
     def _build(self) -> None:
         from .. import slicer
 
-        form = self._group(translate("Send to slicer"))
-        self.enabled = self._check(translate("Show “Send to slicer” in the ribbon, ring menu and search"))
+        form = self._group(translate("Open in slicer"))
+        self.enabled = self._check(translate("Show “Open in slicer” in the ribbon, ring menu and search"))
         form.addRow("", self.enabled)
         form.addRow("", self._note(translate(
             "Opens the selected bodies, or all visible solids, in your slicer in one step. "
@@ -746,7 +746,7 @@ class NyroUIPrefsSlicer(_Page):
         from .. import slicer
 
         path = QtWidgets.QFileDialog.getExistingDirectory(
-            self.form, translate("Folder for the files sent to the slicer"), self._folder or slicer.default_folder())
+            self.form, translate("Folder for the files opened in the slicer"), self._folder or slicer.default_folder())
         if path:
             self._set_folder(path)
 

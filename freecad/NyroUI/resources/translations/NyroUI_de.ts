@@ -56,8 +56,8 @@
       <translation>Kopiert Versionen und Nyro-UI-Einstellungen in die Zwischenablage, für einen Fehlerbericht</translation>
     </message>
     <message>
-      <source>Send to slicer</source>
-      <translation>An Slicer senden</translation>
+      <source>Open in slicer</source>
+      <translation>Im Slicer öffnen</translation>
     </message>
     <message>
       <source>Opens the selected bodies, or all visible solids, in a 3D printing slicer</source>
@@ -108,12 +108,12 @@
       <translation>Das Programm eines Slicers auswählen</translation>
     </message>
     <message>
-      <source>Folder for the files sent to the slicer</source>
-      <translation>Ordner für die an den Slicer gesendeten Dateien</translation>
+      <source>Folder for the files opened in the slicer</source>
+      <translation>Ordner für die im Slicer geöffneten Dateien</translation>
     </message>
     <message>
-      <source>There is no solid to send. Select a body or a solid, or show the ones to print.</source>
-      <translation>Es gibt keinen Festkörper zum Senden. Wähle einen Körper oder Festkörper aus oder blende die zu druckenden ein.</translation>
+      <source>There is no solid to open. Select a body or a solid, or show the ones to print.</source>
+      <translation>Es gibt keinen Volumenkörper zum Öffnen. Wähle einen Körper oder Volumenkörper aus oder blende die zu druckenden ein.</translation>
     </message>
     <message>
       <source>Slicer</source>
@@ -124,8 +124,8 @@
       <translation>Format</translation>
     </message>
     <message>
-      <source>Send</source>
-      <translation>Senden</translation>
+      <source>Open</source>
+      <translation>Öffnen</translation>
     </message>
     <message>
       <source>Programs (*.exe)</source>
@@ -146,20 +146,24 @@
 %s</translation>
     </message>
     <message>
-      <source>%s sent to %s</source>
-      <translation>%s an %s gesendet</translation>
+      <source>%s opened in %s</source>
+      <translation>%s in %s geöffnet</translation>
     </message>
     <message>
-      <source>%d objects sent to %s</source>
-      <translation>%d Objekte an %s gesendet</translation>
+      <source>%d objects opened in %s</source>
+      <translation>%d Objekte in %s geöffnet</translation>
     </message>
     <message>
       <source>+%d more</source>
       <translation>+%d weitere</translation>
     </message>
     <message>
-      <source>Sends what you see, including unsaved changes.</source>
-      <translation>Sendet, was du siehst, auch ungespeicherte Änderungen.</translation>
+      <source>Isolated view: only the isolated objects are opened.</source>
+      <translation>Isolierte Ansicht: Nur die isolierten Objekte werden geöffnet.</translation>
+    </message>
+    <message>
+      <source>Opens what you see, including unsaved changes.</source>
+      <translation>Öffnet, was du siehst, inklusive ungespeicherter Änderungen.</translation>
     </message>
     <message>
       <source>Open in %s</source>
@@ -778,8 +782,8 @@
       <translation>Alle Änderungen an den Ringmenüs verwerfen und die Standard-Ringmenüs verwenden?</translation>
     </message>
     <message>
-      <source>Show “Send to slicer” in the ribbon, ring menu and search</source>
-      <translation>„An Slicer senden“ im Ribbon, im Ringmenü und in der Suche anzeigen</translation>
+      <source>Show “Open in slicer” in the ribbon, ring menu and search</source>
+      <translation>„Im Slicer öffnen“ in Ribbon, Ring-Menü und Suche anzeigen</translation>
     </message>
     <message>
       <source>Slicers</source>
