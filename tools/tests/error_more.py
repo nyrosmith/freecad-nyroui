@@ -85,7 +85,7 @@ def s7():
 s.append(s7)
 def s8():
     t=pill_text(); ch=button("Choose new reference")
-    expect("lost edge named", t is not None and "Edge99 of Fillet no longer exists" in t and ch is not None and "after" not in t, t)
+    expect("lost edge named", t is not None and "Edge 99 of Fillet no longer exists" in t and ch is not None and "after" not in t, t)
     shot("3_lost")
     if ch is not None: ch.click()
 s.append(s8)
@@ -99,7 +99,7 @@ def s9():
 s.append(s9)
 def s10():
     t=pill_text(); ch=button("Choose new reference")
-    expect("lost face named", t is not None and "Face99 of Fillet" in t and ch is not None, t)
+    expect("lost face named", t is not None and "Face 99 of Fillet" in t and ch is not None, t)
     if ch is not None: ch.click()
 s.append(s10)
 def s11():
