@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.0 – 2026-12-13
+
+- Recompute errors explained: after a failed recompute a pill at the top of the 3D view names the feature that caused it, says why in plain words and offers the fix; features that fail only because of it are counted as follow-up errors, in the model tree the cause is framed red and the follow-ups dashed
+- Fillet or chamfer too large: the pill shows the largest size that works for its edges, *Use …* sets it; if a parameter or spreadsheet alias drives the size, the parameter is set and the formula stays
+- More one-click fixes: *Close gap* for a sketch that is not closed (open ends marked red in the 3D view), *Use Thickness* for a typo in a formula, *Reverse direction* for a pad or pocket that changes nothing, *Undo* for an error right after a change, *Remove redundant* for sketch constraints, *Choose new reference* for a lost edge or face (also assembly joints), *Go to B1* and *Use width* for spreadsheet cells, *Allow several solids*, *Find file…* for a link into a moved file
+- Errors of Part, Draft, Spreadsheet and Assembly explained too; `tools/error_zoo.py` opens documents full of errors to try it
+- Measures of the selection: length, diameter, area, distance, angle or size of the selection below the model, a click copies a value
+- Parameter card (*ƒx* in the card on the right): variables, spreadsheet aliases and named sketch dimensions of the document, edited in place; `=` makes an expression, the tooltip shows where a parameter is used, *+ Parameter* adds one
+- Ribbon: *Edit group…* in the context menu edits a group in place, with its menu open below it; a group menu stays open while its context menu is shown
+- Ring menu: right-click a button of the open ring to replace or remove its command, or a free place to add one
+- Documentation: errors as the highlight, new GIFs (fillet fix, error fixes, demo) and screenshots, user guide section *When a recompute fails*
+
 ## 1.4.1 – 2026-12-12
 
 - Fixed: the preferences reported the shortcut to switch interfaces as already used by the Nyro UI submenu
