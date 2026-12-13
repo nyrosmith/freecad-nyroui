@@ -25,7 +25,7 @@ CAUSE, FOLLOW_UP = "cause", "follow_up"
 # a pad or pocket at the tip of a body that changes nothing (wrong direction).
 ROUNDING_TOO_LARGE, OPEN_SKETCH, FORMULA, NO_EFFECT = "rounding", "open_sketch", "formula", "no_effect"
 CONSTRAINTS, LOST_REFERENCE = "constraints", "lost_reference"
-CELLS, MISSING_FILE, MISSING_INPUT = "cells", "missing_file", "missing_input"
+CELLS, MISSING_FILE, MISSING_INPUT, COMPOUND = "cells", "missing_file", "missing_input", "compound"
 EDIT, EDIT_SKETCH, SHOW = "edit", "edit_sketch", "show"
 
 LOST_PATTERN = (r"invalid (edge|face|vertex) link|subshape not found|missing (edge|face|vertex)|element not found"
@@ -188,6 +188,8 @@ def kind_of(obj, message: str) -> str:
         return MISSING_FILE
     if re.search(MISSING_INPUT_PATTERN, lowered):
         return MISSING_INPUT
+    if "allow compound" in lowered:
+        return COMPOUND
     return ""
 
 

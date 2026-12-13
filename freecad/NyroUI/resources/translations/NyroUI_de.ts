@@ -932,6 +932,10 @@
       <translation>Überflüssige Constraints entfernen</translation>
     </message>
     <message>
+      <source>Allow several solids</source>
+      <translation>Mehrere Körper erlauben</translation>
+    </message>
+    <message>
       <source>Link to the moved file</source>
       <translation>Mit verschobener Datei verknüpfen</translation>
     </message>
@@ -1280,6 +1284,10 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
       <translation>Zu %s</translation>
     </message>
     <message>
+      <source>Lets %s hold separate solids (Allow Compound)</source>
+      <translation>Erlaubt %s getrennte Körper (Allow Compound)</translation>
+    </message>
+    <message>
       <source>“%s” not found</source>
       <translation>„%s“ nicht gefunden</translation>
     </message>
@@ -1314,6 +1322,10 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
     <message>
       <source>(+%d more)</source>
       <translation>(+%d weitere)</translation>
+    </message>
+    <message>
+      <source>%s becomes: %s</source>
+      <translation>%s wird zu: %s</translation>
     </message>
     <message>
       <source>%s is empty</source>

@@ -19,8 +19,10 @@ direction; for sketch constraints, which ones conflict or are redundant
 (selected when the sketch opens, redundant ones removed by a click); for a
 lost reference, which edge or face is gone and a button to choose a new one;
 for spreadsheet cells with errors, the first cells and why, and a button that
-opens the sheet at the first one; for a link into a file that cannot be found,
-the file and a button to pick it; for a missing input, which one is empty.
+opens the sheet at the first one, or corrects a misspelt name in it; for a
+body that does not allow several solids, a button that allows them; for a
+link into a file that cannot be found, the file and a button to pick it; for
+a missing input, which one is empty.
 A problem that appeared right after an undo step says so ("after …") and
 offers to undo it.
 """
@@ -144,6 +146,8 @@ class ErrorHints:
             fix = self._file_fix(problem)
         elif problem.kind == problems.MISSING_INPUT:
             fix = self._input_fix(problem)
+        elif problem.kind == problems.COMPOUND:
+            fix = self._compound_fix(problem)
         undo = self._undo_info(problem)
         if problem.follow_ups:
             hud.add_separator()
@@ -289,8 +293,20 @@ class ErrorHints:
         if len(errors) > 1:
             text += " " + translate("(+%d more)") % (len(errors) - 1)
         self._hud.add_text(text, "\n".join("%s: %s" % e for e in errors))
+        suggestion, corrected = fixes.cell_fix(problem.obj, cell, reason)
+        if corrected:
+            return (translate("Use %s") % suggestion,
+                    lambda o=problem.obj, c=cell, f=corrected: fixes.set_cell(o, c, f),
+                    translate("%s becomes: %s") % (cell, corrected))
         return (translate("Go to %s") % cell, lambda o=problem.obj, c=cell: _go_to_cell(o, c),
                 translate("Opens the spreadsheet at this cell"))
+
+    def _compound_fix(self, problem):
+        body = fixes.body_of(problem.obj)
+        if body is None:
+            return None
+        return (translate("Allow several solids"), lambda b=body: fixes.allow_compound(b),
+                translate("Lets %s hold separate solids (Allow Compound)") % body.Label)
 
     def _file_fix(self, problem):
         found = fixes.missing_file(problem.message)

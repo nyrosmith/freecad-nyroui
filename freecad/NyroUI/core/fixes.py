@@ -13,7 +13,9 @@
   ones removed by a click.
 - Lost references: which property points at which edge or face that no
   longer exists.
-- Spreadsheet cells with errors: which cells and why.
+- Several solids in a body that does not allow them: allow them.
+- Spreadsheet cells with errors: which cells and why; a misspelt name
+  corrected to the closest existing one.
 - Link to an object in a file that cannot be found: which object and file;
   linked again to the same object in a file the user picks.
 - Missing input: which of the usual input properties is empty.
@@ -224,6 +226,12 @@ def expression_fix(obj, message: str):
     unknown, owner_name = missing.groups()
     prop = binding.group(1)
     formula = next((e for p, e in obj.ExpressionEngine if p.lstrip(".") == prop), "")
+    return (prop, unknown) + _correct(obj, unknown, owner_name, formula)
+
+
+def _correct(obj, unknown: str, owner_name: str, formula: str) -> tuple:
+    """(closest existing name or "", formula with it or "") for `unknown`, which
+    FreeCAD did not find in `owner_name`; `obj` holds the formula."""
     doc = obj.Document
     owner = doc.getObject(owner_name) or next(iter(doc.getObjectsByLabel(owner_name)), None)
     candidates = list(owner.PropertiesList) if owner is not None else []
@@ -235,7 +243,7 @@ def expression_fix(obj, message: str):
     suggestion = match[0] if match else ""
     pattern = r"(?<![\w])%s(?![\w])" % re.escape(unknown)
     corrected = re.sub(pattern, suggestion, formula, count=1) if suggestion and formula else ""
-    return prop, unknown, suggestion, corrected
+    return suggestion, corrected
 
 
 def _aliases(sheet) -> list:
@@ -381,6 +389,27 @@ def missing_references(obj) -> list:
     return missing
 
 
+# Several solids in a body ----------------------------------------------------------------------
+
+def body_of(obj):
+    """The Part Design body `obj` belongs to, or None."""
+    try:
+        parent = obj.getParentGeoFeatureGroup()
+    except Exception:
+        return None
+    return parent if parent is not None and parent.TypeId == "PartDesign::Body" else None
+
+
+def allow_compound(body) -> None:
+    doc = body.Document
+    doc.openTransaction(translate("Allow several solids"))
+    try:
+        body.AllowCompound = True
+    finally:
+        doc.commitTransaction()
+    doc.recompute()
+
+
 # Spreadsheet cells ---------------------------------------------------------------------------
 
 def cell_errors(sheet) -> list:
@@ -398,6 +427,25 @@ def cell_errors(sheet) -> list:
         if isinstance(value, str) and value.startswith("ERR:"):
             errors.append((cell, value[4:].strip().splitlines()[0] if value[4:].strip() else ""))
     return sorted(errors, key=lambda e: _cell_order(e[0]))
+
+
+def cell_fix(sheet, cell: str, reason: str) -> tuple:
+    """(closest existing name, corrected cell content) for a cell naming
+    something that does not exist, or ("", "")."""
+    missing = NOT_FOUND.search(reason)
+    if missing is None:
+        return "", ""
+    return _correct(sheet, missing.group(1), missing.group(2), sheet.getContents(cell))
+
+
+def set_cell(sheet, cell: str, content: str) -> None:
+    doc = sheet.Document
+    doc.openTransaction(translate("Correct the formula"))
+    try:
+        sheet.set(cell, content)
+    finally:
+        doc.commitTransaction()
+    doc.recompute()
 
 
 def _cell_order(cell: str) -> tuple:

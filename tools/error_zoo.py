@@ -9,12 +9,14 @@ the pill at the top of the 3D view steps through them (‹ ›):
   edge, redundant and conflicting constraints, revolution axis through the
   sketch, hole without centers, "up to face" without a face, pad of length
   zero, loft with an open section, a pocket into the air (changes nothing),
-  and a fillet broken by an undoable change ("after …").
+  a fillet broken by an undoable change ("after …"), and a second solid in
+  a body that does not allow several.
 - Zoo_Part: box of length zero, cut without tool, offset too large, loft of a
   circle and a line, loft with one section, sweep without path, revolution
   through the axis, fillet too large, fillet without edges, sketch attached to
   a face that does not exist.
-- Zoo_Spreadsheet: cells with errors, a formula with a misspelt alias.
+- Zoo_Spreadsheet: a formula with a misspelt alias, cells with errors (a
+  misspelt alias first, then a division by zero).
 - Zoo_Draft: an array whose base was deleted.
 - Zoo_Assembly: a joint on a face that does not exist.
 - Zoo_Links: a link into a file that was moved (saved in a temporary folder;
@@ -165,6 +167,13 @@ def part_design():
     changed = doc.BrokenByChange.newObject("PartDesign::Fillet", "ChangedFillet")
     changed.Base = (pad, ["Edge1"])
     changed.Radius = 2
+
+    body = _body(doc, "SeveralSolids", 13)
+    body.AllowCompound = False  # as in files from before FreeCAD 1.0
+    _box_pad(body, "N")
+    sketch = _sketch(body, "ApartSketch")
+    _circle(sketch, 20, 40, 5)
+    _pad(body, "ApartPad", sketch)
     doc.recompute()
     return doc
 
@@ -257,10 +266,10 @@ def spreadsheet():
     doc.recompute()
     box.setExpression("Length", "Values.widht")
     broken = doc.addObject("Spreadsheet::Sheet", "Broken")
-    broken.set("A1", "Ratio")
-    broken.set("B1", "=1/0")
-    broken.set("A2", "Height")
-    broken.set("B2", "=Values.Hieght")
+    broken.set("A1", "Double width")
+    broken.set("B1", "=Values.widht * 2")
+    broken.set("A2", "Ratio")
+    broken.set("B2", "=1/0")
     doc.recompute()
     return doc
 
