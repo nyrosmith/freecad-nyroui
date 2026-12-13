@@ -48,6 +48,14 @@
       <translation>Zeigt nur die Auswahl; bei Fläche, Feature oder Skizze den Körper durchsichtig dazu. Erneut oder Esc zeigt wieder alles</translation>
     </message>
     <message>
+      <source>Pin image</source>
+      <translation>Bild anheften</translation>
+    </message>
+    <message>
+      <source>Pins the sketch's geometry to the image under it: constrain the sketch, and the image moves, turns and scales with it</source>
+      <translation>Heftet die Geometrie der Skizze an das Bild darunter: Bemaße die Skizze, und das Bild verschiebt, dreht und skaliert sich mit</translation>
+    </message>
+    <message>
       <source>Copy diagnostics</source>
       <translation>Diagnose kopieren</translation>
     </message>
@@ -690,6 +698,18 @@
       <translation>Fehler:</translation>
     </message>
     <message>
+      <source>Pin images to sketches</source>
+      <translation>Bilder an Skizzen anheften</translation>
+    </message>
+    <message>
+      <source>The command “Pin image” in the Edit Sketch tab: an image follows the sketch's geometry, so constraining the sketch scales and aligns the image</source>
+      <translation>Der Befehl „Bild anheften“ im Tab Skizze bearbeiten: Ein Bild folgt der Geometrie der Skizze, Bemaßen skaliert und richtet das Bild aus</translation>
+    </message>
+    <message>
+      <source>Images:</source>
+      <translation>Bilder:</translation>
+    </message>
+    <message>
       <source>Switch interfaces:</source>
       <translation>Oberfläche wechseln:</translation>
     </message>
@@ -1284,6 +1304,50 @@
     <message>
       <source>Leave the isolation (Esc)</source>
       <translation>Isolierung beenden (Esc)</translation>
+    </message>
+    <message>
+      <source>No image parallel to the sketch: import one on the sketch plane first</source>
+      <translation>Kein Bild parallel zur Skizze: importiere zuerst eines auf der Skizzenebene</translation>
+    </message>
+    <message>
+      <source>Image to pin to the sketch:</source>
+      <translation>Bild, das an die Skizze geheftet wird:</translation>
+    </message>
+    <message>
+      <source>Unpin image</source>
+      <translation>Bild lösen</translation>
+    </message>
+    <message>
+      <source>Unpin</source>
+      <translation>Lösen</translation>
+    </message>
+    <message>
+      <source>The image stops following the sketch and stays where it is</source>
+      <translation>Das Bild folgt der Skizze nicht mehr und bleibt, wo es ist</translation>
+    </message>
+    <message>
+      <source>Image follows the sketch</source>
+      <translation>Bild folgt der Skizze</translation>
+    </message>
+    <message>
+      <source>Image pinned, but its geometry is gone</source>
+      <translation>Bild angeheftet, aber seine Geometrie gibt es nicht mehr</translation>
+    </message>
+    <message>
+      <source>Pin the image again to the geometry you see now</source>
+      <translation>Hefte das Bild erneut an die Geometrie, die du jetzt siehst</translation>
+    </message>
+    <message>
+      <source>only its position: pin at least two points</source>
+      <translation>nur die Position: hefte mindestens zwei Punkte an</translation>
+    </message>
+    <message>
+      <source>max. deviation</source>
+      <translation>max. Abweichung</translation>
+    </message>
+    <message>
+      <source>a point or a dimension does not match the image</source>
+      <translation>ein Punkt oder Maß passt nicht zum Bild</translation>
     </message>
     <message>
       <source>Add parameter</source>

@@ -342,6 +342,12 @@ class NyroUIPrefsGeneral(_Page):
                       "that usually fixes it, at the top of the 3D view; marks it in the model tree"),
         )
         form.addRow(translate("Errors:"), self.error_hints)
+        self.pin_image = self._check(
+            translate("Pin images to sketches"),
+            translate("The command “Pin image” in the Edit Sketch tab: an image follows the sketch's geometry, "
+                      "so constraining the sketch scales and aligns the image"),
+        )
+        form.addRow(translate("Images:"), self.pin_image)
 
         form = self._group(translate("Shortcuts"))
         self.toggle_shortcut = ShortcutField(ids.TOGGLE, self.form)
@@ -389,6 +395,7 @@ class NyroUIPrefsGeneral(_Page):
         self.tree_search.setEnabled(self.tree_style.isChecked())
         self.selection_info.setChecked(settings.selection_info_enabled())
         self.error_hints.setChecked(settings.error_hints_enabled())
+        self.pin_image.setChecked(settings.command_enabled(ids.PIN_IMAGE))
         self.toggle_shortcut.load()
         self.search_shortcut.load()
         self.ring_shortcut.load()
@@ -402,6 +409,7 @@ class NyroUIPrefsGeneral(_Page):
         settings.set_tree_search_enabled(self.tree_search.isChecked())
         settings.set_selection_info_enabled(self.selection_info.isChecked())
         settings.set_error_hints_enabled(self.error_hints.isChecked())
+        settings.set_command_enabled(ids.PIN_IMAGE, self.pin_image.isChecked())
         self.toggle_shortcut.save()
         self.search_shortcut.save()
         self.ring_shortcut.save()

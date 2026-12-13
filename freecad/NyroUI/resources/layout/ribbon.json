@@ -841,6 +841,10 @@
             {
               "command": "Sketcher_ViewSection",
               "pinned": false
+            },
+            {
+              "command": "NyroUI_PinImage",
+              "pinned": false
             }
           ],
           "priority": 1

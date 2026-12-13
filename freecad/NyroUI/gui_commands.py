@@ -10,7 +10,7 @@ from .core.i18n import QT_TRANSLATE_NOOP
 
 from .command_ids import (  # noqa: F401
     COPY_DIAGNOSTICS, CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, MENU, PREFS_GROUP, PREFS_PAGE_GENERAL, RESTORE, RING_MENU,
-    ISOLATE, SEARCH, SEND_TO_SLICER, SETTINGS, TOGGLE,
+    ISOLATE, PIN_IMAGE, SEARCH, SEND_TO_SLICER, SETTINGS, TOGGLE,
 )
 
 # Ring menu and search belong in the menu too: FreeCAD creates a command's
@@ -116,6 +116,29 @@ class IsolateCommand:
         isolate = mode.instance().active_component("isolate")
         if isolate is not None:
             isolate.toggle()
+
+
+class PinImageCommand:
+    def GetResources(self):  # noqa: N802 - FreeCAD API
+        return {
+            "Pixmap": paths.resource("icons", "pin_image.svg"),
+            "MenuText": QT_TRANSLATE_NOOP("NyroUI", "Pin image"),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "NyroUI", "Pins the sketch's geometry to the image under it: constrain the sketch, "
+                "and the image moves, turns and scales with it"
+            ),
+            # Used while the sketch is in edit.
+            "CmdType": "ForEdit",
+        }
+
+    def IsActive(self):  # noqa: N802 - FreeCAD API
+        image_pin = mode.instance().active_component("image_pin")
+        return image_pin is not None and image_pin.can_pin()
+
+    def Activated(self):  # noqa: N802 - FreeCAD API
+        image_pin = mode.instance().active_component("image_pin")
+        if image_pin is not None:
+            image_pin.pin()
 
 
 class CopyDiagnosticsCommand:
@@ -231,5 +254,6 @@ def register() -> None:
     Gui.addCommand(ISOLATE, IsolateCommand())
     Gui.addCommand(COPY_DIAGNOSTICS, CopyDiagnosticsCommand())
     Gui.addCommand(SEND_TO_SLICER, SendToSlicerCommand())
+    Gui.addCommand(PIN_IMAGE, PinImageCommand())
     Gui.addCommand(MENU, MenuCommand())
     Gui.addWorkbenchManipulator(MenuManipulator())

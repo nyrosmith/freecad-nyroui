@@ -233,6 +233,19 @@ def set_slicer_folder(value: str) -> None:
     _set_str("SlicerFolder", value)
 
 
+# Pin image ---------------------------------------------------------------------------
+IMAGE_TRANSPARENCY_DEFAULT = 50
+
+
+def image_transparency() -> int:
+    """Transparency (0-100) an opaque image gets when it is pinned; the last one used."""
+    return max(0, min(100, _group().GetInt("ImageTransparency", IMAGE_TRANSPARENCY_DEFAULT)))
+
+
+def set_image_transparency(value: int) -> None:
+    _group().SetInt("ImageTransparency", max(0, min(100, int(value))))
+
+
 # Profile (export/import between computers) -----------------------------------------
 
 # Options that describe how the user wants the interface. Not included: whether
@@ -243,6 +256,7 @@ PROFILE_OPTIONS = {
     "ButtonSize": str,
     "Overlay": bool,
     "ParameterCard": bool,
+    "PinImage": bool,
     "RingMouseButton": str,
     "SelectionInfo": bool,
     "SendToSlicer": bool,
