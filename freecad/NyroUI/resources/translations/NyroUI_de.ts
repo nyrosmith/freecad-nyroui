@@ -788,6 +788,10 @@
       <translation>SVG-Bilder (*.svg)</translation>
     </message>
     <message>
+      <source>Changes nothing: probably points the wrong way</source>
+      <translation>Ändert nichts: zeigt wahrscheinlich in die falsche Richtung</translation>
+    </message>
+    <message>
       <source>The fillet or chamfer does not fit: size too large for the edge?</source>
       <translation>Verrundung oder Fase passt nicht: Größe zu groß für die Kante?</translation>
     </message>
@@ -820,8 +824,8 @@
       <translation>Verwendet ein Objekt außerhalb seines Körpers</translation>
     </message>
     <message>
-      <source>The length is zero</source>
-      <translation>Die Länge ist null</translation>
+      <source>A size is zero or too small</source>
+      <translation>Ein Maß ist null oder zu klein</translation>
     </message>
     <message>
       <source>The profile is empty: the sketch has no closed shape</source>
@@ -836,12 +840,104 @@
       <translation>Das Ergebnis ist leer: Das Feature berührt den Körper nicht</translation>
     </message>
     <message>
+      <source>The result is empty</source>
+      <translation>Das Ergebnis ist leer</translation>
+    </message>
+    <message>
       <source>The shape intersects itself</source>
       <translation>Die Form überschneidet sich selbst</translation>
     </message>
     <message>
+      <source>A formula names something that does not exist</source>
+      <translation>Eine Formel nennt etwas, das es nicht gibt</translation>
+    </message>
+    <message>
+      <source>The units in a formula do not fit together</source>
+      <translation>Die Einheiten in einer Formel passen nicht zusammen</translation>
+    </message>
+    <message>
+      <source>Cells of the spreadsheet have errors</source>
+      <translation>Zellen der Tabelle enthalten Fehler</translation>
+    </message>
+    <message>
+      <source>The linked file cannot be found</source>
+      <translation>Die verknüpfte Datei wird nicht gefunden</translation>
+    </message>
+    <message>
+      <source>An input is missing: not chosen yet, or deleted</source>
+      <translation>Eine Eingabe fehlt: noch nicht gewählt oder gelöscht</translation>
+    </message>
+    <message>
+      <source>A loft needs at least two sections</source>
+      <translation>Eine Ausformung braucht mindestens zwei Querschnitte</translation>
+    </message>
+    <message>
+      <source>The sweep has no path</source>
+      <translation>Die Austragung hat keinen Pfad</translation>
+    </message>
+    <message>
+      <source>The axis crosses the sketch: choose another axis or move the sketch</source>
+      <translation>Die Achse schneidet die Skizze: andere Achse wählen oder Skizze verschieben</translation>
+    </message>
+    <message>
+      <source>The hole sketch needs circles or points as hole centers</source>
+      <translation>Die Bohrungsskizze braucht Kreise oder Punkte als Bohrungsmitten</translation>
+    </message>
+    <message>
+      <source>No face chosen to extrude up to</source>
+      <translation>Keine Fläche gewählt, bis zu der extrudiert wird</translation>
+    </message>
+    <message>
+      <source>No edges chosen</source>
+      <translation>Keine Kanten gewählt</translation>
+    </message>
+    <message>
+      <source>The sections do not fit together: all closed, or all open?</source>
+      <translation>Die Querschnitte passen nicht zusammen: alle geschlossen oder alle offen?</translation>
+    </message>
+    <message>
+      <source>Cannot revolve: does the axis cross the profile?</source>
+      <translation>Rotation nicht möglich: schneidet die Achse das Profil?</translation>
+    </message>
+    <message>
+      <source>Cannot sweep: is the profile too large for the bends of the path?</source>
+      <translation>Austragung nicht möglich: ist das Profil zu groß für die Biegungen des Pfads?</translation>
+    </message>
+    <message>
+      <source>The offset is too large for this shape</source>
+      <translation>Der Versatz ist zu groß für diese Form</translation>
+    </message>
+    <message>
       <source>Recompute failed</source>
       <translation>Neuberechnung fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>Use the largest size</source>
+      <translation>Größte passende Größe verwenden</translation>
+    </message>
+    <message>
+      <source>Close the gaps</source>
+      <translation>Lücken schließen</translation>
+    </message>
+    <message>
+      <source>Correct the formula</source>
+      <translation>Formel korrigieren</translation>
+    </message>
+    <message>
+      <source>Reverse direction</source>
+      <translation>Richtung umkehren</translation>
+    </message>
+    <message>
+      <source>Remove redundant constraints</source>
+      <translation>Überflüssige Constraints entfernen</translation>
+    </message>
+    <message>
+      <source>Allow several solids</source>
+      <translation>Mehrere Körper erlauben</translation>
+    </message>
+    <message>
+      <source>Link to the moved file</source>
+      <translation>Mit verschobener Datei verknüpfen</translation>
     </message>
     <message>
       <source>Length</source>
@@ -1076,6 +1172,70 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
       <translation>Ende der Historie dieses Körpers. Am Griff ziehen, um zurück- oder vorzurollen.</translation>
     </message>
     <message>
+      <source>Too large for its edges</source>
+      <translation>Zu groß für die Kanten</translation>
+    </message>
+    <message>
+      <source>Sets the largest size that works for these edges</source>
+      <translation>Setzt die größte Größe, die für diese Kanten funktioniert</translation>
+    </message>
+    <message>
+      <source>1 open end</source>
+      <translation>1 offenes Ende</translation>
+    </message>
+    <message>
+      <source>Marked red in the 3D view</source>
+      <translation>Rot markiert in der 3D-Ansicht</translation>
+    </message>
+    <message>
+      <source>Close gap</source>
+      <translation>Lücke schließen</translation>
+    </message>
+    <message>
+      <source>Joins the open ends with coincident constraints</source>
+      <translation>Verbindet die offenen Enden mit Koinzidenz-Constraints</translation>
+    </message>
+    <message>
+      <source>Tries the other direction and keeps it if the feature then changes the part</source>
+      <translation>Probiert die andere Richtung und behält sie, wenn das Feature das Teil dann verändert</translation>
+    </message>
+    <message>
+      <source>Remove redundant</source>
+      <translation>Überflüssige entfernen</translation>
+    </message>
+    <message>
+      <source>Removes the constraints the sketch already has in other form</source>
+      <translation>Entfernt die Constraints, die die Skizze schon in anderer Form hat</translation>
+    </message>
+    <message>
+      <source>%s of %s no longer exists</source>
+      <translation>%s von %s gibt es nicht mehr</translation>
+    </message>
+    <message>
+      <source>Choose new reference</source>
+      <translation>Neue Referenz wählen</translation>
+    </message>
+    <message>
+      <source>Opens the feature to pick the edge or face again</source>
+      <translation>Öffnet das Feature, um die Kante oder Fläche neu zu wählen</translation>
+    </message>
+    <message>
+      <source>Opens the spreadsheet at this cell</source>
+      <translation>Öffnet die Tabelle an dieser Zelle</translation>
+    </message>
+    <message>
+      <source>Find file…</source>
+      <translation>Datei suchen…</translation>
+    </message>
+    <message>
+      <source>Where is “%s”?</source>
+      <translation>Wo ist „%s“?</translation>
+    </message>
+    <message>
+      <source>FreeCAD documents</source>
+      <translation>FreeCAD-Dokumente</translation>
+    </message>
+    <message>
       <source>Previous problem</source>
       <translation>Vorheriges Problem</translation>
     </message>
@@ -1084,8 +1244,96 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
       <translation>Nächstes Problem</translation>
     </message>
     <message>
+      <source>works up to %s</source>
+      <translation>geht bis %s</translation>
+    </message>
+    <message>
+      <source>Use %s</source>
+      <translation>%s verwenden</translation>
+    </message>
+    <message>
+      <source>%d open ends</source>
+      <translation>%d offene Enden</translation>
+    </message>
+    <message>
+      <source>Close %d gaps</source>
+      <translation>%d Lücken schließen</translation>
+    </message>
+    <message>
+      <source>%s: “%s” not found</source>
+      <translation>%s: „%s“ nicht gefunden</translation>
+    </message>
+    <message>
+      <source>Formula: %s</source>
+      <translation>Formel: %s</translation>
+    </message>
+    <message>
+      <source>Formula becomes: %s</source>
+      <translation>Formel wird: %s</translation>
+    </message>
+    <message>
+      <source>the other direction does not help either</source>
+      <translation>die andere Richtung hilft auch nicht</translation>
+    </message>
+    <message>
+      <source>redundant: %s</source>
+      <translation>überflüssig: %s</translation>
+    </message>
+    <message>
+      <source>Go to %s</source>
+      <translation>Zu %s</translation>
+    </message>
+    <message>
+      <source>Lets %s hold separate solids (Allow Compound)</source>
+      <translation>Erlaubt %s getrennte Körper (Allow Compound)</translation>
+    </message>
+    <message>
+      <source>“%s” not found</source>
+      <translation>„%s“ nicht gefunden</translation>
+    </message>
+    <message>
+      <source>Links to %s in %s</source>
+      <translation>Verweist auf %s in %s</translation>
+    </message>
+    <message>
+      <source>Pick the moved or renamed file; the link keeps pointing at %s</source>
+      <translation>Verschobene oder umbenannte Datei wählen; die Verknüpfung zeigt weiter auf %s</translation>
+    </message>
+    <message>
       <source>1 follow-up error</source>
       <translation>1 Folgefehler</translation>
+    </message>
+    <message>
+      <source>after “%s”</source>
+      <translation>nach „%s“</translation>
+    </message>
+    <message>
+      <source>Undoes “%s”</source>
+      <translation>Macht „%s“ rückgängig</translation>
+    </message>
+    <message>
+      <source>gap %s</source>
+      <translation>Lücke %s</translation>
+    </message>
+    <message>
+      <source>in conflict: %s</source>
+      <translation>im Widerspruch: %s</translation>
+    </message>
+    <message>
+      <source>(+%d more)</source>
+      <translation>(+%d weitere)</translation>
+    </message>
+    <message>
+      <source>%s becomes: %s</source>
+      <translation>%s wird zu: %s</translation>
+    </message>
+    <message>
+      <source>%s is empty</source>
+      <translation>%s ist leer</translation>
+    </message>
+    <message>
+      <source>%s contains no object %s.</source>
+      <translation>%s enthält kein Objekt %s.</translation>
     </message>
     <message>
       <source>%d follow-up errors</source>

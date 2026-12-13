@@ -65,7 +65,7 @@ def s2():
 def s3():
     t=pill_text(); expect("two causes", t is not None and "1/2" in t, t)
     button("›").click(); QtWidgets.QApplication.processEvents()
-    t=pill_text(); expect("next", t is not None and "Fillet" in t and "2/2" in t and "too large" in t, t)
+    t=pill_text(); expect("next", t is not None and "Fillet" in t and "2/2" in t and "too large" in t.lower(), t)
     shot("fillet")
     button("×").click(); QtWidgets.QApplication.processEvents()
     expect("dismissed", error_pill() is None)

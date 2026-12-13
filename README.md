@@ -36,6 +36,10 @@ Nyro UI shows **the one feature that caused it**, explains the problem in plain 
 
 ![A failed fillet named as the cause, with Edit and Show buttons and “2 follow-up errors”; in the model tree the fillet is framed red and the pocket after it dashed](docs/images/dark_errors_zoom.png)
 
+Where it can, Nyro UI goes further than an explanation: a fillet or chamfer that is too large gets **the largest size that works**, one click to use it; a sketch that is not closed gets **its open ends marked in the 3D view** and a button that closes small gaps; a formula with a typo gets **the name it probably meant** (*Use Thickness*); a pocket that cuts into the air gets **Reverse direction**. An error that appeared right after a change says **after “Change Radius”** with *Undo*; conflicting or redundant sketch constraints are named; a lost edge or face is named with *Choose new reference*. Not only in Part Design: spreadsheet cells with errors get **Go to B1**, a link into a moved file gets **Find file…**, and Part, Draft and Assembly errors are explained too.
+
+![A fillet too large: Use 24 mm. A pocket on an open sketch: the gap is marked red, Close gap. A formula naming “Thicknes”: Use Thickness. A pocket that changes nothing: Reverse direction](docs/images/error_fixes.gif)
+
 ## Highlights
 
 <table>
