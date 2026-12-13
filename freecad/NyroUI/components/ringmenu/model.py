@@ -48,6 +48,7 @@ from typing import Optional
 from ...command_ids import STANDARD_TOOLBARS
 from ...core.config import ConfigError, optional, require
 from ...core.context import SELECTION_KINDS, Situation
+from ...core.i18n import translate
 
 MAX_ITEMS = 8
 MAX_FAN = 12  # commands of one toolbar in an automatic ring
@@ -273,10 +274,14 @@ def to_dict(layout: RingLayout) -> dict:
     return {"contexts": contexts}
 
 
-def automatic_items(toolbar_items: dict) -> list:
-    """Ring items from a workbench's own toolbars: one fan per toolbar, or the
-    commands themselves if there is a single toolbar. Standard and snap toolbars
-    are left out; what does not fit (8 places, 12 commands a fan) is dropped."""
+def _automatic(toolbar_items: dict) -> tuple:
+    """Ring items from a workbench's own toolbars and whether some were left out.
+
+    One fan per toolbar, or the commands themselves if there is a single
+    toolbar. Standard and snap toolbars are left out. If the ring is full, its
+    last place becomes a "More" fan: with the remaining commands of a single
+    toolbar, or with the first command of each remaining toolbar. What still
+    does not fit (12 commands a fan) is dropped."""
     toolbars = []
     for toolbar, commands in toolbar_items.items():
         if toolbar in STANDARD_TOOLBARS:
@@ -284,23 +289,41 @@ def automatic_items(toolbar_items: dict) -> list:
         commands = [c for c in commands if c != "Separator"]
         if commands and not all(c.startswith(SNAP_PREFIX) for c in commands):
             toolbars.append((toolbar, commands))
+    shortened = False
     if len(toolbars) == 1:
-        items = [RingItem(command=c) for c in toolbars[0][1][:MAX_ITEMS]]
+        commands = toolbars[0][1]
+        if len(commands) <= MAX_ITEMS:
+            items = [RingItem(command=c) for c in commands]
+        else:
+            items = [RingItem(command=c) for c in commands[:MAX_ITEMS - 1]]
+            rest = commands[MAX_ITEMS - 1:]
+            items.append(_more(rest[:MAX_FAN]))
+            shortened = len(rest) > MAX_FAN
     else:
+        fans = toolbars if len(toolbars) <= MAX_ITEMS else toolbars[:MAX_ITEMS - 1]
         items = [RingItem(title=name, items=[RingItem(command=c) for c in commands[:MAX_FAN]])
-                 for name, commands in toolbars[:MAX_ITEMS]]
+                 for name, commands in fans]
+        shortened = any(len(commands) > MAX_FAN for _name, commands in fans)
+        if len(toolbars) > MAX_ITEMS:
+            rest = toolbars[MAX_ITEMS - 1:]
+            items.append(_more([commands[0] for _name, commands in rest[:MAX_FAN]]))
+            shortened = True
     assign_slots(items)
-    return items
+    return items, shortened
+
+
+def _more(commands: list) -> RingItem:
+    return RingItem(title=translate("More"), icon="more", items=[RingItem(command=c) for c in commands])
+
+
+def automatic_items(toolbar_items: dict) -> list:
+    """Ring items from a workbench's own toolbars (see _automatic)."""
+    return _automatic(toolbar_items)[0]
 
 
 def automatic_shortened(toolbar_items: dict) -> bool:
-    """True if automatic_items had to drop toolbars or commands."""
-    toolbars = [[c for c in commands if c != "Separator"] for toolbar, commands in toolbar_items.items()
-                if toolbar not in STANDARD_TOOLBARS]
-    toolbars = [t for t in toolbars if t and not all(c.startswith(SNAP_PREFIX) for c in t)]
-    if len(toolbars) == 1:
-        return len(toolbars[0]) > MAX_ITEMS
-    return len(toolbars) > MAX_ITEMS or any(len(t) > MAX_FAN for t in toolbars)
+    """True if automatic_items had to leave out commands."""
+    return _automatic(toolbar_items)[1]
 
 
 def automatic_contexts(workbench: str, title: str, toolbar_items: dict) -> list:

@@ -56,7 +56,7 @@ def clear_cache() -> None:
     _cache.clear()
 
 
-NODE_ICONS = ("star", "heart", "bolt", "bookmark", "wrench", "flag")
+NODE_ICONS = ("star", "heart", "bolt", "bookmark", "wrench", "flag", "more")
 
 
 def node_icon(icon: str, tint: QtGui.QColor) -> QtGui.QIcon:
