@@ -185,8 +185,14 @@ class ErrorHints:
         text = fixes.length_text(size)
         self._hud.add_separator()
         self._hud.add_text(translate("works up to %s") % text)
-        return (translate("Use %s") % text, lambda o=problem.obj, s=size: fixes.set_rounding(o, s),
-                translate("Sets the largest size that works for these edges"))
+        target = fixes.rounding_target(problem.obj)
+        if target is None:
+            return None  # a formula drives the size: there is no single value to set
+        tooltip = translate("Sets the largest size that works for these edges")
+        if target[0] is not problem.obj:
+            tooltip = translate("Sets %s to %s, the largest size that works for these edges") % (
+                "%s.%s" % (target[0].Label, target[1]), text)
+        return (translate("Use %s") % text, lambda o=problem.obj, s=size: fixes.set_rounding(o, s), tooltip)
 
     def _search_largest(self, problem) -> None:
         if self._hud is None or problem.key in self._largest:

@@ -53,7 +53,7 @@ tools/tests/run.sh tools/tests/ribbon_tabs_edit.py 1366x768
 | `error_hints.py` | Recompute errors: a pocket on an open sketch is named as the cause ("The sketch is not closed", *Edit sketch*), the chamfer after it as a follow-up, also in the model tree; two causes are stepped through, × hides until the problems change, *Edit sketch* opens the sketch (pill hidden in edit), a clean recompute removes everything | `<TAG>_log.txt`, `<TAG>_*.png` |
 | `error_fixes.py` | A fillet too large: *works up to …* and *Use …* fix it; a pocket on a sketch with a small gap: open ends marked, *Close gap* fixes it, undo brings it back; deleting the cause removes the pill; Part fillet too large; formula typo → *Use Thickness*; pocket into the air → *Reverse direction* |
 | `error_more.py` | A fillet broken by a change: *after “Change Radius”* and *Undo*; redundant constraints named and removed; conflicting ones named and selected in the open sketch; lost edge and lost attachment face named, *Choose new reference* opens the feature or the attachment editor | `<TAG>_log.txt`, `<TAG>_*.png` |
-| `error_workbenches.py` | Runs `tools/error_zoo.py` (error documents for PartDesign, Part, Spreadsheet, Draft, Assembly and links; also for trying by hand) and checks the plain text of every cause; *Allow several solids* fixes a second solid; spreadsheet cells with errors named, *Use width* corrects a misspelt alias in a cell, *Go to …* opens the sheet at the next one; a link into a moved file linked again | `<TAG>_log.txt`, `<TAG>_Zoo_*.png` |
+| `error_workbenches.py` | Runs `tools/error_zoo.py` (error documents for PartDesign, Part, Spreadsheet, Draft, Assembly and links; also for trying by hand) and checks the plain text of every cause; *Allow several solids* fixes a second solid; spreadsheet cells with errors named, *Use width* corrects a misspelt alias in a cell, *Go to …* opens the sheet at the next one; a link into a moved file linked again; a fillet too large through `Parameters.Corner`: *Use …* sets the parameter and keeps the formula | `<TAG>_log.txt`, `<TAG>_Zoo_*.png` |
 | `parameter_card.py` | Card page *ƒx* (Parameters): variables of a variable set and aliased spreadsheet cells, users in the tooltip, unused ones dimmed; editing recomputes and is one undo step, `=…` sets an expression, Up steps by one, an invalid value shows a message, an added parameter appears, a task switches to Tasks and back | `<TAG>_log.txt`, `<TAG>_list.png`, `<TAG>_edited.png` |
 | `sketch_parameters.py` | Card page *ƒx*: named sketch dimensions listed under the sketch, reference dimensions read only, users in the tooltip; editing changes sketch and pad (one undo step), a bare number keeps the unit, `=…` sets an expression, Up steps by one, a value the sketch rejects shows a message and keeps the old one | `<TAG>_log.txt`, `<TAG>_list.png`, `<TAG>_edited.png` |
 | `face_edit.py` | Double-click on a face edits the feature that created it: pad top → Pad, pocket floor → Pocket, fillet face → Fillet | `<TAG>_log.txt`, `<TAG>_<target>.png` |
@@ -88,3 +88,17 @@ tools/tests/run.sh tools/demo_gif.py 1280x800
 ```
 
 The GIF is written to `docs/images/demo.gif`.
+
+## Error GIFs
+
+`fillet_fix.gif` (fillet and chamfer too large, *Use …* in the pill) and `error_fixes.gif` (Close gap, Use Thickness, Reverse direction), with Nyro UI switched on:
+
+```
+tools/tests/reset_profile.sh
+tools/tests/run.sh tools/tests/setup_no_notifications.py
+tools/tests/run.sh tools/tests/setup_enable_nyroui.py
+NYROUI_GIF=fillet tools/tests/run.sh tools/error_gif.py 1600x900
+NYROUI_GIF=fixes  tools/tests/run.sh tools/error_gif.py 1600x900
+```
+
+The GIFs are written to `docs/images`. Recording and input helpers for both scripts: `tools/gif_tools.py`.

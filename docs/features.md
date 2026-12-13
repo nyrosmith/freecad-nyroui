@@ -15,12 +15,35 @@ Everything Nyro UI adds to FreeCAD, area by area. All of it disappears when you 
 
 ## Errors in plain words
 
-![A failed fillet named as the cause with Edit and Show, two follow-up errors; red frame in the model tree](images/dark_errors_zoom.png)
+After a failed recompute a pill at the top of the 3D view names **the feature that caused it**, says **why, in plain words**, and offers **the button that fixes it**.
 
-- After a failed recompute a pill at the top of the 3D view names **the feature that caused it** and says **why, in plain words**: the sketch is not closed, constraints contradict each other, a reference was lost, the fillet or chamfer does not fit, a size is zero, the profile is empty, the axis crosses the sketch, the loft sections do not fit together, the offset is too large, an input is missing… Not only in Part Design: Part, Sketcher, Spreadsheet, Draft and Assembly too.
-- **The fix, computed:** a fillet or chamfer that is too large shows the largest size that works (*works up to 24 mm*) and *Use 24 mm* sets it. A sketch that is not closed gets its open ends marked red in the 3D view and the width of the gap; *Close gap* joins ends that are close together. A formula that names something that does not exist says which property and which name, and *Use Thickness* corrects the closest match. A pad or pocket that changes nothing (cut into the air) is reported too, with *Reverse direction*. An error that appeared right after a change names that change (*after “Change Radius”*) and offers *Undo*. Conflicting or redundant sketch constraints are named and selected when the sketch opens; *Remove redundant* removes the redundant ones. A lost reference names the missing edge or face (also of an assembly joint), *Choose new reference* opens the feature or the attachment editor. Spreadsheet cells with errors are named with the reason, *Go to B1* opens the sheet there; a misspelt name in a cell or formula gets the one it probably meant (*Use width*). A second solid in a body that does not allow it (files from before FreeCAD 1.0) gets *Allow several solids*. A link into a file that was moved or renamed names the file, *Find file…* links it again. A missing input (a cut without tool, an array whose base was deleted) names the empty property.
+### Fillets and chamfers: the largest size that fits
 
-<img src="images/error_fixes.gif" alt="Use the largest fillet radius; close the gap of an open sketch" width="620">
+![The corner radius set to 30 mm in the parameter card: “Too large for its edges · works up to 24 mm”, a click on “Use 24 mm” fixes it; the same for the countersink of the holes](images/fillet_fix.gif)
+
+- A fillet or chamfer that is too large for its edges gets **the largest size that still works** on the edges you picked, rounded down to a friendly value (*works up to 24 mm*). *Use 24 mm* sets it, as one step you can undo.
+- If a parameter drives the size (*Parameters.Corner*, a spreadsheet alias), *Use* changes **the parameter**, not the fillet: the formula stays, and everything else that uses the parameter follows. The tooltip says which parameter it sets. A size computed by a longer formula gets the value shown, but no button.
+- Works for Part Design fillets and chamfers (equal distance) and for Part fillets and chamfers with one size for all edges.
+
+### The fix, computed
+
+<img src="images/error_fixes.gif" alt="Close the gap of an open sketch; use the property a formula probably meant; reverse a pocket that cuts into the air" width="720">
+
+- **Sketch not closed:** its open ends are marked red in the 3D view, with the width of the gap; *Close gap* joins ends that are close together.
+- **Typo in a formula:** names the property and the unknown name; *Use Thickness* corrects it to the closest match.
+- **Pad or pocket that changes nothing** (cut into the air): reported although FreeCAD says nothing, with *Reverse direction*.
+- **Error right after a change:** names that change (*after “Change Radius”*) and offers *Undo*.
+- **Sketch constraints:** conflicting or redundant constraints are named and selected when the sketch opens; *Remove redundant* removes the redundant ones.
+- **Lost reference:** names the missing edge or face (also of an assembly joint); *Choose new reference* opens the feature or the attachment editor.
+- **Spreadsheet:** cells with errors are named with the reason, *Go to B1* opens the sheet there; a misspelt name in a cell or formula gets the one it probably meant (*Use width*).
+- **Several solids** in a body that does not allow them (files from before FreeCAD 1.0): *Allow several solids*.
+- **Moved file:** a link into a file that was moved or renamed names the file, *Find file…* links it again.
+- **Missing input** (a cut without tool, an array whose base was deleted): names the empty property.
+- Also explained: a size of zero, an empty profile, an axis through the sketch, loft sections that do not fit together, an offset that is too large… in Part Design, Sketcher, Part, Draft, Spreadsheet and Assembly.
+
+### Cause, not chaos
+
+![A failed fillet named as the cause: “works up to 24.00 mm”, Use 24.00 mm, Edit and Show, two follow-up errors; red frame in the model tree](images/dark_errors_zoom.png)
 
 - **One click to fix:** *Edit sketch* opens the sketch to close or repair, *Edit* opens the feature, *Show* selects it in the tree.
 - **Cause and follow-up errors apart:** everything that fails only because of it is counted (*2 follow-up errors*, the tooltip lists them) instead of shown as problems of its own. In the model tree the cause gets a red frame, the follow-ups a dashed one.
@@ -76,7 +99,7 @@ Everything Nyro UI adds to FreeCAD, area by area. All of it disappears when you 
 
 - **Parameters** page in the card (**ƒx**): all variables of the document's variable sets, the named cells of its spreadsheets and the named dimensions of its sketches (give a dimension a name in the sketcher's dimension dialog). Click a value to change it, Enter applies and recomputes (one undo step); `=Thickness * 2` makes an expression; ↑/↓ change a number by one. The tooltip shows where a parameter is used, unused ones are dimmed. *+ Parameter* adds one, usable in any field as `=Name`.
 
-<img src="images/dark_parameters.png" alt="The Parameters page with Thickness being edited" width="620">
+<img src="images/dark_parameters.png" alt="The Parameters page: Corner, Spare and Thickness, Thickness being edited, and the named sketch dimensions HoleLeft and HoleRight" width="620">
 
 - **Navigation cube** smaller and fainter while you work elsewhere.
 
@@ -106,7 +129,7 @@ Everything Nyro UI adds to FreeCAD, area by area. All of it disappears when you 
 ## Safety and setup
 
 - **Switch on and off at any time** with `Ctrl+Shift+U`, without a restart; the classic interface comes back exactly as it was. *Restore original interface* in the Tools menu always works.
-- **Your files are untouched:** Nyro UI changes only the interface, never your models.
+- **Your models are yours:** Nyro UI changes only the interface; a model changes only when you click a fix or edit a parameter, each as one undo step.
 - **Profile:** export the whole setup (settings, ribbon, ring menus, shortcuts) as one `.nyroui` file and import it elsewhere, choosing what to take over. *Reset everything* returns to the defaults.
 - **Copy diagnostics** (Tools → Nyro UI) puts versions and settings on the clipboard for a bug report; no paths, no personal data.
 - **English and German.**

@@ -85,6 +85,20 @@ def s_compound2():
     doc=App.getDocument("Zoo_PartDesign")
     expect("compound allowed", doc.SeveralSolids.AllowCompound and "Invalid" not in doc.ApartPad.State, str(doc.ApartPad.State))
 s.append(s_compound2)
+def s_param_fillet():
+    find("Zoo_PartDesign", "ParamFillet")  # shown: the largest size is searched now
+s.append(s_param_fillet)
+def s_param_fillet2():
+    t=find("Zoo_PartDesign", "ParamFillet"); use=button("Use ")
+    expect("fillet by parameter offers Use", t is not None and "works up to" in t and use is not None, t)
+    if use is not None: use.click()
+s.append(s_param_fillet2)
+def s_param_fillet3():
+    doc=App.getDocument("Zoo_PartDesign")
+    expect("parameter set, fillet fixed", doc.Parameters.Corner.Value < 30 and "Invalid" not in doc.ParamFillet.State
+           and dict(doc.ParamFillet.ExpressionEngine).get("Radius")=="Parameters.Corner",
+           "%s %s" % (doc.Parameters.Corner, doc.ParamFillet.State))
+s.append(s_param_fillet3)
 def s_cells():
     t=find("Zoo_Spreadsheet", "Cells"); use=button("Use width")
     expect("cell typo named", t is not None and "B1: Property 'widht' not found" in t and "(+1 more)" in t and use is not None, t)

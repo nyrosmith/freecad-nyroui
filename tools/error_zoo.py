@@ -9,8 +9,9 @@ the pill at the top of the 3D view steps through them (‹ ›):
   edge, redundant and conflicting constraints, revolution axis through the
   sketch, hole without centers, "up to face" without a face, pad of length
   zero, loft with an open section, a pocket into the air (changes nothing),
-  a fillet broken by an undoable change ("after …"), and a second solid in
-  a body that does not allow several.
+  a fillet broken by an undoable change ("after …"), a second solid in a
+  body that does not allow several, and a fillet too large through its
+  parameter (Parameters.Corner).
 - Zoo_Part: box of length zero, cut without tool, offset too large, loft of a
   circle and a line, loft with one section, sweep without path, revolution
   through the axis, fillet too large, fillet without edges, sketch attached to
@@ -174,6 +175,13 @@ def part_design():
     sketch = _sketch(body, "ApartSketch")
     _circle(sketch, 20, 40, 5)
     _pad(body, "ApartPad", sketch)
+
+    params.addProperty("App::PropertyLength", "Corner", "Base")
+    params.Corner = 30
+    _sketch_, pad = _box_pad(_body(doc, "FilletByParameter", 14), "P")
+    driven = doc.FilletByParameter.newObject("PartDesign::Fillet", "ParamFillet")
+    driven.Base = (pad, ["Edge1", "Edge3"])
+    driven.setExpression("Radius", "Parameters.Corner")
     doc.recompute()
     return doc
 
