@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 – 2026-12-13
+
+- Fixed: the shortcut panel, the preferences and the profile export showed Nyro UI's shortcuts as empty although they worked
+- Fixed: a shortcut changed in the preferences took effect only after a restart
+
 ## 1.5.0 – 2026-12-13
 
 - Recompute errors explained: after a failed recompute a pill at the top of the 3D view names the feature that caused it, says why in plain words and offers the fix; features that fail only because of it are counted as follow-up errors, in the model tree the cause is framed red and the follow-ups dashed
