@@ -6,11 +6,10 @@ help button in the ribbon. The shortcuts are read from FreeCAD, so the panel
 always shows the keys that are actually configured.
 """
 
-import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
 from .. import command_ids as ids
-from ..core import mainwindow, palette
+from ..core import commands, mainwindow, palette
 from ..core.i18n import QT_TRANSLATE_NOOP, translate
 
 ENTRIES = (
@@ -24,8 +23,7 @@ _panel = None
 
 
 def _shortcut_text(command_id: str) -> str:
-    command = Gui.Command.get(command_id)
-    sequence = QtGui.QKeySequence(command.getShortcut() if command else "")
+    sequence = QtGui.QKeySequence(commands.shortcut(command_id))
     text = sequence.toString(QtGui.QKeySequence.SequenceFormat.NativeText)
     return text or translate("no shortcut")
 

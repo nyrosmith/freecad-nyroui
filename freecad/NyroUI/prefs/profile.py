@@ -35,8 +35,7 @@ def _stores() -> dict:
 
 
 def _shortcut(command_id: str) -> str:
-    command = Gui.Command.get(command_id)
-    return command.getShortcut() if command else ""
+    return commands.shortcut(command_id)
 
 
 def export_to(path: str) -> None:
@@ -109,6 +108,5 @@ def _set_shortcut(command_id: str, text: str) -> bool:
         return True
     if commands.shortcut_conflicts(text, ignore=command_id):
         return False
-    if text != command.getShortcut():
-        command.setShortcut(text)
+    commands.set_shortcut(command_id, text)
     return True

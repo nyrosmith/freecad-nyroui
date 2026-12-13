@@ -21,11 +21,28 @@ OUT = os.environ.get("NYROUI_SHOT_OUT", os.path.join(os.getcwd(), "docs", "image
 os.makedirs(OUT, exist_ok=True)
 mw = Gui.getMainWindow()
 
+# Images the docs actually use; other shots are skipped so no unused files pile up.
+USED = {
+    "dark": {"overview", "ribbon", "ring_zoom", "search_zoom", "edit_group_menu", "edit_group", "rollback",
+             "tree_search", "selection_info", "errors_zoom", "parameters", "ribbon_edit", "ring_editor"},
+    "light": {"overview"},
+}
+
+
+def path_for(name):
+    """Output path of an image, or None if the docs do not use it for this theme."""
+    if name not in USED.get(THEME, ()):
+        return None
+    return os.path.join(OUT, "%s_%s.png" % (THEME, name))
+
 
 def shot(name, rect=None):
+    path = path_for(name)
+    if not path:
+        return
     QtWidgets.QApplication.processEvents()
     image = QtGui.QGuiApplication.primaryScreen().grabWindow(0)
-    (image.copy(*rect) if rect else image).save(os.path.join(OUT, "%s_%s.png" % (THEME, name)))
+    (image.copy(*rect) if rect else image).save(path)
 
 
 def view_center():
@@ -304,13 +321,16 @@ def s_ribbon_edit_shot():
 
 
 def s_ring_editor():
+    path = path_for("ring_editor")
+    if not path:
+        return
     from freecad.NyroUI.prefs.ring_editor import RingEditor
     editor = RingEditor(mw)
     editor.resize(1180, 760)
     editor.show()
     editor._open("PartDesignWorkbench", "object", next(
         r for r in editor._layout.contexts if r.id == "sketch"))
-    QtCore.QTimer.singleShot(1500, lambda: (editor.grab().save(os.path.join(OUT, "%s_ring_editor.png" % THEME)),
+    QtCore.QTimer.singleShot(1500, lambda: (editor.grab().save(path),
                                             editor.reject()))
 
 
