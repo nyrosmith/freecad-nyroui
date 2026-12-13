@@ -27,13 +27,15 @@ A problem that appeared right after an undo step says so ("after …") and
 offers to undo it.
 """
 
+import re
+
 import FreeCAD as App
 import FreeCADGui as Gui
 
 from PySide import QtCore
 
 from ..core import context, fixes, mainwindow, palette, problems
-from ..core.i18n import translate
+from ..core.i18n import QT_TRANSLATE_NOOP, translate
 from .hud import TOP, Hud, error_color
 from .view_markers import Markers
 
@@ -282,10 +284,10 @@ class ErrorHints:
             return None
         prop, linked, element = missing[0]
         self._hud.add_separator()
-        text = translate("%s of %s no longer exists") % (element, _escape(linked.Label))
+        text = translate("%s of %s no longer exists") % (_element_text(element), _escape(linked.Label))
         if len(missing) > 1:
             text += " " + translate("(+%d more)") % (len(missing) - 1)
-        self._hud.add_text(text, "\n".join("%s: %s.%s" % (p, o.Label, e) for p, o, e in missing))
+        self._hud.add_text(text, "\n".join("%s: %s, %s" % (p, o.Label, _element_text(e)) for p, o, e in missing))
         return (translate("Choose new reference"), lambda o=problem.obj, p=prop: _choose_reference(o, p),
                 translate("Opens the feature to pick the edge or face again"))
 
@@ -419,6 +421,20 @@ def _show(obj) -> None:
     """Selects the object; the model tree scrolls to it and opens its parents."""
     Gui.Selection.clearSelection()
     Gui.Selection.addSelection(obj.Document.Name, obj.Name)
+
+
+_ELEMENT_KINDS = {
+    "Edge": QT_TRANSLATE_NOOP("NyroUI", "Edge %s"),
+    "Face": QT_TRANSLATE_NOOP("NyroUI", "Face %s"),
+    "Vertex": QT_TRANSLATE_NOOP("NyroUI", "Vertex %s"),
+}
+
+
+def _element_text(element: str) -> str:
+    """'?Edge14' -> 'Edge 14'. FreeCAD marks an element it can no longer find with '?'."""
+    name = element.lstrip("?")
+    match = re.fullmatch(r"(Edge|Face|Vertex)(\d+)", name)
+    return translate(_ELEMENT_KINDS[match.group(1)]) % match.group(2) if match else name
 
 
 def _escape(text: str) -> str:

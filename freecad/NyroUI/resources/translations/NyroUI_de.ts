@@ -796,6 +796,10 @@
       <translation>Verrundung oder Fase passt nicht: Größe zu groß für die Kante?</translation>
     </message>
     <message>
+      <source>Cannot extrude: taper angle too steep for this length?</source>
+      <translation>Extrusion nicht möglich: Schrägungswinkel zu steil für diese Länge?</translation>
+    </message>
+    <message>
       <source>Edit sketch</source>
       <translation>Skizze bearbeiten</translation>
     </message>
@@ -828,8 +832,32 @@
       <translation>Ein Maß ist null oder zu klein</translation>
     </message>
     <message>
+      <source>The body is empty: its last feature has no result</source>
+      <translation>Der Körper ist leer: Sein letztes Feature hat kein Ergebnis</translation>
+    </message>
+    <message>
       <source>The profile is empty: the sketch has no closed shape</source>
       <translation>Das Profil ist leer: Die Skizze hat keine geschlossene Form</translation>
+    </message>
+    <message>
+      <source>Attached to something that is not a flat face</source>
+      <translation>An etwas angehängt, das keine ebene Fläche ist</translation>
+    </message>
+    <message>
+      <source>No face can be made: is the profile closed?</source>
+      <translation>Es lässt sich keine Fläche bilden: Ist das Profil geschlossen?</translation>
+    </message>
+    <message>
+      <source>The sections do not match: each needs as many closed shapes and corners as the first</source>
+      <translation>Die Querschnitte passen nicht zusammen: Jeder braucht so viele geschlossene Formen und Ecken wie der erste</translation>
+    </message>
+    <message>
+      <source>No mirror plane chosen</source>
+      <translation>Keine Spiegelebene gewählt</translation>
+    </message>
+    <message>
+      <source>Needs at least two shapes</source>
+      <translation>Braucht mindestens zwei Formen</translation>
     </message>
     <message>
       <source>The result falls apart into several solids</source>
@@ -906,6 +934,10 @@
     <message>
       <source>The offset is too large for this shape</source>
       <translation>Der Versatz ist zu groß für diese Form</translation>
+    </message>
+    <message>
+      <source>Cannot apply the draft: angle too large for these faces?</source>
+      <translation>Formschräge nicht möglich: Winkel zu groß für diese Flächen?</translation>
     </message>
     <message>
       <source>Recompute failed</source>
@@ -1186,6 +1218,18 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
     <message>
       <source>End of the body's history. Drag the handle to roll back or forward.</source>
       <translation>Ende der Historie dieses Körpers. Am Griff ziehen, um zurück- oder vorzurollen.</translation>
+    </message>
+    <message>
+      <source>Edge %s</source>
+      <translation>Kante %s</translation>
+    </message>
+    <message>
+      <source>Face %s</source>
+      <translation>Fläche %s</translation>
+    </message>
+    <message>
+      <source>Vertex %s</source>
+      <translation>Eckpunkt %s</translation>
     </message>
     <message>
       <source>Sets the largest size that works for these edges</source>

@@ -51,13 +51,26 @@ RULES = (
      QT_TRANSLATE_NOOP("NyroUI", "Uses an object outside of its body"), (SHOW, EDIT)),
     (r"length of zero|total length of zero|too small",
      QT_TRANSLATE_NOOP("NyroUI", "A size is zero or too small"), (EDIT, SHOW)),
-    (r"linked shape object is empty|shape is empty|profile is empty",
+    (r"tip shape is empty",
+     QT_TRANSLATE_NOOP("NyroUI", "The body is empty: its last feature has no result"), (SHOW,)),
+    (r"linked shape object is empty|profile is empty",
      QT_TRANSLATE_NOOP("NyroUI", "The profile is empty: the sketch has no closed shape"), (EDIT_SKETCH, SHOW)),
+    (r"no planar face",
+     QT_TRANSLATE_NOOP("NyroUI", "Attached to something that is not a flat face"), (EDIT, SHOW)),
+    (r"facemaker: result shape is null",
+     QT_TRANSLATE_NOOP("NyroUI", "No face can be made: is the profile closed?"), (EDIT_SKETCH, SHOW)),
+    (r"same amount of wires or vertices",
+     QT_TRANSLATE_NOOP("NyroUI", "The sections do not match: each needs as many closed shapes and corners as the first"),
+     (EDIT, SHOW)),
+    (r"no mirror plane",
+     QT_TRANSLATE_NOOP("NyroUI", "No mirror plane chosen"), (EDIT, SHOW)),
+    (r"not enough shape objects",
+     QT_TRANSLATE_NOOP("NyroUI", "Needs at least two shapes"), (EDIT, SHOW)),
     (r"multiple solids|more than one solid|not a single solid",
      QT_TRANSLATE_NOOP("NyroUI", "The result falls apart into several solids"), (EDIT, SHOW)),
     (r"no solid|does not intersect|resulting shape is (empty|null)",
      QT_TRANSLATE_NOOP("NyroUI", "The result is empty: the feature does not touch the body"), (EDIT, SHOW)),
-    (r"null shape",
+    (r"null shape|shape is empty",
      QT_TRANSLATE_NOOP("NyroUI", "The result is empty"), (EDIT, SHOW)),
     (r"self.?intersect",
      QT_TRANSLATE_NOOP("NyroUI", "The shape intersects itself"), (EDIT_SKETCH, SHOW)),
@@ -101,7 +114,21 @@ TYPE_RULES = (
      QT_TRANSLATE_NOOP("NyroUI", "Cannot sweep: is the profile too large for the bends of the path?"), (EDIT, SHOW)),
     (r"null shape", ("Part::Offset", "Part::Offset2D"),
      QT_TRANSLATE_NOOP("NyroUI", "The offset is too large for this shape"), (EDIT, SHOW)),
+    # FreeCAD gives no message at all for some draft failures.
+    (BREP_FAILED + r"|^$", ("PartDesign::Draft",),
+     QT_TRANSLATE_NOOP("NyroUI", "Cannot apply the draft: angle too large for these faces?"), (EDIT, SHOW)),
 )
+TAPERED = ("PartDesign::Pad", "PartDesign::Pocket")
+TAPER_TEXT = QT_TRANSLATE_NOOP("NyroUI", "Cannot extrude: taper angle too steep for this length?")
+
+
+def _tapered(obj) -> bool:
+    """A pad or pocket with a taper angle; OpenCascade fails on steep ones without saying why."""
+    try:
+        return obj.TypeId in TAPERED and any(
+            abs(getattr(obj, name).Value) > 1e-9 for name in ("TaperAngle", "TaperAngle2") if hasattr(obj, name))
+    except Exception:
+        return False
 
 ACTION_LABELS = {
     EDIT: QT_TRANSLATE_NOOP("NyroUI", "Edit"),
@@ -158,6 +185,8 @@ def state(labels: tuple) -> str:
 def explain(obj, message: str) -> tuple:
     """(plain text, actions) for an object's error message."""
     lowered = message.lower()
+    if re.search(BREP_FAILED, lowered) and _tapered(obj):
+        return translate(TAPER_TEXT), (EDIT, SHOW)
     for pattern, types, text, actions in TYPE_RULES:
         if obj.TypeId in types and re.search(pattern, lowered):
             return translate(text), actions
