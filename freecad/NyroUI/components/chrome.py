@@ -4,14 +4,38 @@
 FreeCAD shows toolbars again on every workbench switch, so an event filter
 re-hides any native toolbar that becomes visible. The visibility each toolbar
 had before is recorded the first time Nyro UI touches it and restored exactly
-on deactivation. Qt only fires shortcuts of actions placed in visible
+on deactivation.
+
+On a workbench switch FreeCAD saves the visibility of the toolbars it leaves
+(hidden by Nyro UI) to its parameters, and the next workbench is set up from
+them. Those parameters are therefore put back on deactivation, and if the
+workbench changed meanwhile its toolbars are shown as the parameters say.
+
+Qt only fires shortcuts of actions placed in visible
 widgets, so actions of the hidden menus and toolbars that have a shortcut are
 added to the main window while Nyro UI is active.
 """
 
+import FreeCAD as App
+import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
 from ..core import mainwindow
+from ..core.params import GroupSnapshot
+
+TOOLBAR_PARAMS = "User parameter:BaseApp/MainWindow/Toolbars"
+
+
+def _workbench():
+    try:
+        return Gui.activeWorkbench()
+    except Exception:
+        return None
+
+
+def _workbench_name() -> str:
+    workbench = _workbench()
+    return workbench.name() if workbench is not None else ""
 
 
 class Chrome(QtCore.QObject):
@@ -23,10 +47,14 @@ class Chrome(QtCore.QObject):
         self._shortcut_actions = []
         self._menu_bar_visible = True
         self._active = False
+        self._toolbar_params = GroupSnapshot(TOOLBAR_PARAMS)
+        self._workbench = ""
 
     def activate(self) -> None:
         mw = mainwindow.main_window()
         self._active = True
+        self._toolbar_params.take()
+        self._workbench = _workbench_name()
         self._menu_bar_visible = mainwindow.menu_bar().isVisible()
         mainwindow.menu_bar().hide()
         mw.installEventFilter(self)
@@ -42,10 +70,14 @@ class Chrome(QtCore.QObject):
         for action in self._shortcut_actions:
             mw.removeAction(action)
         self._shortcut_actions.clear()
+        self._toolbar_params.restore()
+        visible = self._visible_before
+        if _workbench_name() != self._workbench:
+            visible = _workbench_toolbars()
         for toolbar in mainwindow.native_toolbars():
             toolbar.removeEventFilter(self)
-            if toolbar.objectName() in self._visible_before:
-                toolbar.setVisible(self._visible_before[toolbar.objectName()])
+            if toolbar.objectName() in visible:
+                toolbar.setVisible(visible[toolbar.objectName()])
         self._visible_before.clear()
         mainwindow.menu_bar().setVisible(self._menu_bar_visible)
 
@@ -91,6 +123,19 @@ class Chrome(QtCore.QObject):
                 child.installEventFilter(self)
             QtCore.QTimer.singleShot(0, self._hide_native_toolbars)
         return False
+
+
+def _workbench_toolbars() -> dict:
+    """Visibility of every native toolbar as FreeCAD sets it up for the active
+    workbench: its own toolbars as saved in the parameters, all others hidden."""
+    workbench = _workbench()
+    try:
+        own = set(workbench.listToolbars()) if workbench is not None else set()
+    except Exception:
+        own = set()
+    params = App.ParamGet(TOOLBAR_PARAMS)
+    return {toolbar.objectName(): toolbar.objectName() in own and params.GetBool(toolbar.objectName(), True)
+            for toolbar in mainwindow.native_toolbars()}
 
 
 def _menu_actions(menu) -> list:

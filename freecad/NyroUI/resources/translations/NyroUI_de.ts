@@ -40,12 +40,28 @@
       <translation>Findet und startet beliebige FreeCAD-Befehle</translation>
     </message>
     <message>
+      <source>Isolate</source>
+      <translation>Isolieren</translation>
+    </message>
+    <message>
+      <source>Shows only the selection; a face, feature or sketch with its body see-through. Again or Esc shows everything</source>
+      <translation>Zeigt nur die Auswahl; bei Fläche, Feature oder Skizze den Körper durchsichtig dazu. Erneut oder Esc zeigt wieder alles</translation>
+    </message>
+    <message>
       <source>Copy diagnostics</source>
       <translation>Diagnose kopieren</translation>
     </message>
     <message>
       <source>Copies versions and Nyro UI settings to the clipboard, for a bug report</source>
       <translation>Kopiert Versionen und Nyro-UI-Einstellungen in die Zwischenablage, für einen Fehlerbericht</translation>
+    </message>
+    <message>
+      <source>Open in slicer</source>
+      <translation>Im Slicer öffnen</translation>
+    </message>
+    <message>
+      <source>Opens the selected bodies, or all visible solids, in a 3D printing slicer</source>
+      <translation>Öffnet die ausgewählten Körper oder alle sichtbaren Festkörper in einem Slicer für den 3D-Druck</translation>
     </message>
     <message>
       <source>Nyro UI settings...</source>
@@ -70,6 +86,92 @@
     <message>
       <source>Nyro UI commands</source>
       <translation>Nyro-UI-Befehle</translation>
+    </message>
+    <message>
+      <source>Choose the slicer program</source>
+      <translation>Slicer-Programm auswählen</translation>
+    </message>
+    <message>
+      <source>Close (Esc)</source>
+      <translation>Schließen (Esc)</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Add slicer</source>
+      <translation>Slicer hinzufügen</translation>
+    </message>
+    <message>
+      <source>Choose the program of a slicer</source>
+      <translation>Das Programm eines Slicers auswählen</translation>
+    </message>
+    <message>
+      <source>Folder for the files opened in the slicer</source>
+      <translation>Ordner für die im Slicer geöffneten Dateien</translation>
+    </message>
+    <message>
+      <source>There is no solid to open. Select a body or a solid, or show the ones to print.</source>
+      <translation>Es gibt keinen Volumenkörper zum Öffnen. Wähle einen Körper oder Volumenkörper aus oder blende die zu druckenden ein.</translation>
+    </message>
+    <message>
+      <source>Slicer</source>
+      <translation>Slicer</translation>
+    </message>
+    <message>
+      <source>Format</source>
+      <translation>Format</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>Öffnen</translation>
+    </message>
+    <message>
+      <source>Programs (*.exe)</source>
+      <translation>Programme (*.exe)</translation>
+    </message>
+    <message>
+      <source>Files are saved in %s. Click to change.</source>
+      <translation>Die Dateien werden in %s gespeichert. Klicken zum Ändern.</translation>
+    </message>
+    <message>
+      <source>Export failed</source>
+      <translation>Export fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>%s could not be started. The file was saved as:
+%s</source>
+      <translation>%s konnte nicht gestartet werden. Die Datei wurde gespeichert als:
+%s</translation>
+    </message>
+    <message>
+      <source>%s opened in %s</source>
+      <translation>%s in %s geöffnet</translation>
+    </message>
+    <message>
+      <source>%d objects opened in %s</source>
+      <translation>%d Objekte in %s geöffnet</translation>
+    </message>
+    <message>
+      <source>+%d more</source>
+      <translation>+%d weitere</translation>
+    </message>
+    <message>
+      <source>Isolated view: only the isolated objects are opened.</source>
+      <translation>Isolierte Ansicht: Nur die isolierten Objekte werden geöffnet.</translation>
+    </message>
+    <message>
+      <source>Opens what you see, including unsaved changes.</source>
+      <translation>Öffnet, was du siehst, inklusive ungespeicherter Änderungen.</translation>
+    </message>
+    <message>
+      <source>Open in %s</source>
+      <translation>In %s öffnen</translation>
+    </message>
+    <message>
+      <source>%s could not be recomputed: the slicer gets the last shape that worked, not your latest change.</source>
+      <translation>%s konnte nicht neu berechnet werden: Der Slicer bekommt die letzte funktionierende Form, nicht deine letzte Änderung.</translation>
     </message>
     <message>
       <source>Sketch</source>
@@ -178,6 +280,10 @@
     <message>
       <source>Flag</source>
       <translation>Flagge</translation>
+    </message>
+    <message>
+      <source>More</source>
+      <translation>Mehr</translation>
     </message>
     <message>
       <source>Group</source>
@@ -404,8 +510,8 @@
       <translation>In dieser Situation öffnet sich kein Ring.</translation>
     </message>
     <message>
-      <source>Not everything fits: some toolbars or commands are left out.</source>
-      <translation>Nicht alles passt hinein: Einige Toolbars oder Befehle fehlen.</translation>
+      <source>Not everything fits: some commands are left out.</source>
+      <translation>Nicht alles passt: einige Befehle fehlen.</translation>
     </message>
     <message>
       <source>Saving failed</source>
@@ -596,6 +702,10 @@
       <translation>Ringmenü:</translation>
     </message>
     <message>
+      <source>Isolate:</source>
+      <translation>Isolieren:</translation>
+    </message>
+    <message>
       <source>Profile</source>
       <translation>Profil</translation>
     </message>
@@ -676,6 +786,38 @@
       <translation>Alle Änderungen an den Ringmenüs verwerfen und die Standard-Ringmenüs verwenden?</translation>
     </message>
     <message>
+      <source>Show “Open in slicer” in the ribbon, ring menu and search</source>
+      <translation>„Im Slicer öffnen“ in Ribbon, Ring-Menü und Suche anzeigen</translation>
+    </message>
+    <message>
+      <source>Slicers</source>
+      <translation>Slicer</translation>
+    </message>
+    <message>
+      <source>Files</source>
+      <translation>Dateien</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>Format:</translation>
+    </message>
+    <message>
+      <source>Change...</source>
+      <translation>Ändern...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>Ordner:</translation>
+    </message>
+    <message>
+      <source>Find installed</source>
+      <translation>Installierte suchen</translation>
+    </message>
+    <message>
+      <source>Rename slicer</source>
+      <translation>Slicer umbenennen</translation>
+    </message>
+    <message>
       <source>Replace these parts with the ones from the file:</source>
       <translation>Diese Teile durch die aus der Datei ersetzen:</translation>
     </message>
@@ -700,16 +842,24 @@
       <translation>Nyro UI einschalten, um den Ribbon zu bearbeiten</translation>
     </message>
     <message>
+      <source>Opens the selected bodies, or all visible solids, in your slicer in one step. It sends what you see, also changes that are not saved yet.</source>
+      <translation>Öffnet die ausgewählten Körper oder alle sichtbaren Festkörper in einem Schritt in deinem Slicer. Gesendet wird, was du siehst, auch noch nicht gespeicherte Änderungen.</translation>
+    </message>
+    <message>
+      <source>Format and slicer are remembered from the last send. Each send overwrites the file of the same name in this folder.</source>
+      <translation>Format und Slicer werden vom letzten Senden übernommen. Jedes Senden überschreibt die gleichnamige Datei in diesem Ordner.</translation>
+    </message>
+    <message>
+      <source>No other slicer found.</source>
+      <translation>Kein weiterer Slicer gefunden.</translation>
+    </message>
+    <message>
       <source>Already used by: %s. The shortcut will not be changed.</source>
       <translation>Bereits verwendet von: %s. Das Tastenkürzel wird nicht geändert.</translation>
     </message>
     <message>
       <source>Not contained in the file</source>
       <translation>Nicht in der Datei enthalten</translation>
-    </message>
-    <message>
-      <source>Export failed</source>
-      <translation>Export fehlgeschlagen</translation>
     </message>
     <message>
       <source>Import failed</source>
@@ -726,6 +876,18 @@
     <message>
       <source>change under General</source>
       <translation>änderbar unter Allgemein</translation>
+    </message>
+    <message>
+      <source>Add...</source>
+      <translation>Hinzufügen...</translation>
+    </message>
+    <message>
+      <source>Rename...</source>
+      <translation>Umbenennen...</translation>
+    </message>
+    <message>
+      <source>Added: %s</source>
+      <translation>Hinzugefügt: %s</translation>
     </message>
     <message>
       <source>Export profile...</source>
@@ -1112,6 +1274,18 @@
       <translation>Ausdruck ungültig: %s</translation>
     </message>
     <message>
+      <source>Isolated</source>
+      <translation>Isoliert</translation>
+    </message>
+    <message>
+      <source>Show all</source>
+      <translation>Alle zeigen</translation>
+    </message>
+    <message>
+      <source>Leave the isolation (Esc)</source>
+      <translation>Isolierung beenden (Esc)</translation>
+    </message>
+    <message>
       <source>Add parameter</source>
       <translation>Parameter hinzufügen</translation>
     </message>
@@ -1210,6 +1384,10 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
     <message>
       <source>Ring menu with commands for the current selection (hold, point, release)</source>
       <translation>Ringmenü mit Befehlen für die aktuelle Auswahl (halten, zeigen, loslassen)</translation>
+    </message>
+    <message>
+      <source>Show only the selection; again or Esc shows everything</source>
+      <translation>Nur die Auswahl zeigen; erneut oder Esc zeigt wieder alles</translation>
     </message>
     <message>
       <source>no shortcut</source>
@@ -1518,10 +1696,6 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
     <message>
       <source>Use the default ribbon layout</source>
       <translation>Das Standard-Layout des Ribbons verwenden</translation>
-    </message>
-    <message>
-      <source>Cancel</source>
-      <translation>Abbrechen</translation>
     </message>
     <message>
       <source>Discard all changes</source>

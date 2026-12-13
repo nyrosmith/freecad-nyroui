@@ -16,6 +16,7 @@ ENTRIES = (
     (ids.TOGGLE, QT_TRANSLATE_NOOP("NyroUI", "Switch between Nyro UI and the original FreeCAD interface")),
     (ids.SEARCH, QT_TRANSLATE_NOOP("NyroUI", "Search and run any command")),
     (ids.RING_MENU, QT_TRANSLATE_NOOP("NyroUI", "Ring menu with commands for the current selection (hold, point, release)")),
+    (ids.ISOLATE, QT_TRANSLATE_NOOP("NyroUI", "Show only the selection; again or Esc shows everything")),
 )
 AUTO_CLOSE_MS = 20000
 

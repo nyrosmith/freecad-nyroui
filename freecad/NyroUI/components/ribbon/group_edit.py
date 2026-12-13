@@ -511,6 +511,7 @@ class GroupEditor:
             self._library.deleteLater()
             self._library = None
         self.shade.dispose()
+        self.shade = None  # delayed place() calls find the edit over
         self.panel.hide()
         self.panel.deleteLater()
         self.bar.set_collapsed(self._collapsed)
