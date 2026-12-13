@@ -7,6 +7,8 @@ the ribbon content lives in JSON files managed by core.config.
 
 import FreeCAD as App
 
+from ..command_ids import OPTIONAL_COMMANDS
+
 PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/NyroUI"
 
 BUTTON_SIZES = ("large", "medium", "small")
@@ -183,6 +185,54 @@ def set_card_width(value: int) -> None:
     _group().SetInt("CardWidth", max(CARD_WIDTH_MIN, min(CARD_WIDTH_MAX, int(value))))
 
 
+def command_enabled(command_id: str) -> bool:
+    """False for an optional command the user switched off."""
+    name = OPTIONAL_COMMANDS.get(command_id)
+    return name is None or _get_bool(name, True)
+
+
+def set_command_enabled(command_id: str, value: bool) -> None:
+    _set_bool(OPTIONAL_COMMANDS[command_id], value)
+
+
+# Send to slicer ------------------------------------------------------------------------
+# The slicer list, the last choice and the folder are machine-specific (program
+# paths), so they are not part of the profile; the format is.
+
+def slicers_json() -> str:
+    """Configured slicers as JSON, empty if never set (then they are detected)."""
+    return _get_str("Slicers", "")
+
+
+def set_slicers_json(value: str) -> None:
+    _set_str("Slicers", value)
+
+
+def last_slicer() -> str:
+    return _get_str("SlicerLast", "")
+
+
+def set_last_slicer(value: str) -> None:
+    _set_str("SlicerLast", value)
+
+
+def slicer_format() -> str:
+    return _get_str("SlicerFormat", "")
+
+
+def set_slicer_format(value: str) -> None:
+    _set_str("SlicerFormat", value)
+
+
+def slicer_folder() -> str:
+    """Folder for the files sent to the slicer, empty for the default."""
+    return _get_str("SlicerFolder", "")
+
+
+def set_slicer_folder(value: str) -> None:
+    _set_str("SlicerFolder", value)
+
+
 # Profile (export/import between computers) -----------------------------------------
 
 # Options that describe how the user wants the interface. Not included: whether
@@ -195,8 +245,10 @@ PROFILE_OPTIONS = {
     "ParameterCard": bool,
     "RingMouseButton": str,
     "SelectionInfo": bool,
+    "SendToSlicer": bool,
     "ShowLabels": bool,
     "ShowUnpinned": bool,
+    "SlicerFormat": str,
     "Theme": str,
     "TreeSearch": bool,
     "TreeStyle": bool,
