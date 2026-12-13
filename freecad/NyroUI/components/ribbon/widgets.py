@@ -96,6 +96,34 @@ class _MenuContextFilter(QtCore.QObject):
         return True
 
 
+class _ElidedTitle(QtWidgets.QLabel):
+    """Group title that is elided in the middle, like the collapsed group button
+    above it, when the ribbon squeezes the group below its size hint (a tab
+    whose groups do not fit even fully collapsed). The size hint stays that of
+    the full title."""
+
+    def __init__(self, title: str, parent=None):
+        super().__init__(title, parent)
+        self._full = title
+
+    def sizeHint(self) -> QtCore.QSize:  # noqa: N802 - Qt API
+        hint = super().sizeHint()
+        metrics = self.fontMetrics()
+        hint.setWidth(hint.width() + metrics.horizontalAdvance(self._full) - metrics.horizontalAdvance(self.text()))
+        return hint
+
+    def minimumSizeHint(self) -> QtCore.QSize:  # noqa: N802 - Qt API
+        return self.sizeHint()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 - Qt API
+        super().resizeEvent(event)
+        text = self.fontMetrics().elidedText(self._full, QtCore.Qt.TextElideMode.ElideMiddle,
+                                             self.contentsRect().width())
+        if text != self.text():
+            self.setText(text)
+            self.setToolTip(self._full if text != self._full else "")
+
+
 class RibbonGroup(QtWidgets.QWidget):
     """One labeled group. Can redraw itself at the reduction levels of fit.py.
 
@@ -138,7 +166,7 @@ class RibbonGroup(QtWidgets.QWidget):
         title_row.setContentsMargins(0, 0, 0, 0)
         title_row.setSpacing(0)
         title_row.addStretch(1)
-        self._label = QtWidgets.QLabel(title, self)
+        self._label = _ElidedTitle(title, self)
         self._label.setObjectName("NyroUIGroupTitle")
         self._label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         title_row.addWidget(self._label)

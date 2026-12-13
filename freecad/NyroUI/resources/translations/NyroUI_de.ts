@@ -282,6 +282,10 @@
       <translation>Flagge</translation>
     </message>
     <message>
+      <source>More</source>
+      <translation>Mehr</translation>
+    </message>
+    <message>
       <source>Group</source>
       <translation>Gruppe</translation>
     </message>
@@ -506,8 +510,8 @@
       <translation>In dieser Situation öffnet sich kein Ring.</translation>
     </message>
     <message>
-      <source>Not everything fits: some toolbars or commands are left out.</source>
-      <translation>Nicht alles passt hinein: Einige Toolbars oder Befehle fehlen.</translation>
+      <source>Not everything fits: some commands are left out.</source>
+      <translation>Nicht alles passt: einige Befehle fehlen.</translation>
     </message>
     <message>
       <source>Saving failed</source>

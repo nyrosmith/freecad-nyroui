@@ -25,6 +25,7 @@ ICON_NAMES = {
     "bookmark": QT_TRANSLATE_NOOP("NyroUI", "Bookmark"),
     "wrench": QT_TRANSLATE_NOOP("NyroUI", "Wrench"),
     "flag": QT_TRANSLATE_NOOP("NyroUI", "Flag"),
+    "more": QT_TRANSLATE_NOOP("NyroUI", "More"),
 }
 
 
