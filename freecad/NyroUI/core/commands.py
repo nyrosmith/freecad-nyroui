@@ -227,7 +227,7 @@ def description(action) -> str:
     if tip:
         return tip
     tip = action.toolTip()
-    if QtCore.Qt.mightBeRichText(tip):
+    if QtGui.Qt.mightBeRichText(tip):
         document = QtGui.QTextDocument()
         document.setHtml(tip)
         return document.toPlainText().strip()
