@@ -26,6 +26,7 @@ HIDDEN_LINE = 0.6
 GHOST = 0.7  # transparency of the model around the preview
 LINE_WIDTH = 2.0
 HIDDEN_LINE_WIDTH = 1.0
+MAX_HIDDEN_EDGES = 24  # more hidden edges (curved slivers, patterns) are clutter: fill only
 DASH = 0xF0F0
 
 
@@ -91,14 +92,15 @@ class ShapeOverlay:
         light.model = coin.SoLightModel.BASE_COLOR
         behind.addChild(light)
         offset = coin.SoPolygonOffset()  # in front of model faces it lies on
-        offset.factor = -1.0
-        offset.units = -1.0
+        offset.factor = -2.0  # curved faces shared with the model need more than the minimum
+        offset.units = -8.0
         front.addChild(offset)
         for shape, color in items:
             mesh = _mesh(shape, coin)
             lines = _lines(shape, coin)
             front.addChild(self._part(coin, mesh, lines, color, VISIBLE_FILL, VISIBLE_LINE, LINE_WIDTH, 0, True))
-            behind.addChild(self._part(coin, mesh, lines, color, HIDDEN_FILL, HIDDEN_LINE, HIDDEN_LINE_WIDTH,
+            hidden_lines = lines if mesh is None or len(shape.Edges) <= MAX_HIDDEN_EDGES else None
+            behind.addChild(self._part(coin, mesh, hidden_lines, color, HIDDEN_FILL, HIDDEN_LINE, HIDDEN_LINE_WIDTH,
                                        DASH, False))
         root.addChild(front)
         root.addChild(behind)
@@ -166,10 +168,17 @@ class ShapeOverlay:
     def _remove(self) -> None:
         self._timer.stop()
         if self._root is not None and self._graph is not None:
-            # The nodes are still referenced here, also after their view was closed.
-            self._graph.removeChild(self._root)
+            try:
+                self._graph.removeChild(self._root)
+            except Exception as exc:  # the view is gone, and with it the overlay
+                App.Console.PrintLog("Nyro UI: overlay not removed: %s\n" % exc)
         for node, material in self._ghosts:
-            node.removeChild(material)
+            try:
+                index = node.findChild(material)
+                if index >= 0:
+                    node.removeChild(index)
+            except Exception as exc:
+                App.Console.PrintLog("Nyro UI: overlay: override not removed: %s\n" % exc)
         self._ghosts = []
         self._graph = self._root = None
         self._materials = []
@@ -249,14 +258,31 @@ def _seams(shape) -> set:
     return seams
 
 
+def _smooth(shape, edge) -> bool:
+    """True for an edge between two faces that meet tangentially (a boolean
+    may split one curved surface into many faces: their borders are clutter)."""
+    import Part
+
+    try:
+        faces = shape.ancestorsOfType(edge, Part.Face)
+        if len(faces) != 2:
+            return False
+        point = edge.valueAt((edge.FirstParameter + edge.LastParameter) / 2)
+        normals = [face.normalAt(*face.Surface.parameter(point)) for face in faces]
+    except Exception as exc:  # odd geometry: keep the edge
+        App.Console.PrintLog("Nyro UI: overlay: edge kept: %s\n" % exc)
+        return False
+    return abs(normals[0].dot(normals[1])) > 0.999
+
+
 def _lines(shape, coin):
     """The shape's edges (sketch lines, outlines of solids) as polylines."""
     polylines = []
     deflection = _tolerance(shape)
     seams = _seams(shape)
     for edge in shape.Edges:
-        if edge.hashCode() in seams:
-            continue  # the closing seam of a cylinder is no visible edge
+        if edge.hashCode() in seams or _smooth(shape, edge):
+            continue  # a seam, or between tangent faces: no visible edge
         try:
             points = edge.discretize(Deflection=deflection)
         except Exception as exc:  # a degenerated edge: leave it out

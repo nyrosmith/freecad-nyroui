@@ -1358,6 +1358,18 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
       <translation>Verwendet von: %s</translation>
     </message>
     <message>
+      <source>suppressed: changes nothing</source>
+      <translation>unterdrückt: ändert nichts</translation>
+    </message>
+    <message>
+      <source>changes nothing</source>
+      <translation>ändert nichts</translation>
+    </message>
+    <message>
+      <source>The body is the same before and after this feature, e.g. a pocket that cuts only air</source>
+      <translation>Der Körper ist vor und nach diesem Feature gleich, z. B. eine Tasche, die nur Luft schneidet</translation>
+    </message>
+    <message>
       <source>Data</source>
       <translation>Daten</translation>
     </message>

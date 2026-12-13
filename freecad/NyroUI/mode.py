@@ -39,7 +39,7 @@ class UiMode:
         isolate = Isolate()
         self._components = [
             Chrome(), Theme(), Overlay(), TreeStyle(), NaviCube(), Ribbon(), RingMenuComponent(), FaceEdit(),
-            SelectionInfo(), ErrorHints(), isolate, FeaturePreview(isolate.is_isolated),
+            SelectionInfo(), ErrorHints(), isolate, FeaturePreview(isolate),
         ]
         self._active = []
         self._close_connection = None

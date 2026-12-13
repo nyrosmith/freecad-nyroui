@@ -24,7 +24,7 @@ SLOW_SECONDS = 0.5
 MIN_VOLUME = 1e-6  # mm³; less is numerical noise of the booleans
 _SUBTRACTIVE = ("Pocket", "Hole", "Groove", "Subtractive")
 
-_cache = {}  # (document name, object name) -> list of (shape, role)
+_cache = {}  # (document name, object name) -> list of (shape in body coordinates, role)
 _slow = set()  # keys whose boolean was too slow or failed
 
 
@@ -53,8 +53,17 @@ def effect(obj) -> list:
     """(shape in global coordinates, role) pairs; empty if there is nothing to show."""
     key = (obj.Document.Name, obj.Name)
     if key not in _cache:
-        _cache[key] = _globalised(obj, _compute(obj, key))
-    return _cache[key]
+        _cache[key] = _compute(obj, key)
+    # Placed now, not cached: moving the body recomputes none of its features.
+    return _globalised(obj, _cache[key])
+
+
+def changes_nothing(obj) -> bool:
+    """True for a valid feature whose body is the same before and after it."""
+    if not is_feature(obj) or not _usable(obj.Shape) or "Invalid" in obj.State:
+        return False
+    base = getattr(obj, "BaseFeature", None)
+    return base is not None and _usable(base.Shape) and not effect(obj)
 
 
 def forget(obj=None) -> None:
@@ -96,9 +105,8 @@ def _compute(obj, key) -> list:
         else:
             if time.perf_counter() - start > SLOW_SECONDS:
                 _slow.add(key)  # this one is cached; after a recompute the tool shape is used
-            found = [(s, role) for s, role in ((added, ADD), (removed, REMOVE)) if _has_volume(s)]
-            if found:
-                return found
+            # Empty: the feature changes nothing (suppressed, cuts only air, ...).
+            return [(s, role) for s, role in ((added, ADD), (removed, REMOVE)) if _has_volume(s)]
     return _tool(obj)
 
 
