@@ -10,7 +10,6 @@
 - Fixed: toolbars were lost after a workbench switch
 - Fixed: the theme marked open documents as modified
 - Fixed: pills over the 3D view were deleted together with their view
-- Fixed: a hidden sketch stayed hidden in isolation
 - Fixed: commands with a formatted tooltip and no status tip had no description in search and tooltips (an error was raised)
 
 ## 1.5.2 – 2026-12-13
