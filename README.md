@@ -25,7 +25,7 @@ A ribbon sorted by task, command search, a ring menu at your cursor, a light and
 - **Commands come to you:** `Ctrl+F` finds any command by name; `Shift+Space` opens a ring of the commands that fit your selection, right at the cursor.
 - **Errors fixed in one click:** a fillet that is too large gets *Use 24 mm*, an open sketch *Close gap*, a typo in a formula *Use Thickness*.
 - **Numbers at a glance:** select an edge or a face and its length, diameter or area appears; all parameters of the document sit in one panel.
-- **Look inside your part:** roll back the history in the model tree; isolate a body, a face or a feature with `Shift+I`.
+- **Look inside your part:** point at a feature in the model tree and see what it adds or removes; roll back the history; isolate a body, a face or a feature with `Shift+I`.
 - **Straight to the printer:** *Open in slicer* opens your part in PrusaSlicer, OrcaSlicer, Bambu Studio, Cura and others.
 - **Yours to shape:** change the ribbon and every ring menu by drag and drop, right inside FreeCAD.
 - **Nothing to lose:** `Ctrl+Shift+U` brings back classic FreeCAD at any time, without a restart; your model changes only when you click a fix.

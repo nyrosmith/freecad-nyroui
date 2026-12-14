@@ -15,6 +15,7 @@ Where to find things, the settings and the editors. What the features do is desc
 | Show the shortcuts | ? at the top right (also shown when Nyro UI is turned on for the first time) |
 | Fix a failed recompute | the pill at the top of the 3D view: its blue button (*Use 24 mm*, *Close gap*…), or *Edit* / *Show* |
 | Measure something | select it; the values appear below the model, a click copies one |
+| See what a feature does | point at it in the model tree, or select it |
 | Change a parameter | card on the right → ƒx, click the value |
 | Open the part in a slicer | Solid tab → Export → Open in slicer |
 | Arrange the commands of one group | right click on a command, also in a group menu → *Edit group…* |
@@ -36,7 +37,7 @@ Edit → Preferences → Nyro UI (or the gear at the top right of the ribbon) ha
 - Turn Nyro UI on or off
 - Theme: automatic, dark, light or off; overlay panels on or off; the Parameters page in the card
 - 3D view: measures of the selection, explained recompute errors (all on by default)
-- Model tree: framed items, search field above the tree
+- Model tree: framed items, search field above the tree, feature preview (on by default)
 - All shortcuts: switching interfaces, command search, ring menu, isolate (checked for conflicts)
 - Profile: export and import the whole setup (settings, ribbon layout, ring menus, shortcuts) as one `.nyroui` file, e.g. for another computer; on import you choose which parts to take over. *Reset everything…* returns all of it to the defaults
 - Recovery: restore the original interface; *Copy diagnostics* for bug reports
