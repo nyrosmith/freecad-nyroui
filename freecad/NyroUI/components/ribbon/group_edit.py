@@ -18,7 +18,7 @@ from ...core import commands, palette
 from ...core.i18n import translate
 from . import model
 from .buttons import BODY_HEIGHT
-from .edit_mode import MIME, _Library, _Popover, command_text
+from .edit_mode import MIME, _Library, _Popover, collapse_combo, command_text
 
 SHADE_ALPHA = 0.6
 MARGIN = 6  # space between the group and its frame
@@ -415,6 +415,13 @@ class _Panel(QtWidgets.QFrame):
         hint.setObjectName("NyroUIGroupEditHint")
         hint.setWordWrap(True)
         layout.addWidget(hint)
+        collapse_row = QtWidgets.QHBoxLayout()
+        collapse_row.setSpacing(6)
+        collapse_row.addWidget(QtWidgets.QLabel(translate("Collapse when space is short:"), self))
+        self.collapse = collapse_combo("auto", editor.set_collapse, self)
+        collapse_row.addWidget(self.collapse)
+        collapse_row.addStretch(1)
+        layout.addLayout(collapse_row)
         caption = QtWidgets.QLabel(translate("In the group menu"), self)
         caption.setObjectName("NyroUIGroupEditHint")
         layout.addWidget(caption)
@@ -543,6 +550,7 @@ class GroupEditor:
         self._render(self.tab, self.group_id)
         group = self._group()
         self.panel.list.set_rows([i.command for i in group.items if not i.pinned])
+        self.panel.collapse.setCurrentIndex(max(0, self.panel.collapse.findData(group.collapse)))
         self.panel.undo.setEnabled(bool(self._undo))
         self.place()
         # The page fits its groups once it is laid out.
@@ -572,6 +580,9 @@ class GroupEditor:
         self._undo.append(model.to_dict(self.layout))
         apply()
         self._rebuild()
+
+    def set_collapse(self, mode: str) -> None:
+        self.change(lambda: setattr(self._group(), "collapse", mode))
 
     def undo(self) -> None:
         if not self._undo:

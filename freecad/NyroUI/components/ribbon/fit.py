@@ -1,41 +1,44 @@
 # SPDX-License-Identifier: MIT
 """Width fitting for ribbon groups. Pure logic, no Qt.
 
-Each group can be drawn at several reduction levels:
-  0 = as configured, 1 = large buttons become medium,
-  2 = all buttons small (icon only), 3 = the group collapses into one button.
-At levels 0-2 a group shows its pinned commands; the others ("extras") are
-in the menu behind its title. If the setting "show unpinned" is on, extras
-are also shown when there is room.
+A group is drawn at one of two levels:
+  0 = as configured, 1 = collapsed into one button with a menu.
+Buttons are never drawn smaller than configured, so the ribbon always looks
+like its layout. At level 0 a group shows its pinned commands; the others
+("extras") are in the menu behind its title. If the setting "show unpinned"
+is on, extras are also shown when there is room.
 
-fit_levels: when the available width is too small, groups are reduced one
-level at a time (without extras). Groups with lower priority are reduced
-completely before groups with higher priority are touched. Within the same
-priority the least reduced group goes first and, among equals, the
-rightmost. Important groups and groups on the left are therefore kept in
-full as long as possible.
+fit_levels: when the available width is too small, groups collapse one at a
+time (without extras). The collapse mode of a group ("auto", "last",
+"never") decides first: "last" groups collapse only after all "auto" groups,
+"never" groups not at all. Then lower priority goes first and, among equals,
+the rightmost group. Important groups and groups on the left therefore stay
+open as long as possible.
 
 fit_extras: the width that is left afterwards goes to extras, important
 groups and groups on the left first. Extras that fit into a group's existing
 columns cost nothing and are always shown.
 """
 
-MAX_LEVEL = 3
+MAX_LEVEL = 1
 LEVELS = range(MAX_LEVEL + 1)
+_COLLAPSE_ORDER = {"auto": 0, "last": 1}
 
 
-def fit_levels(widths: list, available: int, priorities: list = None) -> list:
-    """widths[i][level] is the width of group i at that level."""
+def fit_levels(widths: list, available: int, priorities: list = None, collapse: list = None) -> list:
+    """widths[i][level] is the width of group i at that level; collapse[i] is
+    its collapse mode (default "auto")."""
     priorities = priorities or [0] * len(widths)
+    collapse = collapse or ["auto"] * len(widths)
     levels = [0] * len(widths)
     total = sum(w[0] for w in widths)
-    while total > available:
-        candidates = [i for i in range(len(widths)) if levels[i] < MAX_LEVEL]
-        if not candidates:
+    candidates = sorted((i for i in range(len(widths)) if collapse[i] in _COLLAPSE_ORDER),
+                        key=lambda i: (_COLLAPSE_ORDER[collapse[i]], priorities[i], -i))
+    for index in candidates:
+        if total <= available:
             break
-        index = min(candidates, key=lambda i: (priorities[i], levels[i], -i))
-        total += widths[index][levels[index] + 1] - widths[index][levels[index]]
-        levels[index] += 1
+        total += widths[index][MAX_LEVEL] - widths[index][0]
+        levels[index] = MAX_LEVEL
     return levels
 
 

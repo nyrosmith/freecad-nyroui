@@ -1778,8 +1778,24 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
       <translation>Ungespeicherte Änderungen</translation>
     </message>
     <message>
+      <source>When the window is too narrow, groups collapse into one button with a menu. Buttons are never shown smaller than set.</source>
+      <translation>Ist das Fenster zu schmal, klappen Gruppen zu einem Button mit Menü ein. Buttons werden nie kleiner als eingestellt angezeigt.</translation>
+    </message>
+    <message>
       <source>Inherit</source>
       <translation>Übernehmen</translation>
+    </message>
+    <message>
+      <source>As needed</source>
+      <translation>Bei Bedarf</translation>
+    </message>
+    <message>
+      <source>Last</source>
+      <translation>Zuletzt</translation>
+    </message>
+    <message>
+      <source>Never</source>
+      <translation>Nie</translation>
     </message>
     <message>
       <source>+ Group</source>
@@ -1856,6 +1872,10 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
     <message>
       <source>Remove from group</source>
       <translation>Aus der Gruppe entfernen</translation>
+    </message>
+    <message>
+      <source>Collapse:</source>
+      <translation>Einklappen:</translation>
     </message>
     <message>
       <source>Hide group</source>
@@ -1980,6 +2000,10 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
     <message>
       <source>Editing group “%s”</source>
       <translation>Gruppe „%s“ bearbeiten</translation>
+    </message>
+    <message>
+      <source>Collapse when space is short:</source>
+      <translation>Bei Platzmangel einklappen:</translation>
     </message>
     <message>
       <source>%s · click for options, drag to move</source>

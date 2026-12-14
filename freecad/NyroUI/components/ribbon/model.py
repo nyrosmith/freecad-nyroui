@@ -12,15 +12,20 @@ Pure data, no Qt. The JSON structure (resources/layout/ribbon.json):
     TAB   = {"id", "title", "description"?, "workbench"?, "load"?: [workbench, ...],
              "size"?, "hidden"?, "edit_types"?: [TypeId, ...] (context tabs only),
              "groups": [ GROUP, ... ]}
-    GROUP = {"id", "title", "size"?, "hidden"?, "custom"?, "priority"?, "items": [ ITEM, ... ]}
+    GROUP = {"id", "title", "size"?, "hidden"?, "custom"?, "priority"?, "collapse"?,
+             "items": [ ITEM, ... ]}
     ITEM  = {"command", "size"?, "pinned"?}
 
 "size" is "large", "medium" or "small" and inherits item <- group <- tab <-
 global setting. Pinned items are always visible in their group; the others
 are reachable through the menu behind the group's title (and, if the setting
 "show unpinned" is on, also shown when there is room). A group without
-pinned items is shown as a single button with a menu of all its items. When space is short, groups with lower
-"priority" (default 0) are reduced first.
+pinned items is shown as a single button with a menu of all its items.
+
+When space is short, a group is never drawn smaller than configured: it
+collapses into one button. "collapse" says when: "auto" (default, absent),
+"last" (only after all "auto" groups) or "never". Among equals, groups with
+lower "priority" (default 0) collapse first.
 """
 
 from dataclasses import dataclass, field
@@ -30,6 +35,7 @@ from ...command_ids import STANDARD_TOOLBARS
 from ...core.config import ConfigError, optional, require
 
 SIZES = ("large", "medium", "small")
+COLLAPSE = ("auto", "last", "never")
 
 
 
@@ -49,6 +55,7 @@ class Group:
     hidden: bool = False
     custom: bool = False
     priority: int = 0
+    collapse: str = "auto"
 
 
 @dataclass
@@ -103,6 +110,13 @@ def _size(data: dict, where: str) -> Optional[str]:
     return size
 
 
+def _collapse(data: dict, where: str) -> str:
+    collapse = optional(data, "collapse", str, "auto", where)
+    if collapse not in COLLAPSE:
+        raise ConfigError("%s: invalid collapse '%s'" % (where, collapse))
+    return collapse
+
+
 def _parse_item(data, where: str) -> Item:
     return Item(
         command=require(data, "command", str, where),
@@ -123,6 +137,7 @@ def _parse_group(data, where: str) -> Group:
         hidden=optional(data, "hidden", bool, False, where),
         custom=optional(data, "custom", bool, False, where),
         priority=optional(data, "priority", int, 0, where),
+        collapse=_collapse(data, where),
     )
 
 
@@ -178,6 +193,8 @@ def _group_dict(group: Group) -> dict:
         data["custom"] = True
     if group.priority:
         data["priority"] = group.priority
+    if group.collapse != "auto":
+        data["collapse"] = group.collapse
     return data
 
 

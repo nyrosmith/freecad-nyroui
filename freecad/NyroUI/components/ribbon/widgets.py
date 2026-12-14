@@ -35,14 +35,6 @@ class ResolvedItem:
 
 EDIT_MIN_WIDTH = 72  # an edited group without pinned commands stays a drop target
 
-def _reduced_size(size: str, level: int) -> str:
-    if level >= 2:
-        return "small"
-    if level == 1 and size == "large":
-        return "medium"
-    return size
-
-
 class _MenuContextFilter(QtCore.QObject):
     """Right click on a command in a group menu: reports the command, with the
     menu kept open and the entry highlighted, so the context menu shows next
@@ -125,7 +117,7 @@ class _ElidedTitle(QtWidgets.QLabel):
 
 
 class RibbonGroup(QtWidgets.QWidget):
-    """One labeled group. Can redraw itself at the reduction levels of fit.py.
+    """One labeled group. Draws itself as configured or collapsed (levels of fit.py).
 
     Right clicks on the group, its buttons and its menu entries are reported
     through context_requested(group id, command id or "", global position).
@@ -134,11 +126,12 @@ class RibbonGroup(QtWidgets.QWidget):
     context_requested = QtCore.Signal(str, str, QtCore.QPoint)
 
     def __init__(self, group_id: str, title: str, items: list, show_labels: bool, colors: Colors,
-                 priority: int = 0, parent=None):
+                 priority: int = 0, collapse: str = "auto", parent=None):
         super().__init__(parent)
         self.group_id = group_id
         self.title = title
         self.priority = priority
+        self.collapse = collapse
         self._items = items
         # A group without pinned commands is always shown as one button with
         # a menu of all its commands (the most reduced level of fit.py).
@@ -220,7 +213,7 @@ class RibbonGroup(QtWidgets.QWidget):
         if level >= fit.MAX_LEVEL:
             self._build_collapsed()
         else:
-            self._build(level, extras)
+            self._build(extras)
         has_menu = self._menu_title is not None and not extras and level < fit.MAX_LEVEL and not self._editing
         if self._menu_title is not None:
             self._menu_title.setVisible(has_menu)
@@ -263,10 +256,10 @@ class RibbonGroup(QtWidgets.QWidget):
         self._buttons.append(button)
         return button
 
-    def _build(self, level: int, extras: bool) -> None:
+    def _build(self, extras: bool) -> None:
         column = None
         for item in (i for i in self._items if i.pinned or extras):
-            size = _reduced_size(item.size, level)
+            size = item.size
             if not self._show_labels and size == "medium":
                 size = "small"
             if size == "large":
@@ -402,7 +395,8 @@ class RibbonPage(QtWidgets.QWidget):
             for g in self._groups
         ]
         priorities = [g.priority for g in self._groups]
-        levels = fit.fit_levels(widths, available, priorities)
+        collapse = ["never" if g.group_id == self._editing else g.collapse for g in self._groups]
+        levels = fit.fit_levels(widths, available, priorities, collapse)
         extras = fit.fit_extras(levels, widths, extra_widths, available, priorities)
         for group, level, shown in zip(self._groups, levels, extras):
             if group.group_id == self._editing:
@@ -424,7 +418,8 @@ def build_groups(tab: Tab, default_size: str, show_labels: bool, colors: Colors)
                 items.append(ResolvedItem(item.command, actions, size, item.pinned))
         if items:
             title = group.title if tab.automatic else translate(group.title)
-            groups.append(RibbonGroup(group.id, title, items, show_labels, colors, group.priority))
+            groups.append(RibbonGroup(group.id, title, items, show_labels, colors, group.priority,
+                                      group.collapse))
     return groups
 
 

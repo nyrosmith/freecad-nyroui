@@ -41,6 +41,25 @@ SIZE_CHOICES = (
     ("small", QT_TRANSLATE_NOOP("NyroUI", "Small")),
 )
 
+COLLAPSE_CHOICES = (
+    ("auto", QT_TRANSLATE_NOOP("NyroUI", "As needed")),
+    ("last", QT_TRANSLATE_NOOP("NyroUI", "Last")),
+    ("never", QT_TRANSLATE_NOOP("NyroUI", "Never")),
+)
+COLLAPSE_TIP = QT_TRANSLATE_NOOP("NyroUI", "When the window is too narrow, groups collapse into one button "
+                                           "with a menu. Buttons are never shown smaller than set.")
+
+
+def collapse_combo(current: str, on_change, parent) -> QtWidgets.QComboBox:
+    """Choice of a group's collapse mode (model.COLLAPSE)."""
+    combo = QtWidgets.QComboBox(parent)
+    for key, label in COLLAPSE_CHOICES:
+        combo.addItem(translate(label), key)
+    combo.setCurrentIndex(max(0, combo.findData(current)))
+    combo.setToolTip(translate(COLLAPSE_TIP))
+    combo.activated.connect(lambda _i: on_change(combo.currentData()))
+    return combo
+
 
 def command_text(command_id: str) -> str:
     return commands.clean_text(commands.info(command_id).get("menuText", "")) or command_id
@@ -770,6 +789,9 @@ class EditSession:
         name.editingFinished.connect(rename)
         pop.form.addRow(translate("Name:"), name)
         pop.size_combo(group.size, lambda size: self.change(lambda: setattr(self._group(gid), "size", size)))
+        collapse = collapse_combo(group.collapse, lambda mode: self.change(
+            lambda: setattr(self._group(gid), "collapse", mode)), pop)
+        pop.form.addRow(translate("Collapse:"), collapse)
         pop.check(translate("Hide group"), group.hidden,
                   lambda on: self.change(lambda: setattr(self._group(gid), "hidden", on)))
         delete = pop.button(translate("Delete group"), lambda: self.change(lambda: self._delete_group(gid)))
