@@ -182,6 +182,7 @@ class Isolate:
         self._observer = None
         self._view_connection = None
         self._escape = None
+        self._listeners = []  # called when the isolation starts or ends
 
     def activate(self) -> None:
         self._observer = _Observer(self)
@@ -204,6 +205,14 @@ class Isolate:
 
     def is_isolated(self) -> bool:
         return self._doc is not None
+
+    def add_listener(self, callback) -> None:
+        """callback() runs whenever the isolation starts or ends."""
+        self._listeners.append(callback)
+
+    def _notify(self) -> None:
+        for callback in self._listeners:
+            callback()
 
     def isolated_objects(self, document) -> list:
         """The objects isolated in document (bodies for faces and features), else []."""
@@ -259,6 +268,7 @@ class Isolate:
             QtCore.QCoreApplication.instance().removeEventFilter(self._escape)
             self._escape = None
         self._hide_pill()
+        self._notify()
 
     def document_closed(self, doc) -> None:
         if doc is self._doc:
@@ -309,6 +319,7 @@ class Isolate:
         except Exception as exc:  # no 3D view
             App.Console.PrintLog("Nyro UI: isolate: view not fitted: %s\n" % exc)
         self._update_pill()
+        self._notify()
 
     def _hide_unless_needed(self, obj, targets: list) -> None:
         if obj in targets:

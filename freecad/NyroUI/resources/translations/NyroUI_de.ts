@@ -678,6 +678,14 @@
       <translation>Auswahl:</translation>
     </message>
     <message>
+      <source>Preview features</source>
+      <translation>Features in der Vorschau zeigen</translation>
+    </message>
+    <message>
+      <source>Hovering or selecting a feature in the model tree shows what it does in the 3D view: added material green, removed material red</source>
+      <translation>Zeigt beim Überfahren oder Auswählen eines Features im Modellbaum, was es im 3D-View bewirkt: hinzugefügtes Material grün, entferntes rot</translation>
+    </message>
+    <message>
       <source>Explain recompute errors</source>
       <translation>Neuberechnungsfehler erklären</translation>
     </message>
@@ -1464,6 +1472,18 @@ Mit „+ Parameter“ einen anlegen und in jedem Feld mit =Name verwenden, z. B.
     <message>
       <source>Used by: %s</source>
       <translation>Verwendet von: %s</translation>
+    </message>
+    <message>
+      <source>suppressed: changes nothing</source>
+      <translation>unterdrückt: ändert nichts</translation>
+    </message>
+    <message>
+      <source>changes nothing</source>
+      <translation>ändert nichts</translation>
+    </message>
+    <message>
+      <source>The body is the same before and after this feature, e.g. a pocket that cuts only air</source>
+      <translation>Der Körper ist vor und nach diesem Feature gleich, z. B. eine Tasche, die nur Luft schneidet</translation>
     </message>
     <message>
       <source>Data</source>
