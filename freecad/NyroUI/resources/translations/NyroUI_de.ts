@@ -990,6 +990,118 @@
       <translation>Zeigen</translation>
     </message>
     <message>
+      <source>The length is zero: enter a length</source>
+      <translation>Die Länge ist null: eine Länge eingeben</translation>
+    </message>
+    <message>
+      <source>The angle is zero: enter an angle</source>
+      <translation>Der Winkel ist null: einen Winkel eingeben</translation>
+    </message>
+    <message>
+      <source>The angle is larger than a full turn</source>
+      <translation>Der Winkel ist größer als eine volle Umdrehung</translation>
+    </message>
+    <message>
+      <source>The two angles cancel each other out</source>
+      <translation>Die beiden Winkel heben sich gegenseitig auf</translation>
+    </message>
+    <message>
+      <source>The size is zero: enter a size</source>
+      <translation>Das Maß ist null: ein Maß eingeben</translation>
+    </message>
+    <message>
+      <source>The axis does not fit the sketch: choose an axis in the sketch plane</source>
+      <translation>Die Achse passt nicht zur Skizze: eine Achse in der Skizzenebene wählen</translation>
+    </message>
+    <message>
+      <source>The direction lies in the sketch plane: choose one that leaves it</source>
+      <translation>Die Richtung liegt in der Skizzenebene: eine Richtung wählen, die aus ihr herausführt</translation>
+    </message>
+    <message>
+      <source>The sketch has crossing lines or several separate areas</source>
+      <translation>Die Skizze hat sich kreuzende Linien oder mehrere getrennte Bereiche</translation>
+    </message>
+    <message>
+      <source>No face can be made from the sketch: is it closed and free of crossings?</source>
+      <translation>Aus der Skizze lässt sich keine Fläche bilden: geschlossen und ohne Kreuzungen?</translation>
+    </message>
+    <message>
+      <source>No features chosen to copy</source>
+      <translation>Keine Features zum Kopieren gewählt</translation>
+    </message>
+    <message>
+      <source>No direction or axis chosen</source>
+      <translation>Keine Richtung oder Achse gewählt</translation>
+    </message>
+    <message>
+      <source>Mirror at a sketch axis, a flat face or a datum plane</source>
+      <translation>An einer Skizzenachse, einer ebenen Fläche oder einer Bezugsebene spiegeln</translation>
+    </message>
+    <message>
+      <source>The draft needs a flat face as neutral plane</source>
+      <translation>Die Formschräge braucht eine ebene Fläche als neutrale Ebene</translation>
+    </message>
+    <message>
+      <source>The draft needs a straight edge as pull direction</source>
+      <translation>Die Formschräge braucht eine gerade Kante als Zugrichtung</translation>
+    </message>
+    <message>
+      <source>The counterbore or countersink is deeper than the hole</source>
+      <translation>Die Senkung ist tiefer als die Bohrung</translation>
+    </message>
+    <message>
+      <source>A size of the hole does not work: depth, countersink, drill point or taper</source>
+      <translation>Ein Maß der Bohrung passt nicht: Tiefe, Senkung, Bohrspitze oder Konus</translation>
+    </message>
+    <message>
+      <source>This thread setting is not supported</source>
+      <translation>Diese Gewindeeinstellung wird nicht unterstützt</translation>
+    </message>
+    <message>
+      <source>Cannot sweep: is the profile too large for the bends of the path?</source>
+      <translation>Austragung nicht möglich: ist das Profil zu groß für die Biegungen des Pfads?</translation>
+    </message>
+    <message>
+      <source>A polygon needs at least 3 sides</source>
+      <translation>Ein Vieleck braucht mindestens 3 Seiten</translation>
+    </message>
+    <message>
+      <source>A radius is negative</source>
+      <translation>Ein Radius ist negativ</translation>
+    </message>
+    <message>
+      <source>No sketch chosen as profile</source>
+      <translation>Keine Skizze als Profil gewählt</translation>
+    </message>
+    <message>
+      <source>The profile must be a sketch or a wire</source>
+      <translation>Das Profil muss eine Skizze oder ein Kantenzug sein</translation>
+    </message>
+    <message>
+      <source>Removes material, but the body has nothing before it</source>
+      <translation>Entfernt Material, aber der Körper hat davor noch nichts</translation>
+    </message>
+    <message>
+      <source>The result is not a solid: is the profile closed?</source>
+      <translation>Das Ergebnis ist kein Festkörper: ist das Profil geschlossen?</translation>
+    </message>
+    <message>
+      <source>Cannot combine with the body: do the shapes only touch at a face or an edge?</source>
+      <translation>Verbinden mit dem Körper scheitert: berühren sich die Formen nur an einer Fläche oder Kante?</translation>
+    </message>
+    <message>
+      <source>Choose a straight edge, a circle or an arc</source>
+      <translation>Eine gerade Kante, einen Kreis oder einen Bogen wählen</translation>
+    </message>
+    <message>
+      <source>The direction must be a straight edge or a flat face</source>
+      <translation>Die Richtung muss eine gerade Kante oder eine ebene Fläche sein</translation>
+    </message>
+    <message>
+      <source>The input shape is empty</source>
+      <translation>Die Eingangsform ist leer</translation>
+    </message>
+    <message>
       <source>The sketch is not closed</source>
       <translation>Die Skizze ist nicht geschlossen</translation>
     </message>
@@ -1102,16 +1214,20 @@
       <translation>Keine Kanten gewählt</translation>
     </message>
     <message>
+      <source>Removes nothing here: wrong direction, or beside the body?</source>
+      <translation>Entfernt hier nichts: falsche Richtung oder neben dem Körper?</translation>
+    </message>
+    <message>
+      <source>No faces chosen for the thickness</source>
+      <translation>Keine Flächen für die Dicke gewählt</translation>
+    </message>
+    <message>
       <source>The sections do not fit together: all closed, or all open?</source>
       <translation>Die Querschnitte passen nicht zusammen: alle geschlossen oder alle offen?</translation>
     </message>
     <message>
       <source>Cannot revolve: does the axis cross the profile?</source>
       <translation>Rotation nicht möglich: schneidet die Achse das Profil?</translation>
-    </message>
-    <message>
-      <source>Cannot sweep: is the profile too large for the bends of the path?</source>
-      <translation>Austragung nicht möglich: ist das Profil zu groß für die Biegungen des Pfads?</translation>
     </message>
     <message>
       <source>The offset is too large for this shape</source>

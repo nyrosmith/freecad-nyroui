@@ -2,7 +2,7 @@
 # Live selection info: the pill at the bottom of the 3D view shows the measures
 # of the selection (edge length, circle diameter, face area, distance of two
 # vertices, angle and distance of two faces, size of an object); hidden with
-# nothing selected and while a sketch is in edit.
+# nothing selected, for an origin plane and while a sketch is in edit.
 # Expected log: "<case> -> <pill text>" without ERR.
 import os, FreeCAD as App, FreeCADGui as Gui, Part
 from PySide import QtCore, QtWidgets
@@ -35,6 +35,7 @@ def cases():
         ("parallel faces", [("Pad",top),("Pad",bottom)], ["5"]),
         ("perpendicular faces", [("Pad",top),("Pad",side)], ["90"]),
         ("object", [("Body","")], ["×","Volum"]),
+        ("origin plane", [("Origin","XY_Plane.")], None),  # nearly infinite: nothing to measure
         ("nothing", [], None),
     ]
 def select(items):
@@ -82,7 +83,7 @@ def s_end():
     log("off -> hud gone: %s" % (mw.findChild(QtWidgets.QFrame,"NyroUIHud") is None or "ERR"))
     for d in list(App.listDocuments()): App.closeDocument(d)
     QtWidgets.QApplication.instance().quit()
-_steps=[s0]+[make_step(i) for i in range(9)]+[s_sketch, s_end]
+_steps=[s0]+[make_step(i) for i in range(10)]+[s_sketch, s_end]
 def _run(i=0):
     if i < len(_steps):
         try: _steps[i]()
