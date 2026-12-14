@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: MIT
 # Error popup: errors FreeCAD shows in its notification popup go into the
 # error pill instead. A pad of length zero applied in its task dialog shows
-# the pill (plain text, no actions, task still open) and no popup; an unknown
-# error shows FreeCAD's text in the pill, a known warning its plain text;
-# another warning keeps FreeCAD's popup, an error added to it while it is up
-# goes into the pill; switched off, errors use FreeCAD's popup again.
+# the pill (plain text, no actions, task still open) and no popup; a fillet
+# too large opened in its dialog says how large it can be, without button; an
+# unknown error shows FreeCAD's text in the pill, a known warning its plain
+# text; another warning keeps FreeCAD's popup, an error added to it while it
+# is up goes into the pill; switched off, errors use FreeCAD's popup again.
 # Expected log: lines without ERR. Needs a window manager-less Xvfb: the
 # script activates the main window itself (FreeCAD hides popups otherwise).
 import os, FreeCAD as App, FreeCADGui as Gui
@@ -70,6 +71,18 @@ def s2():
     shot("pad_zero")
     Gui.Control.closeDialog(); Gui.ActiveDocument.resetEdit()
     App.ActiveDocument.Pad.Length=5; App.ActiveDocument.recompute()
+def s2f():
+    doc=App.ActiveDocument
+    fillet=doc.Body.newObject("PartDesign::Fillet","Fillet")
+    fillet.Base=(doc.Pad, ["Edge1"]); fillet.Radius=30
+    doc.recompute()
+    Gui.ActiveDocument.setEdit(fillet, 0)
+def s2g():
+    p=pill()
+    expect("fillet too large in edit: largest size", p is not None and any("works up to" in t for t in p[0]), str(p))
+    expect("fillet too large in edit: no buttons", p is not None and p[1]==["×"], str(p[1]) if p else "")
+    Gui.Control.closeDialog(); Gui.ActiveDocument.resetEdit()
+    App.ActiveDocument.removeObject("Fillet"); App.ActiveDocument.recompute()
 def s3():
     activate(); del seen[:]
     App.Console.PrintUserError("", "Something odd happened\n")
@@ -102,7 +115,7 @@ def s7():
     QtWidgets.QApplication.instance().removeEventFilter(spy)
     for d in list(App.listDocuments()): App.closeDocument(d)
     QtWidgets.QApplication.instance().quit()
-_steps=[s0,s1,s1b,s2,s3,s4,s4k,s5,s5b,s6,s7]
+_steps=[s0,s1,s1b,s2,s2f,s2g,s3,s4,s4k,s5,s5b,s6,s7]
 def _run(i=0):
     if i < len(_steps):
         try: _steps[i]()
