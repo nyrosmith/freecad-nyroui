@@ -6,8 +6,15 @@ usually fixes it (edit the sketch, edit the feature, show it).
 Only causes are listed; objects that fail because of them are counted as
 follow-up errors. With several causes the pill steps through them. It
 disappears when the next recompute is clean; × hides it until a different
-problem turns up. Hidden while something is in edit and while the active
-tab is not a 3D view.
+problem turns up. Hidden while the active tab is not a 3D view.
+
+Errors FreeCAD reports in its notification popup (a task dialog that cannot
+apply its values, a macro that fails) are shown here instead: the popup is
+hidden, the notice gets the same plain explanation as a recompute problem or
+FreeCAD's text, and goes after FreeCAD's notification time or with ×. A notice
+that repeats a recompute problem is left out. In edit mode only the problems
+of the object in edit and the notices are shown, as text: actions and fixes
+would leave or contradict the open task.
 
 Where core/fixes.py knows more, the pill says it and offers the fix: the
 largest size a failed fillet or chamfer can have (searched once per problem,
@@ -40,6 +47,8 @@ from .hud import TOP, Hud, alive, error_color
 from .view_markers import Markers
 
 WARNING = "⚠"
+MAX_NOTICES = 10
+NOTIFICATION_S = 20  # FreeCAD's default notification time
 
 
 class _EditObserver:
@@ -67,6 +76,11 @@ class ErrorHints:
         self._largest = {}  # problem key -> largest working size or None, once searched
         self._markers = Markers()
         self._reverse_failed = set()  # problem keys for which the other direction did not help
+        self._notices = []  # problems.Notice, newest first
+        self._popup = None
+        self._expiry = QtCore.QTimer()
+        self._expiry.setSingleShot(True)
+        self._expiry.timeout.connect(self._expire)
 
     def activate(self) -> None:
         from ..core import settings
@@ -78,9 +92,15 @@ class ErrorHints:
         self._edit_observer = _EditObserver(self._refresh)
         Gui.addDocumentObserver(self._edit_observer)
         self._view_connection = mainwindow.connect_view_activated(lambda *_a: self._refresh())
+        self._popup = mainwindow.ErrorPopupWatcher(self._take_popup)
         self._refresh()
 
     def deactivate(self) -> None:
+        if self._popup is not None:
+            self._popup.stop()
+            self._popup = None
+        self._expiry.stop()
+        self._notices = []
         if self._watcher is not None:
             self._watcher.stop()
             self._watcher = None
@@ -98,8 +118,49 @@ class ErrorHints:
     # Content -----------------------------------------------------------------------------
 
     def _current_problems(self) -> list:
+        """Notices first, then the recompute problems of the active document;
+        in edit mode only those of the object in edit."""
         doc = App.ActiveDocument
-        return problems.report().for_document(doc) if doc is not None else []
+        found = problems.report().for_document(doc) if doc is not None else []
+        editing = context.edit_object()
+        # A notice that repeats a recompute error is dropped for good: it must not come back once that is fixed.
+        self._notices = [n for n in self._notices
+                         if not problems.repeats_recompute_error(n, doc) and not _about_edit(n, editing)]
+        notices = [n for n in self._notices if n.obj is None or _document(n.obj) is doc]
+        if editing is not None:
+            found = [p for p in found if _same(p.obj, editing)]
+        if any(p.kind == problems.NO_EFFECT for p in found):
+            notices = [n for n in notices if not n.warning]  # "removes nothing" is said already
+        return notices + found
+
+    def _take_popup(self, rows: list) -> bool:
+        """FreeCAD's popup shows errors or known warnings: they go into the
+        pill, unless there is no 3D view to show it over. A popup with only
+        other warnings or info stays FreeCAD's."""
+        taken = [(n, m) for is_error, n, m in rows if is_error or problems.known_warning(m)]
+        if not taken or self._hud is None or mainwindow.active_3d_view() is None:
+            return False
+        doc = App.ActiveDocument
+        found = problems.notices(taken, doc)
+        recompute = [n for n in found if problems.repeats_recompute_error(n, doc)]
+        # Rows without object right after a recompute, or next to its report, are its details (the attacher's
+        # "PositionBySupport: …", "Extrusion: …"): the scan names the object and why.
+        details = bool(recompute) or problems.recomputed_recently()
+        editing = context.edit_object()
+        new = [n for n in found if n not in recompute and not _about_edit(n, editing)
+               and not (details and n.obj is None and not n.warning)]
+        if new:
+            self._notices = (new + self._notices)[:MAX_NOTICES]
+            self._expiry.start(_notification_ms())
+        QtCore.QTimer.singleShot(0, self._refresh)  # after the scan of the recompute that reported it
+        return True
+
+    def _expire(self) -> None:
+        if self._hud is not None and alive(self._hud) and self._hud.underMouse():
+            self._expiry.start(_notification_ms())  # being read
+            return
+        self._notices = []
+        self._refresh()
 
     def _refresh(self) -> None:
         if self._hud is None:
@@ -114,7 +175,7 @@ class ErrorHints:
             self._index = 0
         self._shown = found
         view = mainwindow.active_3d_view()
-        if not found or self._dismissed or view is None or context.edit_object() is not None:
+        if not found or self._dismissed or view is None:
             self._hud.hide()
             self._markers.clear()
             return
@@ -130,10 +191,14 @@ class ErrorHints:
         if problem.kind == problems.ROUNDING_TOO_LARGE and self._largest.get(problem.key) is not None:
             text = translate("Too large for its edges")  # the size that works follows
         tooltip = "%s\n\nFreeCAD: %s" % (problem.text, problem.message.strip()) if problem.message else problem.text
-        hud.add_text("<b>%s</b>: %s" % (_escape(problem.obj.Label), _escape(text)), tooltip)
+        label = _label(problem.obj)
+        hud.add_text("<b>%s</b>: %s" % (_escape(label), _escape(text)) if label else _escape(text), tooltip)
         self._markers.clear()
+        editing = context.edit_object() is not None  # text only: the open task holds the values
         fix = None  # (button text, callback, tooltip)
-        if problem.kind == problems.ROUNDING_TOO_LARGE:
+        if editing:
+            pass
+        elif problem.kind == problems.ROUNDING_TOO_LARGE:
             fix = self._rounding_fix(problem)
         elif problem.kind == problems.OPEN_SKETCH:
             fix = self._open_sketch_fix(problem)
@@ -153,7 +218,7 @@ class ErrorHints:
             fix = self._input_fix(problem)
         elif problem.kind == problems.COMPOUND:
             fix = self._compound_fix(problem)
-        undo = self._undo_info(problem)
+        undo = None if editing else self._undo_info(problem)
         if problem.follow_ups:
             hud.add_separator()
             label = hud.add_text(translate("%d follow-up errors") % len(problem.follow_ups)
@@ -168,7 +233,7 @@ class ErrorHints:
         if undo is not None:
             hud.add_button(translate("Undo"), lambda d=problem.obj.Document: _undo(d),
                            translate("Undoes “%s”") % undo)
-        for i, action in enumerate(problem.actions):
+        for i, action in enumerate(() if editing else problem.actions):
             hud.add_button(translate(problems.ACTION_LABELS[action]),
                            lambda a=action, o=problem.obj: self._run(a, o), primary=fix is None and i == 0)
         if count > 1:
@@ -260,6 +325,8 @@ class ErrorHints:
 
     def _undo_info(self, problem):
         """The undo step after which the problem appeared, if it is still the newest one."""
+        if not problem.since:
+            return None
         doc = problem.obj.Document
         try:
             newest = problems.undo_top(doc)[1]
@@ -347,7 +414,8 @@ class ErrorHints:
             self._refresh()
 
     def _dismiss(self) -> None:
-        self._dismissed = frozenset(p.key for p in self._shown)
+        self._notices = []
+        self._dismissed = frozenset(p.key for p in self._shown if not isinstance(p, problems.Notice))
         self._hud.hide()
         self._markers.clear()
 
@@ -368,6 +436,46 @@ class ErrorHints:
                     QtCore.QTimer.singleShot(0, lambda: _select_constraints(target, conflicting or redundant))
         except Exception as exc:
             App.Console.PrintWarning("Nyro UI: %s failed for %s: %s\n" % (action, obj.Name, exc))
+
+
+def _notification_ms() -> int:
+    """How long FreeCAD would have shown its popup (its own setting, seconds)."""
+    params = App.ParamGet("User parameter:BaseApp/Preferences/NotificationArea")
+    return max(3, params.GetInt("NotificationTime", NOTIFICATION_S)) * 1000
+
+
+def _label(obj) -> str:
+    try:
+        return obj.Label if obj is not None else ""
+    except Exception:
+        return ""  # deleted meanwhile
+
+
+def _about_edit(notice, editing) -> bool:
+    """A task dialog that cannot apply its values reports it without object
+    ("The feature could not be created …", "Extrusion: …"): while the feature
+    in edit has a recompute error, the pill already says what is wrong."""
+    if editing is None or (notice.obj is not None and not _same(notice.obj, editing)):
+        return False
+    try:
+        return "Invalid" in editing.State
+    except Exception:
+        return False
+
+
+def _same(a, b) -> bool:
+    """FreeCAD hands out a new Python wrapper for each access: compare by name."""
+    try:
+        return a.Document is b.Document and a.Name == b.Name
+    except Exception:
+        return False
+
+
+def _document(obj):
+    try:
+        return obj.Document
+    except Exception:
+        return None
 
 
 def _undo(doc) -> None:

@@ -9,7 +9,7 @@ fixed in one module only.
 from typing import Callable
 
 import FreeCADGui as Gui
-from PySide import QtCore, QtWidgets
+from PySide import QtCore, QtGui, QtWidgets
 
 NYROUI_OBJECT_PREFIX = "NyroUI"
 OVERLAY_TAB_NAMES = ("OverlayLeft", "OverlayRight", "OverlayTop", "OverlayBottom")
@@ -225,6 +225,89 @@ class ModifiedWatcher(QtCore.QObject):
     def stop(self) -> None:
         self._callback = None
         self._window.removeEventFilter(self)
+
+
+NOTIFICATION_POPUP = "NotificationBox_label"
+ERROR_ICON = "edit_Cancel"  # FreeCAD's icon of an error row in the popup
+
+
+class ErrorPopupWatcher(QtCore.QObject):
+    """Offers the rows of FreeCAD's notification popup (the bubble above the
+    status bar) to `take(rows)`, rows as [(is_error, notifier, message)],
+    newest first. If it returns True the popup is hidden; the notification
+    area keeps them.
+
+    The popup is a top-level QLabel with an HTML table (type icon | notifier |
+    message), one row per message of one event loop pass. Hidden at once, the
+    next message shows it again with only the new rows. While FreeCAD's popup
+    stays up (not taken, or not readable), FreeCAD adds rows to the visible
+    label without a new Show; that is noticed at its next paint."""
+
+    def __init__(self, take):
+        super().__init__()
+        self._take = take
+        self._text = ""  # popup text last looked at
+        self._rows = set()  # its error rows
+        QtWidgets.QApplication.instance().installEventFilter(self)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        kind = event.type()
+        if (kind in (QtCore.QEvent.Type.Show, QtCore.QEvent.Type.Paint) and self._take is not None
+                and isinstance(watched, QtWidgets.QLabel) and watched.objectName() == NOTIFICATION_POPUP):
+            self._look(watched, kind == QtCore.QEvent.Type.Show)
+        return False
+
+    def _look(self, label, shown: bool) -> None:
+        text = label.text()
+        if text == self._text and not shown:
+            return
+        rows = _popup_rows(text)
+        new = rows if shown else [r for r in rows if r not in self._rows]
+        self._text, self._rows = text, set(rows)
+        if new and self._take(new):
+            QtCore.QTimer.singleShot(0, label.hide)  # hiding during its own Show is undone by Qt
+
+    def stop(self) -> None:
+        self._take = None
+        QtWidgets.QApplication.instance().removeEventFilter(self)
+
+
+def _popup_rows(html: str) -> list:
+    """[(is_error, notifier, message)] of the popup."""
+    doc = QtGui.QTextDocument()
+    doc.setHtml(html)
+    table = next((f for f in doc.rootFrame().childFrames() if isinstance(f, QtGui.QTextTable)), None)
+    if table is None or table.columns() < 3:
+        return []
+    rows = []
+    for row in range(1, table.rows()):  # row 0 is the header
+        message = _cell_text(table.cellAt(row, 2))
+        if message:
+            is_error = ERROR_ICON in _cell_image(table.cellAt(row, 0))
+            rows.append((is_error, _cell_text(table.cellAt(row, 1)), message))
+    return rows
+
+
+def _cell_text(cell) -> str:
+    cursor = cell.firstCursorPosition()
+    cursor.setPosition(cell.lastCursorPosition().position(), QtGui.QTextCursor.MoveMode.KeepAnchor)
+    # QTextCursor marks paragraph and line breaks with U+2029 and U+2028.
+    return cursor.selectedText().replace("\u2029", "\n").replace("\u2028", "\n").strip()
+
+
+def _cell_image(cell) -> str:
+    """Name of the first image in a table cell, or ""."""
+    block = cell.firstCursorPosition().block()
+    end = cell.lastCursorPosition().position()
+    while block.isValid() and block.position() <= end:
+        it = block.begin()
+        while not it.atEnd():
+            fmt = it.fragment().charFormat()
+            if fmt.isImageFormat():
+                return fmt.toImageFormat().name()
+            it += 1
+        block = block.next()
+    return ""
 
 
 class PanelWatcher(QtCore.QObject):

@@ -17,6 +17,10 @@ from .i18n import translate
 
 MAX_FACES = 2000  # above: no distance or volume (OCC can take seconds)
 MAX_ITEMS = 3
+# Origin planes and axes, datum planes, lines and points: their shape is a
+# reference of (nearly) infinite size, its area or length means nothing.
+DATUM_TYPES = ("App::DatumElement", "App::Origin", "Part::Datum")
+MAX_SIZE = 1e9  # mm: a larger bounding box is no real part
 PARALLEL = 1e-9  # |cross product| of unit vectors below: parallel
 
 
@@ -81,8 +85,12 @@ class Picked:
             return picked
         part = _part()
         for entry in selection:
+            if _is_datum(entry.Object):
+                return cls()  # a plane picked to sketch on: nothing to measure
             if entry.SubElementNames:
                 for sub in entry.SubElementNames:
+                    if _is_datum(_sub_object(entry.Object, sub)):
+                        return cls()
                     shape = _shape(part, entry.Object, sub, True)
                     if shape is None or shape.isNull():
                         continue  # e.g. a sketch constraint: no geometry
@@ -97,11 +105,32 @@ class Picked:
         return picked
 
 
-def _shape(part, obj, sub: str, element: bool):
+def _sub_object(obj, sub: str):
+    """The object a sub name leads to, e.g. the XY plane for "Origin.XY_Plane." of a body."""
     try:
-        return part.getShape(obj, sub, needSubElement=element)
+        return obj.getSubObject(sub, retType=1)
     except Exception:
         return None
+
+
+def _is_datum(obj) -> bool:
+    try:
+        return any(obj.isDerivedFrom(t) for t in DATUM_TYPES)
+    except Exception:
+        return False
+
+
+def _shape(part, obj, sub: str, element: bool):
+    try:
+        shape = part.getShape(obj, sub, needSubElement=element)
+    except Exception:
+        return None
+    try:
+        if not shape.isNull() and not shape.BoundBox.DiagonalLength < MAX_SIZE:
+            return None  # infinite or nearly so (also catches NaN)
+    except Exception:
+        return None
+    return shape
 
 
 # Measures --------------------------------------------------------------------------------

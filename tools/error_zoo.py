@@ -15,7 +15,10 @@ the pill at the top of the 3D view steps through them (‹ ›):
   to an edge, a loft whose sections do not match, a draft angle too large, a
   mirror without plane, a boolean without bodies, a pocket into the air
   with a pad after it, a pattern whose copies miss the part and a thickness
-  without faces (the last three change nothing).
+  without faces (these three change nothing), a revolution of zero angle,
+  a revolution about an axis across the sketch, a pad whose direction lies
+  in the sketch plane, a fillet of radius zero, a counterbore deeper than
+  its hole.
 - Zoo_Part: box of length zero, cut without tool, offset too large, loft of a
   circle and a line, loft with one section, sweep without path, revolution
   through the axis, fillet too large, fillet without edges, sketch attached to
@@ -249,6 +252,46 @@ def part_design():
 
     _sketch_, pad = _box_pad(_body(doc, "ThicknessWithoutFaces", 23), "X")
     doc.ThicknessWithoutFaces.newObject("PartDesign::Thickness", "FacelessThickness").Base = (pad, [])
+
+    body = _body(doc, "ZeroAngle", 24)
+    sketch = _sketch(body, "ZeroAngleSketch")
+    _rectangle(sketch, 5, 0, 10, 10)
+    zero_angle = body.newObject("PartDesign::Revolution", "ZeroRevolution")
+    zero_angle.Profile = sketch
+    zero_angle.ReferenceAxis = (sketch, ["V_Axis"])
+    zero_angle.Angle = 0
+
+    body = _body(doc, "AxisAcross", 25)
+    sketch = _sketch(body, "AxisAcrossSketch")
+    _rectangle(sketch, 5, 0, 10, 10)
+    across = body.newObject("PartDesign::Revolution", "AxisAcrossRevolution")
+    across.Profile = sketch
+    across.ReferenceAxis = (next(f for f in body.Origin.OriginFeatures if f.Role == "Z_Axis"), [""])
+
+    body = _body(doc, "DirectionInPlane", 26)
+    sketch = _sketch(body, "InPlaneSketch")
+    _rectangle(sketch, 0, 0, 10, 10)
+    in_plane = _pad(body, "InPlanePad", sketch)
+    in_plane.UseCustomVector = True
+    in_plane.Direction = V(1, 0, 0)
+
+    _sketch_, pad = _box_pad(_body(doc, "FilletOfZero", 27), "Z")
+    zero_fillet = doc.FilletOfZero.newObject("PartDesign::Fillet", "ZeroFillet")
+    zero_fillet.Base = (pad, ["Edge1"])
+    zero_fillet.Radius = 0
+
+    body = _body(doc, "DeepCounterbore", 28)
+    _box_pad(body, "AB")
+    sketch = _sketch(body, "CounterboreSketch", z=10)
+    _circle(sketch, 20, 10, 3)
+    doc.recompute()  # the hole reads its base while its sizes are set
+    deep = body.newObject("PartDesign::Hole", "DeepHole")
+    deep.Profile = sketch
+    deep.Depth = 5
+    deep.HoleCutType = "Counterbore"
+    deep.HoleCutDiameter = 10
+    deep.HoleCutDepth = 8
+
     doc.recompute()
     return doc
 

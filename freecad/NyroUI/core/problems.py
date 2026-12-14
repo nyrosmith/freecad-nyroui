@@ -13,6 +13,7 @@ call back, readers use `report()` and `state()`.
 """
 
 import re
+import time
 from dataclasses import dataclass, field
 
 import FreeCAD as App
@@ -31,6 +32,7 @@ EDIT, EDIT_SKETCH, SHOW = "edit", "edit_sketch", "show"
 
 LOST_PATTERN = (r"invalid (edge|face|vertex) link|subshape not found|missing (edge|face|vertex)|element not found"
                 r"|shape index \d+ out of bound")
+OPEN_PATTERN = r"wire is not closed|wires? (are|is) not closed|open wire"
 CONSTRAINT_PATTERN = r"conflicting constraints|redundant constraints"
 CELLS_PATTERN = r"cells? failed|contains errors"
 MISSING_FILE_PATTERN = r"link broken![\s\S]*\bfile: "
@@ -39,7 +41,75 @@ MISSING_INPUT_PATTERN = r"no object linked|linked object is not a part object|li
 # (pattern on the message, plain text, actions); the first match wins.
 # Kept small and conservative: wrong advice is worse than FreeCAD's message.
 RULES = (
-    (r"wire is not closed|wires? (are|is) not closed|open wire",
+    # Specific messages of PartDesign and Part features first (texts from FreeCAD 26.3's libraries).
+    (r"(pad|pocket) with a total length of zero",
+     QT_TRANSLATE_NOOP("NyroUI", "The length is zero: enter a length"), (EDIT, SHOW)),
+    (r"revolution with zero angle|angle of revolution too small|angle value is invalid",
+     QT_TRANSLATE_NOOP("NyroUI", "The angle is zero: enter an angle"), (EDIT, SHOW)),
+    (r"angle of revolution too large",
+     QT_TRANSLATE_NOOP("NyroUI", "The angle is larger than a full turn"), (EDIT, SHOW)),
+    (r"two revolution angles cancel each other",
+     QT_TRANSLATE_NOOP("NyroUI", "The two angles cancel each other out"), (EDIT, SHOW)),
+    (r"fillet radius must be greater than zero|size must be greater than zero",
+     QT_TRANSLATE_NOOP("NyroUI", "The size is zero: enter a size"), (EDIT, SHOW)),
+    (r"fillet operation failed|fillet not possible on selected shapes|chamfer failed|failed to create chamfer",
+     QT_TRANSLATE_NOOP("NyroUI", "The fillet or chamfer does not fit: size too large for the edge?"), (EDIT, SHOW)),
+    (r"axis must not be (parallel|perpendicular) to the sketch plane|cannot project an axis perpendicular"
+     r"|cannot project the axis because the profile is not planar",
+     QT_TRANSLATE_NOOP("NyroUI", "The axis does not fit the sketch: choose an axis in the sketch plane"),
+     (EDIT, SHOW)),
+    (r"direction is orthogonal to sketch's normal",
+     QT_TRANSLATE_NOOP("NyroUI", "The direction lies in the sketch plane: choose one that leaves it"), (EDIT, SHOW)),
+    (r"intersecting sketch entities",
+     QT_TRANSLATE_NOOP("NyroUI", "The sketch has crossing lines or several separate areas"), (EDIT_SKETCH, SHOW)),
+    (r"could not create face from sketch|creating a face from sketch failed|cannot make face from profile"
+     r"|failed to create (a )?face (from|for) wire|failed to make face for sketch|could not revolve the sketch",
+     QT_TRANSLATE_NOOP("NyroUI", "No face can be made from the sketch: is it closed and free of crossings?"),
+     (EDIT_SKETCH, SHOW)),
+    (r"no features selected to be (mirrored|patterned|transformed)",
+     QT_TRANSLATE_NOOP("NyroUI", "No features chosen to copy"), (EDIT, SHOW)),
+    (r"no direction reference specified|no rotation axis reference specified|no valid axis specified"
+     r"|reference axis is invalid",
+     QT_TRANSLATE_NOOP("NyroUI", "No direction or axis chosen"), (EDIT, SHOW)),
+    (r"mirror face must be planar|mirror plane reference must be",
+     QT_TRANSLATE_NOOP("NyroUI", "Mirror at a sketch axis, a flat face or a datum plane"), (EDIT, SHOW)),
+    (r"neutral plane",
+     QT_TRANSLATE_NOOP("NyroUI", "The draft needs a flat face as neutral plane"), (EDIT, SHOW)),
+    (r"pull direction",
+     QT_TRANSLATE_NOOP("NyroUI", "The draft needs a straight edge as pull direction"), (EDIT, SHOW)),
+    (r"hole cut depth must be",
+     QT_TRANSLATE_NOOP("NyroUI", "The counterbore or countersink is deeper than the hole"), (EDIT, SHOW)),
+    (r"hole error: invalid (hole depth|countersink|drill point|drill point angle|taper angle)",
+     QT_TRANSLATE_NOOP("NyroUI", "A size of the hole does not work: depth, countersink, drill point or taper"),
+     (EDIT, SHOW)),
+    (r"thread type is invalid|unsupported thread",
+     QT_TRANSLATE_NOOP("NyroUI", "This thread setting is not supported"), (EDIT, SHOW)),
+    (r"pipe could not be built|cannot sweep along empty spine",
+     QT_TRANSLATE_NOOP("NyroUI", "Cannot sweep: is the profile too large for the bends of the path?"), (EDIT, SHOW)),
+    (r"polygon of prism is invalid",
+     QT_TRANSLATE_NOOP("NyroUI", "A polygon needs at least 3 sides"), (EDIT, SHOW)),
+    (r"radius of cone cannot be negative",
+     QT_TRANSLATE_NOOP("NyroUI", "A radius is negative"), (EDIT, SHOW)),
+    (r"no (valid )?profile linked",
+     QT_TRANSLATE_NOOP("NyroUI", "No sketch chosen as profile"), (EDIT, SHOW)),
+    (r"linked object is not a sketch|linked shape object is not a wire",
+     QT_TRANSLATE_NOOP("NyroUI", "The profile must be a sketch or a wire"), (EDIT, SHOW)),
+    (r"no base feature linked|without basefeature|without base feature|basefeature link is not set",
+     QT_TRANSLATE_NOOP("NyroUI", "Removes material, but the body has nothing before it"), (EDIT, SHOW)),
+    (r"resulting shape is not a solid|base feature's shape is not a solid",
+     QT_TRANSLATE_NOOP("NyroUI", "The result is not a solid: is the profile closed?"), (EDIT_SKETCH, SHOW)),
+    (r"boolean operation failed|failed to perform boolean operation|fusion with base feature failed",
+     QT_TRANSLATE_NOOP("NyroUI", "Cannot combine with the body: do the shapes only touch at a face or an edge?"),
+     (EDIT, SHOW)),
+    (r"edge must be a straight line, circle or arc",
+     QT_TRANSLATE_NOOP("NyroUI", "Choose a straight edge, a circle or an arc"), (EDIT, SHOW)),
+    (r"direction face must be planar|direction reference must be",
+     QT_TRANSLATE_NOOP("NyroUI", "The direction must be a straight edge or a flat face"), (EDIT, SHOW)),
+    (r"failed to make drafted extrusion",
+     QT_TRANSLATE_NOOP("NyroUI", "Cannot extrude: taper angle too steep for this length?"), (EDIT, SHOW)),
+    (r"cannot (extrude|mirror) empty shape|cannot sweep (empty profile|with empty)",
+     QT_TRANSLATE_NOOP("NyroUI", "The input shape is empty"), (EDIT, SHOW)),
+    (OPEN_PATTERN,
      QT_TRANSLATE_NOOP("NyroUI", "The sketch is not closed"), (EDIT_SKETCH, SHOW)),
     (r"conflicting constraints",
      QT_TRANSLATE_NOOP("NyroUI", "Constraints in the sketch contradict each other"), (EDIT_SKETCH, SHOW)),
@@ -60,7 +130,7 @@ RULES = (
      QT_TRANSLATE_NOOP("NyroUI", "Attached to something that is not a flat face"), (EDIT, SHOW)),
     (r"facemaker: result shape is null",
      QT_TRANSLATE_NOOP("NyroUI", "No face can be made: is the profile closed?"), (EDIT_SKETCH, SHOW)),
-    (r"same amount of wires or vertices",
+    (r"same amount of (inner )?wires",
      QT_TRANSLATE_NOOP("NyroUI", "The sections do not match: each needs as many closed shapes and corners as the first"),
      (EDIT, SHOW)),
     (r"no mirror plane",
@@ -105,6 +175,14 @@ NO_EFFECT_TEXTS = {  # keys: the kinds of fixes.no_effect_kind()
     "dress_up": QT_TRANSLATE_NOOP("NyroUI", "Changes nothing: no faces or edges chosen, or a size of zero?"),
     "cut": QT_TRANSLATE_NOOP("NyroUI", "Changes nothing: the tool does not touch the base"),
 }
+# Warnings FreeCAD shows while a feature is edited that say more than their text;
+# other warnings stay in FreeCAD's popup.
+WARNING_RULES = (
+    (r"failure while computing removed volume preview",
+     QT_TRANSLATE_NOOP("NyroUI", "Removes nothing here: wrong direction, or beside the body?")),
+    (r"empty thickness created",
+     QT_TRANSLATE_NOOP("NyroUI", "No faces chosen for the thickness")),
+)
 # OpenCascade often only says that it failed; for some types the reason is
 # usually the same: (pattern, types, plain text, actions), checked before RULES.
 ROUNDING = ("PartDesign::Fillet", "PartDesign::Chamfer", "Part::Fillet", "Part::Chamfer")
@@ -159,6 +237,110 @@ class Problem:
         self.key = (self.obj.Document.Name, self.obj.Name, self.message)
 
 
+_notice_count = 0
+
+
+@dataclass
+class Notice:
+    """An error FreeCAD reported outside a recompute result (its notification
+    popup), e.g. while a task dialog is open or from a macro. Shown like a
+    problem, but without follow-ups, fixes or undo."""
+    obj: object  # the notifier's object in the active document, or None
+    message: str  # FreeCAD's own text (a traceback in full)
+    text: str
+    actions: tuple
+    follow_ups: list = field(default_factory=list)
+    kind: str = ""
+    since: str = ""
+    recompute: bool = False  # came as "Label: message", the recompute's own report of the object
+    warning: bool = False  # a known warning (WARNING_RULES)
+    key: tuple = ()
+
+    def __post_init__(self):
+        global _notice_count
+        _notice_count += 1
+        self.key = ("notice", _notice_count)  # every notice is new: shown even after × on an earlier one
+
+
+def known_warning(message: str) -> bool:
+    return any(re.search(pattern, message.lower()) for pattern, _text in WARNING_RULES)
+
+
+def notices(rows: list, doc) -> list:
+    """Notices for the error rows and known warnings of FreeCAD's popup
+    ([(notifier, message)], newest first). A Python traceback (one row per line) becomes one notice
+    named by its last line, the exception. A recompute error comes as
+    "Label: message" without notifier; repeats end in " (3 times)"."""
+    if any(m.startswith("Traceback (most recent call last)") for _n, m in rows):
+        rows = [(rows[0][0], "\n".join(m for _n, m in reversed(rows)))]
+    result = []
+    for notifier, message in rows:
+        message = re.sub(r" \(\d+ times\)$", "", message)
+        recompute = False
+        if "Traceback (most recent call last)" in message:
+            obj, text = _notifier_object(notifier, doc), message.strip().splitlines()[-1]
+        else:
+            obj, message, recompute = _object_and_message(notifier, message, doc)
+            warning = next((t for p, t in WARNING_RULES if re.search(p, message.lower())), None)
+            text = translate(warning) if warning else explain(obj, message)[0]
+        result.append(Notice(obj, message, text, (SHOW,) if obj is not None else (), recompute=recompute,
+                             warning=known_warning(message)))
+    return result
+
+
+def _object_and_message(notifier: str, message: str, doc) -> tuple:
+    """(object, message, True if it is the "Label: message" of a recompute).
+    The label is looked up in the active document first, then in the others:
+    a recompute reports for the document it ran in."""
+    obj = _notifier_object(notifier, doc)
+    if obj is None:
+        match = re.match(r"^(.+?): (.+)$", message, re.DOTALL)
+        named = _by_label(match.group(1), doc) if match else None
+        if named is not None:
+            return named, match.group(2), True
+    return obj, message, False
+
+
+def _by_label(label: str, doc):
+    documents = [doc] if doc is not None else []
+    documents += [d for d in App.listDocuments().values() if d is not doc]
+    return next((found[0] for d in documents for found in [d.getObjectsByLabel(label)] if found), None)
+
+
+def _plain(text: str) -> str:
+    """Whitespace collapsed: the popup has line separators where the status has newlines."""
+    return " ".join(text.split())
+
+
+def _notifier_object(notifier: str, doc):
+    """FreeCAD names the notifier by label, or as "Document#Object"."""
+    if not notifier:
+        return None
+    if "#" in notifier:  # "Document#Object.Property"
+        doc_name, name = notifier.split("#", 1)
+        doc = App.listDocuments().get(doc_name, doc)
+        return doc.getObject(name.split(".", 1)[0]) if doc is not None else None
+    return (doc.getObject(notifier) if doc is not None else None) or _by_label(notifier, doc)
+
+
+def repeats_recompute_error(notice, doc) -> bool:
+    """True if the notice is the recompute error of an object, which the scan
+    reports as a cause or counts as a follow-up (or which is fixed already:
+    FreeCAD repeats an old row as "… (2 times)" later). Without object (a task
+    dialog reports it so), any invalid object of the document with that message."""
+    if notice.recompute:
+        return True
+    message = _plain(notice.message)
+    candidates = [notice.obj] if notice.obj is not None else (doc.Objects if doc is not None else [])
+    for obj in candidates:
+        try:
+            if _is_invalid(obj) and _plain(obj.getStatusString()) == message:
+                return True
+        except Exception:
+            continue  # nosec B112 - deleted meanwhile
+    return False
+
+
 @dataclass
 class Report:
     problems: list = field(default_factory=list)  # causes, in document order
@@ -189,8 +371,12 @@ def state(labels: tuple) -> str:
 
 
 def explain(obj, message: str) -> tuple:
-    """(plain text, actions) for an object's error message."""
+    """(plain text, actions) for an object's error message; obj may be None
+    (a message without object: only the general rules, no actions)."""
     lowered = message.lower()
+    if obj is None:
+        text = next((t for pattern, t, _a in RULES if re.search(pattern, lowered)), None)
+        return (translate(text), ()) if text else (_first_line(message), ())
     if re.search(BREP_FAILED, lowered) and _tapered(obj):
         return translate(TAPER_TEXT), (EDIT, SHOW)
     for pattern, types, text, actions in TYPE_RULES:
@@ -201,15 +387,18 @@ def explain(obj, message: str) -> tuple:
             if EDIT_SKETCH in actions and sketch_of(obj) is None:
                 actions = tuple(EDIT if a == EDIT_SKETCH else a for a in actions)
             return translate(text), actions
-    first_line = message.strip().splitlines()[0] if message.strip() else translate("Recompute failed")
-    return first_line, (EDIT, SHOW)
+    return (_first_line(message) if message.strip() else translate("Recompute failed")), (EDIT, SHOW)
+
+
+def _first_line(message: str) -> str:
+    return message.strip().splitlines()[0] if message.strip() else ""
 
 
 def kind_of(obj, message: str) -> str:
     lowered = message.lower()
     if re.search(BREP_FAILED, lowered) and obj.TypeId in ROUNDING:
         return ROUNDING_TOO_LARGE
-    if re.search(RULES[0][0], lowered) and sketch_of(obj) is not None:
+    if re.search(OPEN_PATTERN, lowered) and sketch_of(obj) is not None:
         return OPEN_SKETCH
     if "not found in" in lowered and "property binding" in lowered:
         return FORMULA
@@ -248,8 +437,34 @@ def scan() -> Report:
     for doc in App.listDocuments().values():
         _scan_document(doc, result)
         _attribute(doc, result, previous)
+    _keep_explanation(result)
     _report = result
     return result
+
+
+GENERIC = ("", "error")  # what a task dialog leaves as status of the feature it fails to preview
+
+
+_explained = {}  # (document, object) -> (text, actions, kind) of its last specific error
+
+
+def _keep_explanation(result: Report) -> None:
+    """A feature opened in its task dialog fails with the bare status "Error":
+    it keeps the explanation of its last specific error. That is forgotten once
+    the object is up to date again (on opening, the task makes it only touched)."""
+    for key in list(_explained):
+        doc = App.listDocuments().get(key[0])
+        obj = doc.getObject(key[1]) if doc is not None else None
+        if obj is None or obj.State == ["Up-to-date"] or not obj.State:
+            del _explained[key]
+    for problem in result.problems:
+        if problem.kind == NO_EFFECT:
+            continue
+        key = (problem.obj.Document.Name, problem.obj.Name)
+        if problem.text.strip().lower() not in GENERIC and problem.text != translate("Recompute failed"):
+            _explained[key] = (problem.text, problem.actions, problem.kind)  # specific, also from a type rule
+        elif key in _explained:
+            problem.text, problem.actions, problem.kind = _explained[key]
 
 
 _last_undo = {}  # document name -> (undo count, newest undo step) at the last scan
@@ -350,12 +565,31 @@ def _is_container(obj) -> bool:
         return False
 
 
+DETAILS_S = 1.5  # FreeCAD shows its popup a moment after the recompute that printed the messages
+_last_recompute = -DETAILS_S
+
+
+def recomputed_recently() -> bool:
+    """True shortly after a recompute: messages without object then are its details."""
+    return time.monotonic() - _last_recompute < DETAILS_S
+
+
+def _recomputed() -> None:
+    global _last_recompute
+    _last_recompute = time.monotonic()
+
+
 class _Observer:
     def __init__(self, on_change):
         self._on_change = on_change
 
     def slotRecomputedDocument(self, _doc):  # noqa: N802 - FreeCAD API
+        _recomputed()
         self._on_change()
+
+    def slotRecomputedObject(self, _obj):  # noqa: N802 - FreeCAD API
+        _recomputed()
+        self._on_change()  # a task dialog recomputes only its feature
 
     def slotDeletedObject(self, _obj):  # noqa: N802 - FreeCAD API
         self._on_change()
@@ -371,8 +605,9 @@ class _Observer:
 
 
 class Watcher(QtCore.QObject):
-    """Rescans once after a recompute, deletion, undo or redo (FreeCAD sends
-    several notifications for one recompute) and calls back."""
+    """Rescans once after a recompute (of a document, or of one object as task
+    dialogs do), deletion, undo or redo (FreeCAD sends several notifications
+    for one recompute) and calls back."""
 
     def __init__(self, on_change):
         super().__init__()
