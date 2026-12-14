@@ -18,7 +18,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
 from ...core import commands, config, context, icons, mainwindow, palette, settings
-from ...command_ids import PREFS_GROUP, PREFS_PAGE_GENERAL, PREFS_PAGE_RIBBON
+from ...command_ids import NOT_SEARCHABLE, PREFS_GROUP, PREFS_PAGE_GENERAL, PREFS_PAGE_RIBBON
 from ...core.i18n import translate
 from . import model
 from .buttons import SAVE, CommandButton
@@ -497,7 +497,7 @@ class Ribbon:
                             seen.add(item.command)
         other = translate("Not in the ribbon")
         for command_id in Gui.listCommands():
-            if command_id not in seen and not command_id.startswith("NyroUI_"):
+            if command_id not in seen and command_id not in NOT_SEARCHABLE:
                 entry = _search_entry(command_id, "%s (%s)" % (other, command_id.split("_")[0]))
                 if entry is not None:
                     entries.append(entry)
@@ -542,7 +542,7 @@ def _search_entry(command_id: str, location: str, tab_id: str = "", context_only
     some third-party commands.
     """
     command = Gui.Command.get(command_id)
-    if command is None:
+    if command is None or not settings.command_enabled(command_id):
         return None
     data = command.getInfo()
     actions = [a for a in command.getAction() if isinstance(a, QtGui.QAction)]
