@@ -336,6 +336,12 @@ class NyroUIPrefsGeneral(_Page):
                       "at the bottom of the 3D view; a click on a value copies it"),
         )
         form.addRow(translate("Selection:"), self.selection_info)
+        self.feature_preview = self._check(
+            translate("Preview features"),
+            translate("Hovering or selecting a feature in the model tree shows what it does in the 3D view: "
+                      "added material green, removed material red"),
+        )
+        form.addRow(translate("Model tree:"), self.feature_preview)
         self.error_hints = self._check(
             translate("Explain recompute errors"),
             translate("After a failed recompute: names the object that caused it in plain words, with a button "
@@ -395,6 +401,7 @@ class NyroUIPrefsGeneral(_Page):
         self.tree_search.setEnabled(self.tree_style.isChecked())
         self.selection_info.setChecked(settings.selection_info_enabled())
         self.error_hints.setChecked(settings.error_hints_enabled())
+        self.feature_preview.setChecked(settings.feature_preview_enabled())
         self.pin_image.setChecked(settings.command_enabled(ids.PIN_IMAGE))
         self.toggle_shortcut.load()
         self.search_shortcut.load()
@@ -409,6 +416,7 @@ class NyroUIPrefsGeneral(_Page):
         settings.set_tree_search_enabled(self.tree_search.isChecked())
         settings.set_selection_info_enabled(self.selection_info.isChecked())
         settings.set_error_hints_enabled(self.error_hints.isChecked())
+        settings.set_feature_preview_enabled(self.feature_preview.isChecked())
         settings.set_command_enabled(ids.PIN_IMAGE, self.pin_image.isChecked())
         self.toggle_shortcut.save()
         self.search_shortcut.save()

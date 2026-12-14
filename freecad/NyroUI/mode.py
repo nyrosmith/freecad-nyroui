@@ -14,6 +14,7 @@ from PySide import QtCore
 from .components.chrome import Chrome
 from .components.error_hints import ErrorHints
 from .components.face_edit import FaceEdit
+from .components.feature_preview import FeaturePreview
 from .components.image_pin import ImagePin
 from .components.isolate import Isolate
 from .components.navicube import NaviCube
@@ -36,9 +37,10 @@ class Component(Protocol):
 
 class UiMode:
     def __init__(self):
+        isolate = Isolate()
         self._components = [
             Chrome(), Theme(), Overlay(), TreeStyle(), NaviCube(), Ribbon(), RingMenuComponent(), FaceEdit(),
-            SelectionInfo(), ErrorHints(), Isolate(), ImagePin(),
+            SelectionInfo(), ErrorHints(), isolate, FeaturePreview(isolate), ImagePin(),
         ]
         self._active = []
         self._close_connection = None

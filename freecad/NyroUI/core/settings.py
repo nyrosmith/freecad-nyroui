@@ -161,6 +161,14 @@ def set_parameter_card_enabled(value: bool) -> None:
     _set_bool("ParameterCard", value)
 
 
+def feature_preview_enabled() -> bool:
+    return _get_bool("FeaturePreview", True)
+
+
+def set_feature_preview_enabled(value: bool) -> None:
+    _set_bool("FeaturePreview", value)
+
+
 def shortcut_help_shown() -> bool:
     """True once the shortcut panel was shown on first activation."""
     return _get_bool("ShortcutHelpShown", False)
@@ -253,6 +261,7 @@ def set_image_transparency(value: int) -> None:
 PROFILE_OPTIONS = {
     "AutoHide": bool,
     "ErrorHints": bool,
+    "FeaturePreview": bool,
     "ButtonSize": str,
     "Overlay": bool,
     "ParameterCard": bool,
