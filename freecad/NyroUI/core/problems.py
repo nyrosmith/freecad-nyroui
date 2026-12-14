@@ -33,6 +33,7 @@ EDIT, EDIT_SKETCH, SHOW = "edit", "edit_sketch", "show"
 LOST_PATTERN = (r"invalid (edge|face|vertex) link|subshape not found|missing (edge|face|vertex)|element not found"
                 r"|shape index \d+ out of bound")
 OPEN_PATTERN = r"wire is not closed|wires? (are|is) not closed|open wire"
+ROUNDING_FAILED = r"fillet operation failed|fillet not possible on selected shapes|chamfer failed|failed to create chamfer"
 CONSTRAINT_PATTERN = r"conflicting constraints|redundant constraints"
 CELLS_PATTERN = r"cells? failed|contains errors"
 MISSING_FILE_PATTERN = r"link broken![\s\S]*\bfile: "
@@ -52,7 +53,7 @@ RULES = (
      QT_TRANSLATE_NOOP("NyroUI", "The two angles cancel each other out"), (EDIT, SHOW)),
     (r"fillet radius must be greater than zero|size must be greater than zero",
      QT_TRANSLATE_NOOP("NyroUI", "The size is zero: enter a size"), (EDIT, SHOW)),
-    (r"fillet operation failed|fillet not possible on selected shapes|chamfer failed|failed to create chamfer",
+    (ROUNDING_FAILED,
      QT_TRANSLATE_NOOP("NyroUI", "The fillet or chamfer does not fit: size too large for the edge?"), (EDIT, SHOW)),
     (r"axis must not be (parallel|perpendicular) to the sketch plane|cannot project an axis perpendicular"
      r"|cannot project the axis because the profile is not planar",
@@ -396,7 +397,7 @@ def _first_line(message: str) -> str:
 
 def kind_of(obj, message: str) -> str:
     lowered = message.lower()
-    if re.search(BREP_FAILED, lowered) and obj.TypeId in ROUNDING:
+    if re.search(BREP_FAILED + "|" + ROUNDING_FAILED, lowered) and obj.TypeId in ROUNDING:
         return ROUNDING_TOO_LARGE
     if re.search(OPEN_PATTERN, lowered) and sketch_of(obj) is not None:
         return OPEN_SKETCH

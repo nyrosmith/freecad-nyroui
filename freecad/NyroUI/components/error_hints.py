@@ -194,11 +194,9 @@ class ErrorHints:
         label = _label(problem.obj)
         hud.add_text("<b>%s</b>: %s" % (_escape(label), _escape(text)) if label else _escape(text), tooltip)
         self._markers.clear()
-        editing = context.edit_object() is not None  # text only: the open task holds the values
+        editing = context.edit_object() is not None  # what fixes say, but no buttons: the open task holds the values
         fix = None  # (button text, callback, tooltip)
-        if editing:
-            pass
-        elif problem.kind == problems.ROUNDING_TOO_LARGE:
+        if problem.kind == problems.ROUNDING_TOO_LARGE:
             fix = self._rounding_fix(problem)
         elif problem.kind == problems.OPEN_SKETCH:
             fix = self._open_sketch_fix(problem)
@@ -218,6 +216,8 @@ class ErrorHints:
             fix = self._input_fix(problem)
         elif problem.kind == problems.COMPOUND:
             fix = self._compound_fix(problem)
+        if editing:
+            fix = None
         undo = None if editing else self._undo_info(problem)
         if problem.follow_ups:
             hud.add_separator()
