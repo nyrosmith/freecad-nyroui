@@ -10,14 +10,13 @@ from .core.i18n import QT_TRANSLATE_NOOP
 
 from .command_ids import (  # noqa: F401
     COPY_DIAGNOSTICS, CUSTOMIZE_RIBBON, DEFAULT_SHORTCUTS, MENU, PREFS_GROUP, PREFS_PAGE_GENERAL, RESTORE, RING_MENU,
-    ISOLATE, SEARCH, SEND_TO_SLICER, SETTINGS, TOGGLE,
+    ISOLATE, SEARCH, SEND_TO_SLICER, SEPARATOR, SETTINGS, TOGGLE,
 )
 
 # Ring menu and search belong in the menu too: FreeCAD creates a command's
 # action, and with it its shortcut, only when the command is in a menu or toolbar.
 # FreeCAD's Python group commands know no separators: the placeholder becomes
 # an empty entry, which mark_menu_separators() turns into a separator.
-SEPARATOR = "NyroUI_Separator"
 MENU_COMMANDS = (TOGGLE, RESTORE, SETTINGS, CUSTOMIZE_RIBBON, SEPARATOR, RING_MENU, SEARCH, ISOLATE, SEPARATOR,
                  COPY_DIAGNOSTICS)
 

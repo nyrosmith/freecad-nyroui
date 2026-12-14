@@ -11,6 +11,9 @@ COPY_DIAGNOSTICS = "NyroUI_CopyDiagnostics"
 ISOLATE = "NyroUI_Isolate"
 SEND_TO_SLICER = "NyroUI_SendToSlicer"
 MENU = "NyroUI_Menu"  # the "Nyro UI" submenu in the Tools menu
+SEPARATOR = "NyroUI_Separator"  # placeholder in the submenu, turned into a separator
+# Commands the command search never lists: the submenu itself and the search.
+NOT_SEARCHABLE = {MENU, SEPARATOR, SEARCH}
 # Preferences: group name and page indices (order of prefs.page.PAGES).
 PREFS_GROUP = "Nyro UI"
 PREFS_PAGE_GENERAL = 0
