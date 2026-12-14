@@ -86,7 +86,9 @@ After a failed recompute a pill at the top of the 3D view names **the feature th
 | Link into a file that was moved or renamed | the file | *Find file…* asks for it and links the same object in it again |
 | Missing input (a cut without tool, an array whose base was deleted) | the empty property | *Show*, *Edit* |
 
-Also explained in plain words: in Part a size of zero, an offset that is too large, loft sections that do not fit, a sweep without path, a revolution through the axis, a fillet without edges; in Part Design a revolution axis crossing the sketch, a hole sketch without centers, *Up to face* without a face, a taper angle that is too steep. Errors are recognized in Part Design, Sketcher, Part, Draft, Spreadsheet and Assembly, in English and German.
+Also explained in plain words: in Part a size of zero, an offset that is too large, loft sections that do not fit, a sweep without path, a revolution through the axis, a fillet without edges; in Part Design a length or angle of zero, an axis or direction that does not fit the sketch, a hole sketch without centers, a counterbore deeper than its hole, *Up to face* without a face, a taper angle that is too steep, and most other messages of Part Design's features. Errors are recognized in Part Design, Sketcher, Part, Draft, Spreadsheet and Assembly, in English and German.
+
+**Also while editing:** when a feature's dialog cannot apply its values (a pad of length zero, say), the pill says why in plain words instead of FreeCAD's popup, while the dialog stays open. In edit it shows text only. Other errors FreeCAD reports, from a macro for example, appear in the pill as well, as FreeCAD writes them, and go after a few seconds.
 
 ### Cause, not chaos
 
@@ -94,7 +96,7 @@ Also explained in plain words: in Part a size of zero, an offset that is too lar
 
 - **Cause and follow-up errors apart:** everything that fails only because of the cause is counted (*2 follow-up errors*, the tooltip lists them) instead of shown as problems of its own. In the model tree the cause gets a red frame, the follow-ups a dashed one.
 - **Without a known fix:** *Edit sketch* opens the sketch of the feature, *Edit* opens the feature, *Show* selects it in the tree.
-- Several causes are stepped through with ‹ ›; × hides the pill until the problems change; a clean recompute removes it, and it hides while something is in edit. A second, independent error further down shows once the first one is fixed. Messages Nyro UI does not know are shown as FreeCAD writes them.
+- Several causes are stepped through with ‹ ›; × hides the pill until the problems change; a clean recompute removes it; while something is in edit it shows only the problem of what is edited. A second, independent error further down shows once the first one is fixed. Messages Nyro UI does not know are shown as FreeCAD writes them.
 - To try them all, run `tools/error_zoo.py` from a clone of the repository as a macro: it opens documents full of errors.
 
 ## Model tree
